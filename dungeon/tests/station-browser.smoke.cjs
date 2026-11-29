@@ -51,7 +51,7 @@ const {chromium}=require('playwright');
       assert.deepEqual(names,[kind==='stationMonsters'?'改札ノッペラ':'泥酔サラリーマン']);
       assert.equal(await page.locator('#battle').isVisible(),true);
       assert.ok((await page.locator('#battleDungeonName').textContent()).includes('帰らずの終着駅'));
-      assert.ok((await page.locator('.enemy-values').first().textContent()).includes(kind==='stationMonsters'?'50 / 50':'110 / 110'));
+      assert.ok((await page.locator('.enemy-values').first().textContent()).includes(kind==='stationMonsters'?'56 / 56':'122 / 122'));
       assert.equal(await page.locator('.enemy-intent .intent-action').count(),1);
       const companion=page.locator('#battleCompanionImage');
       await companion.evaluate(img=>img.decode());
