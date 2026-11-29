@@ -321,15 +321,15 @@
     ,KnowledgeFlow:{label:'Knowledge Flow',ap:2,format:'q12',heal:10,healPerUnique:2,d2Family:'complete',icon:'✚',type:'heal',rank:'R',plus:{ap:1}}
     ,FullSpectrum:{label:'Full Spectrum',ap:2,format:'q9',block:8,blockPerUnique:3,draw:1,d2Family:'complete',icon:'▣',type:'guard',rank:'SR',plus:{ap:1}}
     ,GrandMastery:{label:'Grand Mastery',ap:3,format:'q12',dmg:18,dmgPerUnique:5,range:3,d2Family:'complete',icon:'♛',type:'attack',rank:'SR',plus:{ap:2}}
-    ,RetryStrike:{label:'Retry Strike',ap:1,format:'jaen',dmg:8,retryDmg:6,d2Family:'recover',icon:'↶',type:'attack',rank:'N',plus:{dmg:10}}
-    ,CorrectionGuard:{label:'Correction Guard',ap:1,format:'audio',block:5,retryBlock:3,d2Family:'recover',icon:'⬡',type:'guard',rank:'N',plus:{block:7}}
-    ,ComebackHeal:{label:'Comeback Heal',ap:1,format:'q9',heal:5,retryHeal:3,d2Family:'recover',icon:'✚',type:'heal',rank:'N',plus:{heal:7}}
-    ,ReviewNotes:{label:'Review Notes',ap:1,format:'q9',dmg:6,retryDmg:4,draw:1,d2Family:'recover',icon:'▣',type:'attack',rank:'N',plus:{dmg:8}}
-    ,ReboundBlow:{label:'Rebound Blow',ap:1,format:'q9',dmg:12,retryDmg:6,d2Family:'recover',icon:'⚔',type:'attack',rank:'R',plus:{dmg:15}}
-    ,RecoveryWall:{label:'Recovery Wall',ap:1,format:'q11',block:7,retryBlock:4,d2Family:'recover',icon:'◈',type:'guard',rank:'R',plus:{block:10}}
-    ,LessonLearned:{label:'Lesson Learned',ap:2,format:'q11',block:9,retryBlock:3,draw:1,d2Family:'recover',icon:'▣',type:'guard',rank:'R',plus:{ap:1}}
-    ,RecoverySurge:{label:'Recovery Surge',ap:2,format:'q12',heal:13,retryHeal:4,d2Family:'recover',icon:'✚',type:'heal',rank:'R',plus:{ap:1}}
-    ,ResilienceBurst:{label:'Resilience Burst',ap:2,format:'q11',dmg:30,retryDmg:8,d2Family:'recover',icon:'ϟ',type:'attack',rank:'SR',plus:{ap:1}}
+    ,RetryStrike:{label:'Retry Strike',ap:1,format:'jaen',dmg:12,retryDmg:6,d2Family:'recover',icon:'↶',type:'attack',rank:'N',plus:{dmg:14}}
+    ,CorrectionGuard:{label:'Correction Guard',ap:1,format:'audio',block:8,retryBlock:3,d2Family:'recover',icon:'⬡',type:'guard',rank:'N',plus:{block:10}}
+    ,ComebackHeal:{label:'Comeback Heal',ap:1,format:'q9',heal:7,retryHeal:3,d2Family:'recover',icon:'✚',type:'heal',rank:'N',plus:{heal:9}}
+    ,ReviewNotes:{label:'Review Notes',ap:1,format:'q9',dmg:8,retryDmg:4,draw:1,d2Family:'recover',icon:'▣',type:'attack',rank:'N',plus:{dmg:10}}
+    ,ReboundBlow:{label:'Rebound Blow',ap:1,format:'q9',dmg:14,retryDmg:6,d2Family:'recover',icon:'⚔',type:'attack',rank:'R',plus:{dmg:17}}
+    ,RecoveryWall:{label:'Recovery Wall',ap:1,format:'q11',block:10,retryBlock:4,d2Family:'recover',icon:'◈',type:'guard',rank:'R',plus:{block:13}}
+    ,LessonLearned:{label:'Lesson Learned',ap:2,format:'q11',block:12,retryBlock:3,draw:1,d2Family:'recover',icon:'▣',type:'guard',rank:'R',plus:{ap:1}}
+    ,RecoverySurge:{label:'Recovery Surge',ap:2,format:'q12',heal:15,retryHeal:4,d2Family:'recover',icon:'✚',type:'heal',rank:'R',plus:{ap:1}}
+    ,ResilienceBurst:{label:'Resilience Burst',ap:2,format:'q11',dmg:32,retryDmg:8,d2Family:'recover',icon:'ϟ',type:'attack',rank:'SR',plus:{ap:1}}
     // Dungeon 2 story rewards are earned only from their dedicated ? events.
     ,LastVerse:{label:'LAST VERSE',ap:1,format:'audio',block:8,draw:1,icon:'♫',type:'guard',rank:'R',eventOnly:true,plus:{block:11}}
     ,SafePassage:{label:'SAFE PASSAGE',ap:1,format:'jaen',block:10,healIfLow:10,icon:'✦',type:'guard',rank:'R',eventOnly:true,plus:{block:13}}
@@ -804,7 +804,24 @@
     $('deckHint').textContent=preparing?'出撃後に獲得したSKILLもここで確認できます。':'カードをタップすると効果と問題形式を確認できます。';
   }
   function showDeck(){deckFilter='all';renderDeck();$('deckOverlay').hidden=false;}
+  // Reward cards summarize one effect; the existing confirmation preview contains every condition.
+  const rewardShortEffect = s => {
+    const main=[];
+    if(s.dmg)main.push(`${s.range>=3?'全体 ':''}${s.dmg}ダメージ`);
+    if(s.block)main.push(`防御 ${s.block}`);
+    if(s.heal)main.push(`HP ${s.heal}回復`);
+    if(s.healToHalf)main.push('HPを半分まで回復');
+    if(s.gainAp)main.push(`AP +${s.gainAp}`);
+    if(s.draw)main.push(`${s.draw}枚ドロー`);
+    if(s.hpCost)main.push(`HP −${s.hpCost}`);
+    return main.slice(0,2).join(' · ') || briefEffect(s).split(' ＋ ')[0];
+  };
   const cardHtml = (name,idx,choice=false) => {const s=getSkill(name),cost=choice?s.ap:state.freeReplayCard===name?0:cardCost(name,s,idx);const canPlay=choice || (cost<=state.ap && (!s.hpCost||state.hp>s.hpCost) && !(baseName(name)==='Command'&&state.commandUsed) && !(s.replay&&state.replayUsed) && !(s.reserveAp&&state.reserveUsed) && !(s.exchangeBlockAp&&state.marginCallUsed));
+    if(choice)return `<button type="button" class="skill-card reward-skill-card ${s.type} ${s.rank==='R'||s.rank==='SR'?'rare':''}" data-reward="${escapeHtml(name)}" aria-label="${escapeHtml(s.label)}、${cost}AP、${escapeHtml(effects(s))}">
+      <span class="cost">${cost}</span><span class="rank">${s.rank}</span>
+      <span class="reward-card-heading"><span class="reward-card-icon" aria-hidden="true">${escapeHtml(s.icon)}</span><strong>${escapeHtml(s.label)}</strong></span>
+      <span class="effect" title="${escapeHtml(effects(s))}">${escapeHtml(rewardShortEffect(s))}</span>
+      <span class="format">✦ ${escapeHtml(buildFamily(name)?buildFamily(name)+' · ':'')}${escapeHtml(state.dungeon===2&&s.format==='word'?'日→英 / 音声':FMT[s.format])}</span></button>`;
     return `<button type="button" class="skill-card ${s.type} ${s.rank==='R'||s.rank==='SR'?'rare':''} ${!canPlay?'unplayable':''} ${!choice&&idx===selectedHandIndex?'hand-selected':''}" data-${choice?'reward':'card'}="${choice?escapeHtml(name):idx}" ${choice&&!canPlay?'disabled':''} data-playable="${canPlay}" aria-pressed="${!choice&&idx===selectedHandIndex}" aria-label="${escapeHtml(s.label)}、${cost}AP、${escapeHtml(effects(s))}">
       <span class="cost">${cost}</span><span class="rank">${s.rank}</span><span class="glyph">${s.icon}</span><strong>${escapeHtml(s.label)}</strong>
       <span class="effect" title="${escapeHtml(effects(s))}">${escapeHtml(briefEffect(s))}</span><span class="format">✦ ${choice&&buildFamily(name)?buildFamily(name)+' · ':''}${state.dungeon===2&&s.format==='word'?'日→英 / 音声':FMT[s.format]}</span></button>`;};
@@ -1704,6 +1721,7 @@
       event.stopPropagation();
       const statuses=button.dataset.statusOwner==='hero'?heroStatuses():enemyStatuses(state.enemies.find(e=>e.id===Number(button.dataset.statusId))||{});
       const status=statuses[Number(button.dataset.statusIndex)];if(!status)return;
+      $('battleStatusPopover').classList.remove('station-summary-open');
       $('battleStatusTitle').textContent=status.label;$('battleStatusDescription').textContent=status.description;
       $('battleStatusPopover').hidden=false;
     });
@@ -1733,24 +1751,30 @@
     $('heroHpFill').style.width=`${Math.max(0,100*state.hp/state.maxHp)}%`;$('heroHpText').textContent=`HP ${state.hp} / ${state.maxHp}`;
     $('heroStatusBadges').innerHTML=statusButtons(heroStatuses(),'hero','0');
     $('heroDebuff').hidden=true;
-    $('battleStatusPopover').hidden=true;wireStatusButtons();
+    $('battleStatusPopover').hidden=true;wireStatusButtons();$('stationRecordOverlay').hidden=true;
     $('apDisplay').textContent=`AP ${state.ap}/${Math.max(state.ap,Number(state.apTotal)||3)}`;
-    const tactics=$('stationTactics');
-    tactics.hidden=state.dungeon!==2;
+    $('stationTacticsToggle').hidden=state.dungeon!==2;
+    $('correctStatRow').hidden=state.dungeon===2;
+    $('questionStatRow').hidden=state.dungeon===2;
     if(state.dungeon===2){
       const formats=(state.battleFormatsSeen||[]).filter(x=>D2_FORMATS.includes(x));
       const pending=Object.keys(state.battleMistakes||{}).filter(x=>state.battleMistakes[x]);
-      const details=[
-        '正解蓄積：その問題形式でこの戦闘中に正解した回数（最大5回分）。ターンをまたいで維持されます。',
-        '形式コンプリート：この戦闘中に正解した異なる問題形式の数。最大7種類です。',
-        '苦手克服：間違えた形式を、同じ形式の苦手克服SKILLで正解すると追加効果。発動後は消費します。'
-      ];
       const total=Object.values(state.battleFormatCorrect||{}).reduce((a,b)=>a+b,0);
-      tactics.innerHTML=`<button type="button" class="station-chip" data-station-tactic="0"><strong>✓ 正解 ${total}</strong><small>戦闘中の累積</small></button><button type="button" class="station-chip" data-station-tactic="1"><strong>◈ 形式 ${formats.length}/7</strong><small>${escapeHtml(formats.map(x=>FMT[x]).join('・')||'まだなし')}</small></button><button type="button" class="station-chip" data-station-tactic="2"><strong>↶ 再挑戦 ${pending.length}</strong><small>${escapeHtml(pending.map(x=>FMT[x]).join('・')||'なし')}</small></button>`;
-      tactics.querySelectorAll('[data-station-tactic]').forEach(button=>{
-        const i=Number(button.dataset.stationTactic);button.title=details[i];
-        button.onclick=()=>{$('battleStatusTitle').textContent=['正解蓄積','形式コンプリート','苦手克服'][i];$('battleStatusDescription').textContent=details[i];$('battleStatusPopover').hidden=false;};
-      });
+      $('stationTacticsToggle').onclick=()=>{
+        $('stationRecordDescription').textContent=[
+          `✓ この戦闘の正解数：${total}回`,
+          '正解蓄積：同じ形式の正解数に応じてSKILLが強化。形式別の正解は最大5回分まで参照します。',
+          '',
+          `◈ 正解した形式：${formats.length}/7`,
+          formats.map(x=>`${FMT[x]} ${state.battleFormatCorrect[x]||0}回`).join('・')||'まだなし',
+          '',
+          `↶ 苦手克服待ち：${pending.length}形式`,
+          pending.map(x=>FMT[x]).join('・')||'なし',
+          '同じ形式の苦手克服SKILLを正解すると追加効果を獲得し、記録を1回消費します。'
+        ].join('\n');
+        $('stationRecordOverlay').hidden=false;
+        $('stationRecordClose').focus();
+      };
     }
     $('growthDisplay').hidden=state.growUses<=0;
     $('growthDisplay').textContent=`🌱 芽 ${state.growUses}`;
@@ -2879,6 +2903,10 @@
   window.addEventListener('focus',syncDepartureGrade);
   window.addEventListener('storage',syncDepartureGrade);
   $('battleStatusClose').onclick=()=>{$('battleStatusPopover').hidden=true;};
+  const closeStationRecord=()=>{$('stationRecordOverlay').hidden=true;$('stationTacticsToggle').focus();};
+  $('stationRecordClose').onclick=closeStationRecord;
+  $('stationRecordOverlay').onclick=e=>{if(e.target===$('stationRecordOverlay'))closeStationRecord();};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stationRecordOverlay').hidden)closeStationRecord();});
   renderSelectedCompanion();renderBestiarySummary();
   renderLoadouts();renderDungeonPicker();renderBadgeSummary();$('resumeBtn').hidden=!readCheckpoint();
   syncBadgeRewards();

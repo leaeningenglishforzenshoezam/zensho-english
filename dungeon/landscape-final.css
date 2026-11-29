@@ -65,21 +65,7 @@
 }
 
 @media (orientation:landscape) and (max-height:650px) and (pointer:coarse){
-  /* The three D2 battle counters need space, but not at the expense of cards. */
-  #battle:has(#stationTactics:not([hidden])){
-    grid-template-rows:23px minmax(0,1fr) minmax(128px,47%);
-  }
-  #battle:has(#stationTactics:not([hidden])) .hand-heading{height:35px;min-height:35px}
-  #battle:has(#stationTactics:not([hidden])) .hand-heading .end-turn-btn{
-    height:35px;min-height:35px;padding:5px 12px;
-  }
-  #battle:has(#stationTactics:not([hidden])) .station-tactics:not([hidden]){
-    min-height:20px;height:20px;flex:none;margin:0 0 2px;gap:4px;
-  }
-  #battle:has(#stationTactics:not([hidden])) .station-chip{
-    min-height:20px;padding:2px 5px;font-size:11px;
-  }
-  #battle:has(#stationTactics:not([hidden])) .station-chip small{display:none}
+  /* D2 counters are now an on-demand dialog; give the released row to the hand. */
   #battle .hand-heading .used-pool-open{min-height:34px}
   .game-shell:has(#battle:not([hidden])) .topbar .menu-toggle{
     min-height:30px;height:30px;padding:4px 9px;
@@ -91,15 +77,35 @@
 }
 
 @media (orientation:landscape) and (max-height:360px) and (pointer:coarse){
-  #battle:has(#stationTactics:not([hidden])){
-    grid-template-rows:20px minmax(0,1fr) minmax(120px,48%);
-  }
-  #battle:has(#stationTactics:not([hidden])) .hand-heading{height:29px;min-height:29px}
-  #battle:has(#stationTactics:not([hidden])) .hand-heading .end-turn-btn{height:29px;min-height:29px}
-  #battle:has(#stationTactics:not([hidden])) .station-tactics:not([hidden]){min-height:18px;height:18px}
-  #battle:has(#stationTactics:not([hidden])) .station-chip{min-height:18px;font-size:10px}
   #storyOverlay .story-content{bottom:54px}
   #storyOverlay .story-continue{min-height:40px}
   #choiceScreen.station-event-scene .station-event-image{height:68px}
   #choiceScreen.station-event-scene .station-event-option{min-height:60px}
+}
+
+/* The record toggle is unobtrusive and only appears in Dungeon 2. */
+#battle .battle-stats-trigger{
+  flex:none;padding:5px 9px;margin:0;border:1px solid #88aab0;border-radius:8px;
+  background:#254b5b;color:#d2eee8;font-family:inherit;font-size:clamp(10px,1vw,13px);
+  font-weight:900;white-space:nowrap;cursor:pointer;
+}
+#battle .battle-stats-trigger[hidden],#battle .tactics-pane .stat-line[hidden]{display:none!important}
+#battle .battle-stats-trigger:focus-visible{outline:2px solid #f9c880;outline-offset:2px}
+.station-record-overlay{
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+  box-sizing:border-box;padding:clamp(12px,4dvh,32px) max(16px,env(safe-area-inset-right)) clamp(12px,4dvh,32px) max(16px,env(safe-area-inset-left));
+  background:#071e2bbd;
+}
+.station-record-overlay[hidden]{display:none!important}
+.station-record-panel{
+  box-sizing:border-box;width:min(590px,100%);max-height:100%;overflow-y:auto;
+  border:2px solid #e9c992;border-radius:14px;padding:14px 17px;
+  background:#102d3b;color:#fff8e9;box-shadow:0 12px 36px #031925cf;
+}
+.station-record-head{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.station-record-head h2{font-size:clamp(16px,2vw,20px);margin:0}
+.station-record-head button{flex:none;min-width:35px;min-height:35px;border:1px solid #c7d8d1;border-radius:8px;background:#214654;color:white;font-size:20px;cursor:pointer}
+.station-record-panel p{font-size:clamp(12px,1.4vw,15px);line-height:1.55;white-space:pre-wrap;margin:8px 0 0}
+@media (orientation:landscape) and (max-height:650px) and (pointer:coarse){
+  #battle .battle-stats-trigger{padding:4px 7px;font-size:11px;min-height:30px}
 }

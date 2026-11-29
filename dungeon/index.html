@@ -137,13 +137,12 @@
           <div class="intent-list" id="intentList"></div>
           <div class="stat-line"><span>DRAW PILE</span><b id="drawCount">0</b></div>
           <div class="stat-line"><span>USED</span><b id="usedCount">0</b></div>
-          <div class="stat-line"><span>正解数</span><b id="correctCount">0</b></div>
-          <div class="stat-line"><span>回答数</span><b id="questionCount">0</b></div>
+          <div class="stat-line" id="correctStatRow"><span>正解数</span><b id="correctCount">0</b></div>
+          <div class="stat-line" id="questionStatRow"><span>回答数</span><b id="questionCount">0</b></div>
         </aside>
       </div>
       <section class="hand-area">
-        <div class="hand-heading"><div class="hand-title-line"><h2>HAND <span id="handCount">5</span></h2><button class="used-pool-open" id="usedPoolOpen" type="button">USED <b id="usedPoolCount">0</b></button></div><div class="hand-actions"><output class="growth-display" id="growthDisplay" aria-label="この戦闘の芽カウント" hidden>🌱 芽 0</output><output class="turn-ap" id="apDisplay" aria-label="残りの行動力">AP 3/3</output><button class="end-turn-btn" id="endTurnBtn" type="button">END TURN</button></div></div>
-        <div class="station-tactics" id="stationTactics" aria-label="この戦闘中の正解数・正解済み問題形式・再挑戦の記録" hidden></div>
+        <div class="hand-heading"><div class="hand-title-line"><h2>HAND <span id="handCount">5</span></h2><button class="used-pool-open" id="usedPoolOpen" type="button">USED <b id="usedPoolCount">0</b></button><button class="battle-stats-trigger" id="stationTacticsToggle" type="button" aria-label="この戦闘の正解数・形式・苦手克服の記録を見る" hidden>▤ 記録</button></div><div class="hand-actions"><output class="growth-display" id="growthDisplay" aria-label="この戦闘の芽カウント" hidden>🌱 芽 0</output><output class="turn-ap" id="apDisplay" aria-label="残りの行動力">AP 3/3</output><button class="end-turn-btn" id="endTurnBtn" type="button">END TURN</button></div></div>
         <div class="card-hand" id="hand" aria-label="使用できる手札"></div>
         <div class="hand-card-preview" id="handCardPreview" hidden aria-live="polite">
           <div class="hand-card-preview-copy"><strong id="handPreviewName"></strong><span id="handPreviewEffect"></span></div>
@@ -280,6 +279,13 @@
       <div class="badge-grid" id="badgeGrid"></div>
       <p class="badge-footnote">初回達成で ✦ 5個。デイリーミッションと共通の残高に入り、ガチャに使えます。バッジの達成記録はこの端末に保存されます。</p>
       <p class="badge-footnote" id="badgeRewardStatus" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <div class="station-record-overlay" id="stationRecordOverlay" hidden>
+    <section class="station-record-panel" role="dialog" aria-modal="true" aria-labelledby="stationRecordTitle">
+      <div class="station-record-head"><h2 id="stationRecordTitle">この戦闘の記録</h2><button id="stationRecordClose" type="button" aria-label="戦闘の記録を閉じる">×</button></div>
+      <p id="stationRecordDescription"></p>
     </section>
   </div>
 

@@ -14,11 +14,11 @@ test('iPhone landscape uses safe areas and loads last-resort layout rules last',
   assert.match(css, /@media \(orientation:landscape\) and \(max-height:650px\)/);
 });
 
-test('D2 battle reserves a distinct row for three progress counters', () => {
-  assert.match(html, /id="stationTactics"/);
-  assert.match(css, /#battle:has\(#stationTactics:not\(\[hidden\]\)\)/);
-  assert.match(css, /\.station-tactics:not\(\[hidden\]\)/);
-  assert.match(css, /grid-template-rows:23px minmax\(0,1fr\) minmax\(128px,47%\)/);
+test('D2 battle shows stats on demand without reserving a permanent progress row', () => {
+  assert.match(html, /id="stationTacticsToggle"[^>]*hidden/);
+  assert.doesNotMatch(html, /id="stationTactics"/);
+  assert.doesNotMatch(css, /#battle:has\(#stationTactics/);
+  assert.match(css, /\.station-record-overlay\[hidden\]\{display:none!important\}/);
 });
 
 test('long story, station event and question text retain reachable actions', () => {

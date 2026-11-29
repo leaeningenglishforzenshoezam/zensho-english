@@ -97,7 +97,7 @@ test('36 unique skills: 4 archetypes × 9, N15/R16/SR5, D1 unchanged',()=>{
   assert(pool.every(name=>t.run(`!!skills.${name}.plus`)));
   assert(!pool.includes('TicketPunch'));
   assert(!/乗継ポイント|発車予約|TP \d/.test(code));
-  assert.match(fs.readFileSync(path.join(root,'index.html'),'utf8'),/id="stationTactics" aria-label="この戦闘中/);
+  assert.match(fs.readFileSync(path.join(root,'index.html'),'utf8'),/id="stationTacticsToggle"[^>]*hidden/);
 });
 
 test('upgrade policy: AP1 strengthens effect, AP2→1 and AP3→2 without extra power',()=>{
@@ -189,17 +189,43 @@ test('recover flags: wrong paid card sets once; right other card leaves it; reco
   t.run("recordD2CardAnswer('jaen',false,1)");
   t.run("recordD2CardAnswer('jaen',false,1)");
   assert.equal(t.state.battleMistakes.jaen,true);
-  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),14);
+  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),18);
   t.run("recordD2CardAnswer('jaen',true,1);consumeD2Recovery(getSkill('PainBarrier'),'jaen')");
   assert.equal(t.state.battleMistakes.jaen,true);
   t.run("consumeD2Recovery(getSkill('RetryStrike'),'jaen')");
   assert.equal(t.state.battleMistakes.jaen,undefined);
-  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),8);
+  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),12);
   t.run("recordD2CardAnswer('q11',false,0)");
   assert.equal(t.state.battleMistakes.q11,undefined);
   t.run("recordD2CardAnswer('q11',false,2)");
-  assert.equal(t.run("d2SkillValues(getSkill('ResilienceBurst')).dmg"),38);
+  assert.equal(t.run("d2SkillValues(getSkill('ResilienceBurst')).dmg"),40);
   assert(!section('  function openBossChallenge()', '  function finishQuestion()').includes('recordD2CardAnswer'));
+});
+
+test('all nine recovery skills are worthwhile without a mistake and stronger after recovering',()=>{
+  const t=setup();
+  const agreed=[
+    ['RetryStrike','dmg',12,18,14],
+    ['CorrectionGuard','block',8,11,10],
+    ['ComebackHeal','heal',7,10,9],
+    ['ReviewNotes','dmg',8,12,10],
+    ['ReboundBlow','dmg',14,20,17],
+    ['RecoveryWall','block',10,14,13],
+    ['LessonLearned','block',12,15,12],
+    ['RecoverySurge','heal',15,19,15],
+    ['ResilienceBurst','dmg',32,40,32],
+  ];
+  for(const [name,field,base,recovered,plus] of agreed){
+    const s=t.run(`getSkill('${name}')`);
+    assert.equal(t.run(`d2SkillValues(getSkill('${name}')).${field}`),base,`${name} base`);
+    t.state.battleMistakes[s.format]=true;
+    assert.equal(t.run(`d2SkillValues(getSkill('${name}')).${field}`),recovered,`${name} recovery bonus`);
+    delete t.state.battleMistakes[s.format];
+    assert.equal(t.run(`getSkill('${name}+').${field}`),plus,`${name} upgrade`);
+    assert.equal(t.run(`getSkill('${name}+').ap`),Math.max(1,s.ap-1),`${name} AP upgrade`);
+  }
+  assert.equal(t.run("getSkill('ReviewNotes').draw"),1,'base card still draws one');
+  assert.equal(t.run("getSkill('LessonLearned').draw"),1,'defensive card still draws one');
 });
 
 test('Blood Contract is the only D2 pool AP generator and costs HP',()=>{
