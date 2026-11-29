@@ -182,17 +182,24 @@ test('Crimson Drain restores up to half maximum HP, never deals damage',()=>{
   assert.equal(high.run("getSkill('CrimsonDrain+').ap"),1);
 });
 
-test('correct-answer count is battle-scoped, includes current success, caps at five for scaling',()=>{
+test('accumulation counts are battle-scoped: N caps at 5 while R/SR keep growing',()=>{
   const t=setup();
   t.run("recordD2CardAnswer('q9',true,1)");
   assert.equal(t.run("d2SkillValues(getSkill('ContextStrike')).dmg"),11);
   for(let i=0;i<8;i++)t.run("recordD2CardAnswer('q9',true,1)");
   assert.equal(t.state.battleFormatCorrect.q9,9);
   assert.equal(t.run("d2SkillValues(getSkill('ContextStrike')).dmg"),23);
-  assert.equal(t.run("d2SkillValues(getSkill('ContextWall')).block"),15);
+  assert.equal(t.run("d2SkillValues(getSkill('ContextWall')).block"),23);
+  assert.match(t.run("d2SkillDescription(getSkill('ContextStrike'))"),/最大5/);
+  assert.match(t.run("d2SkillDescription(getSkill('ContextWall'))"),/上限なし/);
   assert.equal(t.run("d2SkillValues(getSkill('AccentFocus')).draw"),undefined);
   t.run("recordD2CardAnswer('accent',true,1);recordD2CardAnswer('accent',true,1);recordD2CardAnswer('accent',true,1)");
   assert.equal(t.run("d2SkillValues(getSkill('AccentFocus')).draw"),1);
+  for(let i=0;i<20;i++)t.run("recordD2CardAnswer('q12',true,1)");
+  assert.equal(t.run("d2SkillValues(getSkill('SyntaxNova')).dmg"),116);
+  assert.equal(t.run("d2SkillValues(getSkill('SyntaxCannon+')).dmg"),90);
+  assert.equal(t.run("d2SkillValues(getSkill('SyntaxCannon+')).ap"),1);
+  assert.match(t.run("d2SkillDescription(getSkill('SyntaxNova'))"),/上限なし/);
 });
 
 test('complete counts distinct correct formats, with 3/4-format thresholds and all-target scaling',()=>{
@@ -217,8 +224,8 @@ test('spellboost: all nine have their agreed B0/B1/B2 effects and AP discounts',
     ['HealingChant',[[1,0,0,5,0,0],[1,0,0,7,0,0],[1,0,0,9,0,0]]],
     ['QuickNote',[[1,8,0,0,0,0],[1,8,0,0,1,0],[1,12,0,0,1,0]]],
     ['ArcaneBlade',[[2,14,0,0,0,0],[2,18,0,0,0,0],[1,22,0,0,0,0]]],
-    ['AetherWall',[[2,0,14,0,0,0],[1,0,16,0,0,0],[1,0,18,0,0,0]]],
-    ['HexBreak',[[1,8,0,0,0,0],[1,10,0,0,0,2],[1,12,0,0,0,4]]],
+    ['AetherWall',[[2,0,14,0,0,0],[1,0,16,0,0,0],[0,0,18,0,0,0]]],
+    ['HexBreak',[[1,8,0,0,0,0],[1,10,0,0,0,2],[0,12,0,0,0,4]]],
     ['SpellCure',[[2,0,5,8,0,0],[2,0,6,10,0,0],[1,0,8,12,0,0]]],
     ['GrandArcanum',[[3,16,0,0,0,0],[2,20,0,0,0,0],[1,24,0,0,0,0]]],
   ];
@@ -235,6 +242,22 @@ test('spellboost: all nine have their agreed B0/B1/B2 effects and AP discounts',
   assert.equal(t.run("d2SkillValues(getSkill('MagicShield+'),2).block"),14);
   assert.equal(t.run("d2SkillValues(getSkill('GrandArcanum+'),2).ap"),1);
   assert.equal(t.run("getSkill('GrandArcanum').range"),3);
+});
+
+test('only selected R spellboost cards reach 0 AP at Lv.2, also when upgraded',()=>{
+  const t=setup({ap:0});
+  for(const name of ['AetherWall','HexBreak']){
+    const raw=t.run(`getSkill('${name}')`);
+    const boosted=t.run(`d2SkillValues(getSkill('${name}'),2)`);
+    assert.equal(t.run(`cardCost('${name}',d2SkillValues(getSkill('${name}'),2))`),0,`${name} can play at 0 AP`);
+    assert.equal(boosted.ap,0);
+    assert.equal(t.run(`d2SkillValues(getSkill('${name}+'),2).ap`),0,`${name}+ also free`);
+    assert.match(t.run(`d2SkillDescription(getSkill('${name}'))`),/Lv\.2：0AP/);
+    assert(raw.ap>0,`${name} costs AP before boosting`);
+  }
+  for(const name of ['ArcaneShot','MagicShield','HealingChant','QuickNote','ArcaneBlade','SpellCure','GrandArcanum']){
+    assert(t.run(`d2SkillValues(getSkill('${name}'),2).ap`)>0,`${name} stays paid at Lv.2`);
+  }
 });
 
 test('spellboost: correct other SKILLs boost held copies separately up to 2; mistakes do not',()=>{

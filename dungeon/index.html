@@ -31,7 +31,6 @@
   <link rel="stylesheet" href="run-menu.css">
   <link rel="stylesheet" href="departure-guide.css">
   <link rel="stylesheet" href="battle-status-badges.css">
-  <link rel="stylesheet" href="site-demo.css">
 <style>
 .topbar .brand{position:relative}
 .brand-home-link{position:absolute;inset:0;display:none;border-radius:4px}
@@ -108,6 +107,7 @@
 
     <section id="routeScreen" class="route-screen" hidden>
       <div class="route-head"><span class="eyebrow" id="routeActLabel">YOUR PATH / ACT 1</span><h2>次の道を選ぼう</h2><p id="routeWordRange">道の種類だけが見えるランダムな迷宮。敵の正体は入るまで不明。</p></div>
+      <div class="route-legend" id="routeLegend" role="list" aria-label="マップのアイコンの意味" hidden></div>
       <div class="route-map" id="routeMap" aria-label="迷宮のルートマップ"></div>
       <div class="route-options" id="routeOptions"></div>
     </section>
@@ -142,7 +142,7 @@
         </aside>
       </div>
       <section class="hand-area">
-        <div class="hand-heading"><div class="hand-title-line"><h2>HAND <span id="handCount">5</span></h2><button class="used-pool-open" id="usedPoolOpen" type="button">USED <b id="usedPoolCount">0</b></button><button class="battle-stats-trigger" id="stationTacticsToggle" type="button" aria-label="この戦闘の正解数・形式の記録を見る" hidden>▤ 記録</button></div><div class="hand-actions"><output class="growth-display" id="growthDisplay" aria-label="この戦闘の芽カウント" hidden>🌱 芽 0</output><output class="turn-ap" id="apDisplay" aria-label="残りの行動力">AP 3/3</output><button class="end-turn-btn" id="endTurnBtn" type="button">END TURN</button></div></div>
+        <div class="hand-heading"><div class="hand-title-line"><h2>HAND <span id="handCount">5</span></h2><button class="used-pool-open" id="usedPoolOpen" type="button">USED <b id="usedPoolCount">0</b></button><button class="battle-stats-trigger" id="stationTacticsToggle" type="button" aria-label="この戦闘の正解数・形式の記録を見る" hidden>▤ 記録</button></div><div class="hand-actions"><output class="growth-display" id="growthDisplay" aria-label="この戦闘のSEED数" hidden>🌱 SEED 0</output><output class="turn-ap" id="apDisplay" aria-label="残りの行動力">AP 3/3</output><button class="end-turn-btn" id="endTurnBtn" type="button">END TURN</button></div></div>
         <div class="card-hand" id="hand" aria-label="使用できる手札"></div>
         <div class="hand-card-preview" id="handCardPreview" hidden aria-live="polite">
           <div class="hand-card-preview-copy"><strong id="handPreviewName"></strong><span id="handPreviewEffect"></span></div>
@@ -226,7 +226,7 @@
         <button type="button" id="pauseRunBtn"><span aria-hidden="true">Ⅱ</span><span><strong>中断する</strong><small>進行を保存して出発画面へ</small></span></button>
         <button type="button" id="abandonRunBtn"><span aria-hidden="true">×</span><span><strong>あきらめる</strong><small>今回の挑戦を終了する</small></span></button>
       </div>
-      <details><summary>BATTLE TERMS <small>カード・戦闘用語</small></summary><div class="help-explain"><div class="help-glossary"><div><b>DECK</b><span>今回のカード全体。</span></div><div><b>DRAW PILE</b><span>山札。</span></div><div><b>HAND</b><span>今使える手札。</span></div><div><b>STRIKE</b><span>攻撃する行動。数字は与えるダメージの目安。</span></div><div><b>GUARD</b><span>身を守る行動。「防御 +5」なら防御値が5増えます。</span></div><div><b>防御</b><span>受けるダメージを減らす防御値。</span></div><div><b>ダメージ</b><span>ダメージ。</span></div><div><b>回復</b><span>HPを回復。</span></div><div><b>防御無視</b><span>敵の防御を無視。</span></div><div><b>再使用</b><span>USEDのカードをその場で再使用。</span></div><div><b>持ち越し</b><span>防御やAPを持ち越す。</span></div><div><b>AP</b><span>カードを使うためのポイント。必要な数はカードの左上にあります。</span></div><div><b>次の行動</b><span>ターン終了後の敵の行動。複数いるときは攻撃したい敵をタップできます。</span></div><div><b>ドロー</b><span>山札からカードを引いて手札に加えること。「2枚ドロー」なら、手札に空きがある分だけ最大2枚引けます。</span></div><div><b>捨てる</b><span>手札のカードを、効果を使わずにUSEDへ送ること。SELECTで1枚捨ててから同じターンにTRIGGERを使うと、追加ダメージが入ります。</span></div><div><b>USED</b><span>使い終えたカード。山札が尽きると、混ぜて再び引きます。</span></div><div><b>回収</b><span>USEDにある対象カードを選び、手札に戻すこと。REMINDで1枚戻すと、そのターンの「回収枚数」が1増えます。REPLAYの「再使用」は、選んだカードをその場でAP0でもう一度使う効果で、回収枚数には含まれません。</span></div><div><b>芽</b><span>戦闘中にためる数。SEEDで芽を2増やすと、通常のHARVESTは「芽×5」で追加ダメージが10増えます。芽は使っても減らず、次の戦闘で0に戻ります。</span></div><div><b>除外</b><span>その戦闘が終わるまで使えなくなったカード。</span></div><div><b>N / R / SR</b><span>カードのレアリティを表します。</span></div></div></div></details>
+      <details><summary>BATTLE TERMS <small>カード・戦闘用語</small></summary><div class="help-explain"><div class="help-glossary"><div><b>DECK</b><span>今回のカード全体。</span></div><div><b>DRAW PILE</b><span>山札。</span></div><div><b>HAND</b><span>今使える手札。</span></div><div><b>STRIKE</b><span>攻撃する行動。数字は与えるダメージの目安。</span></div><div><b>GUARD</b><span>身を守る行動。「防御 +5」なら防御値が5増えます。</span></div><div><b>防御</b><span>受けるダメージを減らす防御値。</span></div><div><b>ダメージ</b><span>ダメージ。</span></div><div><b>回復</b><span>HPを回復。</span></div><div><b>防御無視</b><span>敵の防御を無視。</span></div><div><b>再使用</b><span>USEDのカードをその場で再使用。</span></div><div><b>TURNOVER</b><span>防御やAPを持ち越す。</span></div><div><b>AP</b><span>カードを使うためのポイント。必要な数はカードの左上にあります。</span></div><div><b>次の行動</b><span>ターン終了後の敵の行動。複数いるときは攻撃したい敵をタップできます。</span></div><div><b>ドロー</b><span>山札からカードを引いて手札に加えること。「2枚ドロー」なら、手札に空きがある分だけ最大2枚引けます。</span></div><div><b>捨てる</b><span>手札のカードを、効果を使わずにUSEDへ送ること。SELECTで1枚捨ててから同じターンにTRIGGERを使うと、追加ダメージが入ります。</span></div><div><b>USED</b><span>使い終えたカード。山札が尽きると、混ぜて再び引きます。</span></div><div><b>回収</b><span>USEDにある対象カードを選び、手札に戻すこと。REMINDで1枚戻すと、そのターンの「回収枚数」が1増えます。REPLAYの「再使用」は、選んだカードをその場でAP0でもう一度使う効果で、回収枚数には含まれません。</span></div><div><b>SEED</b><span>戦闘中にためる数。カード「SEED」で2ためると、通常のHARVESTは「SEED×5」で追加ダメージが10増えます。SEEDは使っても減らず、次の戦闘で0に戻ります。</span></div><div><b>SEAL</b><span>その戦闘が終わるまで使えなくなったカード。</span></div><div><b>N / R / SR</b><span>カードのレアリティを表します。</span></div></div></div></details>
       <details><summary><span>挑戦・復習・周回<small>中断・総復習・夜の記録</small></span></summary><div class="help-explain"><p><strong>中断</strong>は進行を保存し、<strong>あきらめる</strong>は挑戦を終了します。どちらも、その挑戦で間違えた問題をまとめて復習できます。</p><p>冒険を繰り返して条件を達成すると、出撃準備の「夜の記録」で百貨店のストーリーが解放されます。</p><div class="help-record" id="helpStats"></div></div></details>
       <details><summary><span>バッジ<small>挑戦中に達成できる目標</small></span></summary><div class="help-explain"><div id="helpBadges"></div><button type="button" class="badge-open" id="badgeMenuOpen">バッジ一覧を見る</button></div></details>
     </section>
@@ -357,7 +357,6 @@
   <script src="../battle-prototype/catalog.js"></script>
   <script src="../goimon-items/store.js"></script>
   <script src="owned-companions.js"></script>
-  <script src="site-demo.js"></script>
   <script src="../daily-missions/dungeon_mission.js"></script><script src="rogue_dungeon1.js"></script>
 <script src="terms.js"></script></body>
 </html>

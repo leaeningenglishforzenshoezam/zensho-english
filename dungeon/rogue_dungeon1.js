@@ -327,8 +327,8 @@
     ,HealingChant:{label:'Healing Chant',ap:1,format:'q9',heal:5,boostStages:[{heal:2},{heal:4}],d2Family:'spellboost',icon:'✚',type:'heal',rank:'N',plus:{heal:7}}
     ,QuickNote:{label:'Quick Note',ap:1,format:'q9',dmg:8,boostStages:[{draw:1},{dmg:4,draw:1}],d2Family:'spellboost',icon:'▣',type:'attack',rank:'N',plus:{dmg:10}}
     ,ArcaneBlade:{label:'Arcane Blade',ap:2,format:'q9',dmg:14,boostStages:[{dmg:4},{dmg:8,ap:1}],d2Family:'spellboost',icon:'⚔',type:'attack',rank:'R',plus:{ap:1}}
-    ,AetherWall:{label:'Aether Wall',ap:2,format:'q11',block:14,boostStages:[{block:2,ap:1},{block:4,ap:1}],d2Family:'spellboost',icon:'◈',type:'guard',rank:'R',plus:{ap:1}}
-    ,HexBreak:{label:'Hex Break',ap:1,format:'q11',dmg:8,boostStages:[{dmg:2,weaken:2},{dmg:4,weaken:4}],d2Family:'spellboost',icon:'⌁',type:'attack',rank:'R',plus:{dmg:10}}
+    ,AetherWall:{label:'Aether Wall',ap:2,format:'q11',block:14,boostStages:[{block:2,ap:1},{block:4,ap:0}],d2Family:'spellboost',icon:'◈',type:'guard',rank:'R',plus:{ap:1}}
+    ,HexBreak:{label:'Hex Break',ap:1,format:'q11',dmg:8,boostStages:[{dmg:2,weaken:2},{dmg:4,weaken:4,ap:0}],d2Family:'spellboost',icon:'⌁',type:'attack',rank:'R',plus:{dmg:10}}
     ,SpellCure:{label:'Spell Cure',ap:2,format:'q12',heal:8,block:5,boostStages:[{heal:2,block:1},{heal:4,block:3,ap:1}],d2Family:'spellboost',icon:'♡',type:'heal',rank:'R',plus:{ap:1}}
     ,GrandArcanum:{label:'Grand Arcanum',ap:3,format:'q11',dmg:16,range:3,boostStages:[{dmg:4,ap:2},{dmg:8,ap:1}],d2Family:'spellboost',icon:'✺',type:'attack',rank:'SR',plus:{ap:2}}
     // Dungeon 2 story rewards are earned only from their dedicated ? events.
@@ -405,7 +405,7 @@
     VitalDrop:{name:'First Aid Kit',rank:'N',icon:'✚',effect:'戦闘開始時、HP＋3'},
     CoinCharm:{name:'Petty Cash Book',rank:'N',icon:'🪙',effect:'勝利時、コイン＋5'},
     CompoundInterest:{name:'Compound Interest',rank:'R',icon:'📈',effect:'攻撃正解ごとにそのターン中の以降の攻撃＋2（最大＋8）'},
-    FIFOBox:{name:'FIFO Box',rank:'R',icon:'📦',effect:'使用済みカードから回収・再使用した強化可能なスキルを、この戦闘中＋に強化（回数制限なし）'},
+    FIFOBox:{name:'FIFO Box',rank:'R',icon:'📦',effect:'USEDから回収・再使用した強化可能なスキルを、この戦闘中＋に強化（回数制限なし）'},
     ReserveVault:{name:'Reserve Vault',rank:'R',icon:'🔒',effect:'ターン終了時の余りAP1につき次ターン防御＋2（最大＋4）'},
     ForecastAI:{name:'Forecast AI',rank:'R',icon:'◉',effect:'戦闘の最初のターンに2枚追加ドロー'},
     BadDebtReserve:{name:'Bad Debt Reserve',rank:'R',icon:'⬡',effect:'HPが半分以下になったとき防御＋15（各戦闘1回）'},
@@ -653,7 +653,9 @@
       if(stage.ap!==undefined)boosted.ap=Math.min(s.ap,stage.ap);
       return boosted;
     }
-    const k=Math.min(5,state.battleFormatCorrect?.[s.format]||0);
+    const correctCount=Math.max(0,state.battleFormatCorrect?.[s.format]||0);
+    // Rare/super-rare accumulation keeps growing for the whole battle; N remains capped.
+    const k=s.d2Family==='accumulate'&&s.rank!=='N'?correctCount:Math.min(5,correctCount);
     const u=Math.max(1,state.battleFormatsSeen?.length||0);
     const n={...s};
     for(const field of ['dmg','block','heal']){
@@ -697,7 +699,7 @@
     for(const [field,label] of [['dmg','ダメージ'],['block','防御'],['heal','HP回復']]){
       if(!s[field]&&!s[field+'PerCorrect']&&!s[field+'PerUnique'])continue;
       let formula=String(s[field]||0);
-      if(s[field+'PerCorrect'])formula+=`＋同形式正解数×${s[field+'PerCorrect']}（最大5、今回含む）`;
+      if(s[field+'PerCorrect'])formula+=`＋同形式正解数×${s[field+'PerCorrect']}（${s.d2Family==='accumulate'&&s.rank!=='N'?'上限なし':'最大5'}、今回含む）`;
       if(s[field+'PerUnique'])formula+=`＋${s.uniqueOffset===-1?'(正解済み形式数−1)':'正解済み形式数'}×${s[field+'PerUnique']}`;
       parts.push(`${s.range>=3&&field==='dmg'?'敵全体に':''}${formula} ${label}`);
     }
@@ -716,16 +718,16 @@
   const effects = s => {if(s.d2Family)return d2SkillDescription(s);const out=[];
     if(s.dmg)out.push(`${s.range>=3?'敵全体に':s.range===2?'敵2体に':''}${s.dmg}ダメージ${s.pierce?'（防御無視）':''}`);
     if(s.block)out.push(`防御 +${s.block}`);if(s.heal)out.push(`HPを${s.heal}回復`);if(s.healPct)out.push(`最大HPの${s.healPct}%回復`);
-    if(s.seedAtBlock)out.push(`使用前の防御${s.seedAtBlock}以上で芽＋1`);
-    if(s.recoveryBlock)out.push(`このターンに使用済みカードを回収していれば防御＋${s.recoveryBlock}`);
+    if(s.seedAtBlock)out.push(`使用前の防御${s.seedAtBlock}以上でSEED＋1`);
+    if(s.recoveryBlock)out.push(`このターンにUSEDからカードを回収していれば防御＋${s.recoveryBlock}`);
     if(s.cancel)out.push('敵の次の攻撃を無効化');if(s.weaken)out.push(`敵の攻撃 −${s.weaken}`);
     if(s.buff)out.push('次の攻撃 ×2');if(s.nextPlus)out.push(`次の攻撃 +${s.nextPlus}`);
     if(s.draw)out.push(`${s.draw}枚ドロー`);if(s.discard)out.push(`${s.discard}枚捨てる`);
-    if(s.retrieve)out.push(`使用済みカードから${s.retrieve}枚回収${s.retrievedApCut?`・回収したカードの次の使用AP−${s.retrievedApCut}`:''}`);
-    if(s.carryAll)out.push('敵の攻撃後、残った防御をすべて次ターンに持ち越し');else if(s.carry)out.push(`防御${s.carry}持ち越し`);
-    if(s.replay)out.push('使用済みカードから1枚AP0で再使用');if(s.blockStrike)out.push(`現在の防御×${s.blockStrike}ダメージ${s.pierce?'（防御無視）':''}`);
-    if(s.grow)out.push(`芽×${s.grow}ダメージ追加・使用後に芽＋1`);if(s.scaleGrow)out.push(`芽×${s.scaleGrow}ダメージ追加`);
-    if(s.growGain)out.push(`芽＋${s.growGain}（この戦闘中）`);if(s.killAp)out.push('撃破時AP＋1（ターン1回）');if(s.chainAp)out.push('このターン2回目以降の攻撃でもAP＋1（撃破時と共通でターン1回）');if(s.killSplash)out.push(`撃破時、残りの敵全員に${s.killSplash}ダメージ`);
+    if(s.retrieve)out.push(`USEDから${s.retrieve}枚回収${s.retrievedApCut?`・回収したカードの次の使用AP−${s.retrievedApCut}`:''}`);
+    if(s.carryAll)out.push('TURNOVER：敵の攻撃後、残った防御をすべて次のターンへ');else if(s.carry)out.push(`TURNOVER：残った防御を最大${s.carry}、次のターンへ`);
+    if(s.replay)out.push('USEDから1枚AP0で再使用');if(s.blockStrike)out.push(`現在の防御×${s.blockStrike}ダメージ${s.pierce?'（防御無視）':''}`);
+    if(s.grow)out.push(`SEED×${s.grow}ダメージ追加・使用後にSEED＋1`);if(s.scaleGrow)out.push(`SEED×${s.scaleGrow}ダメージ追加`);
+    if(s.growGain)out.push(`SEED＋${s.growGain}（この戦闘中）`);if(s.killAp)out.push('撃破時AP＋1（ターン1回）');if(s.chainAp)out.push('このターン2回目以降の攻撃でもAP＋1（撃破時と共通でターン1回）');if(s.killSplash)out.push(`撃破時、残りの敵全員に${s.killSplash}ダメージ`);
     if(s.sweepKillAp)out.push(`このスキルで1体以上撃破するとAP＋${s.sweepKillAp}（使用1回につき1回）`);
     if(s.momentum)out.push('このターン、発動後に攻撃スキルで2回正解するたびにAPを1回復。基本カードのSTRIKE・STRIKE+は対象外。');
     if(s.encourageHeal)out.push(`このターン、以降の大問12のスキルに正解するたびHP＋${s.encourageHeal}（最大${s.encourageLimit}回）`);
@@ -735,14 +737,14 @@
     if(s.gainAp)out.push(`AP＋${s.gainAp}`);
     if(s.tutor)out.push('山札からスキルを1枚選んで手札へ（そのカードの次の使用AP−1）');
     if(s.exchangeBlockAp)out.push(`防御${s.exchangeBlockAp}につきAP＋1に変換（上限なし・ターン1回）`);
-    if(s.reserveAp)out.push(`ターン終了時の残APを最大${s.reserveAp}、次ターンに持ち越す（ターン1回）`);
+    if(s.reserveAp)out.push(`TURNOVER：ターン終了時の残APを最大${s.reserveAp}、次ターンに持ち越す（ターン1回）`);
     if(s.executeHalf)out.push(`HP半分以下の敵への攻撃＋${s.executeHalf}ダメージ`);
-    if(s.exhaustOnCorrect)out.push('正解で消滅（不正解なら使用済みカードへ）');
+    if(s.exhaustOnCorrect)out.push('正解でSEAL（不正解ならUSEDへ）');
     if(s.discardChoose)out.push('手札を1枚選んで捨てる');if(s.scaleDiscard)out.push(`このターン捨てた枚数×${s.scaleDiscard}ダメージ追加`);if(s.scaleRetrieve)out.push(`このターン回収した枚数×${s.scaleRetrieve}ダメージ追加`);
-    if(s.sealChoose)out.push('手札を1枚戦闘中だけ除外');if(s.bonusDmg)out.push(`異なる${s.formatCount}形式正解で＋${s.bonusDmg}ダメージ`);
+    if(s.sealChoose)out.push('手札1枚をSEAL（この戦闘中だけ除外）');if(s.bonusDmg)out.push(`異なる${s.formatCount}形式正解で＋${s.bonusDmg}ダメージ`);
     if(s.bonusBlock)out.push(`異なる${s.formatCount}形式正解で防御＋${s.bonusBlock}`);
     if(s.scaleUnique)out.push(`このターン使った異なるスキル数（最大5）×${s.scaleUnique}ダメージ追加`);
-    if(s.scaleUsed)out.push(`使用済みカードの枚数（最大10）×${s.scaleUsed}ダメージ追加`);
+    if(s.scaleUsed)out.push(`USEDの枚数（最大10）×${s.scaleUsed}ダメージ追加`);
     if(s.scaleBlock)out.push('現在の防御と同じダメージを追加（防御は減らない）');
     if(s.scaleTurn)out.push(`経過ターン数×${s.scaleTurn}ダメージ追加（1ターン目は追加なし）`);
     if(s.perPriorAttackDmg)out.push(`このターン先に正解した攻撃スキル数（最大3）×${s.perPriorAttackDmg}ダメージ追加`);
@@ -763,26 +765,26 @@
     if(s.heal)parts.push(`HPを${s.heal}回復`);
     if(s.healPct)parts.push(`最大HPの${s.healPct}%回復`);
     if(s.block)parts.push(`防御 +${s.block}`);
-    if(s.seedAtBlock)parts.push(`防御${s.seedAtBlock}以上で芽＋1`);
+    if(s.seedAtBlock)parts.push(`防御${s.seedAtBlock}以上でSEED＋1`);
     if(s.recoveryBlock)parts.push(`回収済みなら防御 +${s.recoveryBlock}`);
     if(s.cancel)parts.push('次の敵の攻撃を無効化');
     if(s.weaken)parts.push(`敵の攻撃 −${s.weaken}`);
     if(s.buff)parts.push('次の攻撃 ×2');
     if(s.nextPlus)parts.push(`次の攻撃 +${s.nextPlus}`);
     if(s.draw)parts.push(`${s.draw}枚引く`);
-    if(s.retrieve)parts.push(`${s.retrieve}枚回収${s.retrievedApCut ? " · AP −"+s.retrievedApCut : ""}`);
+    if(s.retrieve)parts.push(`USEDから${s.retrieve}枚回収${s.retrievedApCut ? " · AP −"+s.retrievedApCut : ""}`);
     if(s.discard)parts.push(`${s.discard}枚捨てる`);
-    if(s.carryAll)parts.push("残った防御をすべて持ち越す");else if(s.carry)parts.push(`防御を持ち越す・最大${s.carry}`);
-    if(s.replay)parts.push('使用済みの1枚をAP0で再使用');if(s.blockStrike)parts.push(`防御 ×${s.blockStrike}ダメージ${s.pierce?'（防御無視）':''}`);
-    if(s.grow)parts.push(`追加ダメージ：芽×${s.grow} · 芽 +1`);if(s.scaleGrow)parts.push(`追加ダメージ：芽×${s.scaleGrow}`);
-    if(s.growGain)parts.push(`芽 +${s.growGain}`);if(s.killAp)parts.push('撃破でAP +1');if(s.chainAp)parts.push('2回目以降の攻撃でAP +1');if(s.killSplash)parts.push(`撃破で全体に${s.killSplash}ダメージ`);if(s.killDraw)parts.push('撃破で1枚引く');
-    if(s.reserveAp)parts.push(`残りAPを持ち越す・最大${s.reserveAp}`);
+    if(s.carryAll)parts.push("TURNOVER：残り防御すべて");else if(s.carry)parts.push(`TURNOVER：防御を最大${s.carry}`);
+    if(s.replay)parts.push('USEDから1枚をAP0で再使用');if(s.blockStrike)parts.push(`防御 ×${s.blockStrike}ダメージ${s.pierce?'（防御無視）':''}`);
+    if(s.grow)parts.push(`追加ダメージ：SEED×${s.grow} · SEED +1`);if(s.scaleGrow)parts.push(`追加ダメージ：SEED×${s.scaleGrow}`);
+    if(s.growGain)parts.push(`SEED +${s.growGain}`);if(s.killAp)parts.push('撃破でAP +1');if(s.chainAp)parts.push('2回目以降の攻撃でAP +1');if(s.killSplash)parts.push(`撃破で全体に${s.killSplash}ダメージ`);if(s.killDraw)parts.push('撃破で1枚引く');
+    if(s.reserveAp)parts.push(`TURNOVER：残りAPを最大${s.reserveAp}`);
     if(s.executeHalf)parts.push(`敵HP半分以下で追加ダメージ＋${s.executeHalf}`);
-    if(s.exhaustOnCorrect)parts.push('正解で消滅');
+    if(s.exhaustOnCorrect)parts.push('正解でSEAL');
     if(s.discardChoose)parts.push('1枚選んで捨てる');if(s.scaleDiscard)parts.push(`追加ダメージ：捨てた枚数×${s.scaleDiscard}`);if(s.scaleRetrieve)parts.push(`追加ダメージ：回収枚数×${s.scaleRetrieve}`);
-    if(s.sealChoose)parts.push('手札1枚を除外');if(s.bonusDmg)parts.push(`${s.formatCount}形式正解で+${s.bonusDmg}ダメージ`);if(s.bonusBlock)parts.push(`${s.formatCount}形式正解で防御 +${s.bonusBlock}`);
+    if(s.sealChoose)parts.push('手札1枚をSEAL');if(s.bonusDmg)parts.push(`${s.formatCount}形式正解で+${s.bonusDmg}ダメージ`);if(s.bonusBlock)parts.push(`${s.formatCount}形式正解で防御 +${s.bonusBlock}`);
     if(s.scaleUnique)parts.push(`追加ダメージ：使った技の種類×${s.scaleUnique}`);
-    if(s.scaleUsed)parts.push(`追加ダメージ：使用済み枚数×${s.scaleUsed}`);
+    if(s.scaleUsed)parts.push(`追加ダメージ：USEDの枚数×${s.scaleUsed}`);
     if(s.consumeBlock)parts.push(`防御を最大${s.consumeBlock}消費・消費量の2倍のダメージを追加`);
     if(s.lowHpBonus)parts.push(`自分のHP半分以下で追加ダメージ＋${s.lowHpBonus}`);
     if(s.bonusBlockPerEnemy)parts.push(`敵1体につき防御 +${s.bonusBlockPerEnemy}`);
@@ -1388,7 +1390,13 @@
   }
   function showRoute(){setScreen('route');
     $('routeActLabel').textContent=`YOUR PATH / ACT ${state.act} / 3`;
-    $('routeWordRange').textContent=`${state.examGrade}級 · ${state.dungeon===2?'7形式の英語問題':'英→日'} · 単語 ${actWordLabel()}　｜　⚔ 通常戦　☠ 強敵　？ 未知　✚ 休憩　✦ 宝箱　▣ SHOP`;
+    $('routeWordRange').textContent=state.dungeon===2
+      ?`${state.examGrade}級 · 7形式の英語問題 · 単語 ${actWordLabel()}`
+      :`${state.examGrade}級 · 英→日 · 単語 ${actWordLabel()}　｜　⚔ 通常戦　☠ 強敵　？ 未知　✚ 休憩　✦ 宝箱　▣ SHOP`;
+    const legend=$('routeLegend');
+    legend.hidden=state.dungeon!==2;
+    if(!legend.hidden)legend.innerHTML=[['battle','通常戦'],['elite','強敵'],['event','イベント'],['rest','休憩'],['treasure','宝箱'],['shop','SHOP'],['boss','ボス']]
+      .map(([kind,label])=>`<span class="route-legend-item" role="listitem"><span class="route-legend-icon" aria-hidden="true">${NODE[kind][0]}</span>${label}</span>`).join('');
     const pos=(i,lane)=>({x:50+100*i,y:45+75*lane});const lines=[];
     for(let i=0;i<8;i++)for(const [lane,next] of state.routeEdges[i]){const a=pos(i,lane),b=pos(i+1,next);lines.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="${i<state.stage&&state.routePath[i]===lane&&state.routePath[i+1]===next?'traveled':''}"/>`);}
     $('routeMap').innerHTML=`<svg class="route-lines" viewBox="0 0 900 240" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>`+state.route.flatMap((col,i)=>col.map((kind,lane)=>{if(!kind)return '';const p=pos(i,lane),active=!state.mapEditMode&&i===state.stage&&reachableLane(lane),target=state.mapEditMode&&mapCanEdit(i,lane),picked=state.routePath[i]===lane&&i<state.stage;
@@ -1421,17 +1429,20 @@
       const first=random(stationMonsters);
       const second=random(stationMonsters.filter(e=>e.name!==first.name&&
         !stationForbiddenPairs.has(`${first.name}|${e.name}`)&&!stationForbiddenPairs.has(`${e.name}|${first.name}`)));
-      const normalPair=state.stage>=2&&Math.random()<(state.act===1?.45:state.act===2?.60:.70);
+      const normalPair=state.stage>=2&&Math.random()<(state.act===1?.45:state.act===2?.75:.85);
       const elite=random(stationElites);
-      const elitePair=elite.kind==='d2_auction'||(state.act>=2&&Math.random()<(state.act===2?.25:.40));
+      const elitePair=elite.kind==='d2_auction'||(state.act>=2&&Math.random()<(state.act===2?.50:.65));
       const partners=stationMonsters.filter(e=>!stationForbiddenPairs.has(`${elite.name}|${e.name}`));
       const partner=random(partners);
       const mixed=kind==='elite'&&elitePair;
       const template=kind==='boss'?[bossForAct()]:kind==='elite'?(mixed?[elite,partner]:[elite]):normalPair?[first,second]:[first];
       state.currentEncounter.wordRange=wordRangeForFight(state.act,state.actFight,kind==='boss');
       state.currentEncounter.enemies=template.map((e,i)=>{
-        const hp=Math.round((e.hp+state.stage*2+(state.act-1)*9)*(mixed?(i===0?.78:.85):normalPair&&kind==='battle'?.82:1));
-        const attack=Math.max(1,Math.round((e.attack+(state.stage>=5?1:0)+(state.act-1))*(mixed?(i===0?.82:.78):normalPair&&kind==='battle'?.80:1)));
+        // ACT1 remains introductory; ACT2/3 require more of the growing deck.
+        const hpScale=state.act===1?1:state.act===2?1.18:1.30;
+        const attackBonus=state.act===1?0:state.act===2?2:3;
+        const hp=Math.round((e.hp+state.stage*2+(state.act-1)*9)*(mixed?(i===0?.78:.85):normalPair&&kind==='battle'?.82:1)*hpScale);
+        const attack=Math.max(1,Math.round((e.attack+(state.stage>=5?1:0)+(state.act-1)+attackBonus)*(mixed?(i===0?.82:.78):normalPair&&kind==='battle'?.80:1)));
         return {...e,hp,attack};
       });
       startBattle();
@@ -1582,18 +1593,33 @@
   function intent(e,turn=state.turn){
     const result=baseIntent(e,turn);
     // Long fights should demand more than repeatedly playing guard/heal cards.
-    const pressure=Math.min(8,Math.max(0,turn-6));
-    if(!result.attack||!pressure)return result;
-    const attack=result.attack+pressure;
-    // Preserve the move's name and other effects, but display its actual attack value.
-    const label=result.label.replace(new RegExp(`(^|\\D)${result.attack}(?!\\d)`),(_,prefix)=>prefix+attack);
-    return {...result,attack,label};
+    const lateStation=state.dungeon===2&&state.act>=2;
+    const pressure=lateStation
+      ?Math.min(state.act===2?12:15,Math.max(0,turn-(state.act===2?5:4))*(state.act===2?2:3))
+      :Math.min(8,Math.max(0,turn-6));
+    if(!pressure)return result;
+    const replaceDamage=(label,original,boosted)=>label.replace(new RegExp(`(^|\\D)${original}(?!\\d)`),(_,prefix)=>prefix+boosted);
+    if(result.attack){
+      const attack=result.attack+pressure;
+      return {...result,attack,label:replaceDamage(result.label,result.attack,attack)};
+    }
+    // ACT2/3 boss specials and multi-hit moves must also become dangerous in long fights.
+    if(lateStation&&result.quizAttack){
+      const quizAttack=result.quizAttack+pressure;
+      return {...result,quizAttack,label:replaceDamage(result.label,result.quizAttack,quizAttack)};
+    }
+    if(lateStation&&result.multiHit?.length){
+      const hitBonus=Math.ceil(pressure/result.multiHit.length);
+      const multiHit=result.multiHit.map(hit=>hit+hitBonus);
+      return {...result,multiHit,label:replaceDamage(result.label,result.multiHit[0],multiHit[0])};
+    }
+    return result;
   }
   function baseIntent(e,turn=state.turn){
     const t=turn;
     const boosted=state.enemies.some(x=>x.hp>0&&x!==e&&x.kind==='conductor');
     const stationBoost=state.enemies.some(x=>x.hp>0&&x!==e&&x.kind==='d2_speaker')?3:0;
-    const auctionBoost=state.enemies.some(x=>x.hp>0&&x!==e&&x.kind==='d2_auction'&&x.allyBoost)?2:0;
+    const auctionBoost=state.enemies.reduce((total,x)=>total+(x.hp>0&&x!==e&&x.kind==='d2_auction'?(x.allyBoost||0):0),0);
     const a=e.attack+(boosted?4:0)+(stationBoost+auctionBoost);
     const cycle=(t-1)%3;
     if(e.kind==='d2_gate'){const duplicate=state.turnUsedNames.length>new Set(state.turnUsedNames).size;return cycle===0?{shield:8,label:'⬡ 改札封鎖：防御＋8'}:cycle===1?{attack:a,label:`⚔ 攻撃 ${a}`}:{attack:a+1+(duplicate?6:0),label:`⚔ 重複検知 ${a+1+(duplicate?6:0)}（同名カード2回で＋6）`};}
@@ -1613,7 +1639,7 @@
     }
     if(e.kind==='d2_interest')return cycle===0?{interest:1,label:'⌛ 延滞利息＋1'}:cycle===1?{attack:a+2*(e.interest||0),label:`⌛ 利息攻撃 ${a+2*(e.interest||0)}`}:{shield:10,interest:1,label:'⌛ 防御＋10・延滞利息＋1'};
     if(e.kind==='d2_guillotine')return cycle===0?{attack:a,label:`✂ 攻撃 ${a}`}:cycle===1?{shield:14,label:'✂ 切断準備：防御＋14'}:{attack:a+12,pierceBlock:5,label:`✂ 切符断裁 ${a+12}・防御−5`};
-    if(e.kind==='d2_auction')return cycle===0?{allyBoost:2,label:'⚖ 味方攻撃＋2（重複なし）'}:cycle===1?{guardAlly:12,label:'⚖ 味方に防御＋12'}:{attack:a,label:`⚔ 攻撃 ${a}`};
+    if(e.kind==='d2_auction')return cycle===0?{allyBoost:2,label:'⚖ 味方攻撃＋2'}:cycle===1?{guardAlly:12,label:'⚖ 味方に防御＋12'}:{attack:a,label:`⚔ 攻撃 ${a}`};
     if(e.kind==='d2_kiosk')return cycle===0?{shield:16,label:'▣ 防御＋16'}:cycle===1?{junk:1,attack:a-2,label:`▣ 不良在庫＋1・攻撃 ${a-2}`}:{junk:1,attack:a+5,label:`▣ 不良在庫＋1・攻撃 ${a+5}`};
     if(e.kind==='d2_bump')return cycle===0?{shield:10,thorns:2,label:'💥 防御＋10・反射2（次ターンまで）'}:cycle===1?{attack:a+5,label:`💥 突進 ${a+5}`}: {attack:a,shield:6,label:`⚔ 攻撃 ${a}・防御＋6`};
     if(e.kind==='support'){
@@ -1737,12 +1763,13 @@
     if(e.weak>0)items.push({icon:`🗡️−${e.weak}`,label:`攻撃弱体 −${e.weak}`,description:'この敵の次の攻撃ダメージが、攻撃1回ごとに表示量だけ減少します。',negative:true});
     if(e.canceled)items.push({icon:'🚫',label:'行動封じ',description:'この敵の次の行動は無効化されています。',negative:true});
     if(e.interest>0)items.push({icon:`⏳${e.interest}`,label:`延滞利息 ${e.interest}`,description:'利息攻撃の威力が増加しています。'});
-    if(e.allyBoost>0)items.push({icon:`📣+${e.allyBoost}`,label:`競売の号令：味方攻撃＋${e.allyBoost}`,description:'競売役が生存する間、ほかの敵の攻撃力を上げます（重複なし）。'});
+    if(e.allyBoost>0)items.push({icon:`📣+${e.allyBoost}`,label:`競売の号令：味方攻撃＋${e.allyBoost}`,description:'競売役が生存する間、ほかの敵の攻撃力を上げます。'});
     if(e.kind==='conductor')items.push({icon:'📣+4',label:'指揮の号令：味方攻撃＋4',description:'この敵が生存する間、ほかの敵の攻撃力が4上がります。'});
     if(e.kind==='d2_speaker')items.push({icon:'📣+3',label:'拡声支援：味方攻撃＋3',description:'この敵が生存する間、ほかの敵の攻撃力が3上がります。'});
     if(state.enemies.some(x=>x!==e&&x.hp>0&&x.kind==='conductor'))items.push({icon:'🗡️+4',label:'指揮強化：攻撃＋4',description:'指揮役が生存しているため、この敵の攻撃力が4上がっています。'});
     if(state.enemies.some(x=>x!==e&&x.hp>0&&x.kind==='d2_speaker'))items.push({icon:'🗡️+3',label:'拡声強化：攻撃＋3',description:'スピーカー役が生存しているため、この敵の攻撃力が3上がっています。'});
-    if(state.enemies.some(x=>x!==e&&x.hp>0&&x.kind==='d2_auction'&&x.allyBoost))items.push({icon:'🗡️+2',label:'競売の支援：攻撃＋2',description:'競売役の号令により、この敵の攻撃力が2上がっています。'});
+    const auctionSupport=state.enemies.reduce((total,x)=>total+(x!==e&&x.hp>0&&x.kind==='d2_auction'?(x.allyBoost||0):0),0);
+    if(auctionSupport>0)items.push({icon:`🗡️+${auctionSupport}`,label:`競売の支援：攻撃＋${auctionSupport}`,description:`競売役の号令により、この敵の攻撃力が${auctionSupport}上がっています。`});
     return items;
   }
   function statusButtons(statuses,owner,id){
@@ -1808,7 +1835,7 @@
       };
     }
     $('growthDisplay').hidden=state.growUses<=0;
-    $('growthDisplay').textContent=`🌱 芽 ${state.growUses}`;
+    $('growthDisplay').textContent=`🌱 SEED ${state.growUses}`;
     $('drawCount').textContent=state.deck.length;$('usedCount').textContent=state.used.length;$('usedPoolCount').textContent=state.used.length;$('correctCount').textContent=state.correct;$('questionCount').textContent=state.questions;
     $('handCount').textContent=`${state.hand.length}`;$('battleNotice').textContent=state.notice;
     if(selectedHandIndex>=state.hand.length)selectedHandIndex=-1;
@@ -2173,7 +2200,7 @@
       if(it.shield)giveEnemyShield(e,it.shield);
       if(it.thorns)e.thorns=it.thorns;
       if(it.interest)e.interest=Math.min(5,(e.interest||0)+it.interest);
-      if(it.allyBoost)e.allyBoost=Math.max(e.allyBoost||0,it.allyBoost);
+      if(it.allyBoost)e.allyBoost=(e.allyBoost||0)+it.allyBoost;
       if(it.guardAlly){const ally=alive().find(x=>x.id!==e.id);giveEnemyShield(ally||e,it.guardAlly);}
       if(it.heal){const ally=alive().slice().sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];giveEnemyHealing(ally,it.heal);}
       if(it.junk)junkAdded+=it.junk;
