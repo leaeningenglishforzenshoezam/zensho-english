@@ -414,9 +414,9 @@
   };
   // A separate boss roster ensures the station never reuses the department-store bosses.
   const stationBossMonsters={
-    1:{kind:'boss',bossId:'nakajima',name:'LOST & FOUND NAKAJIMA',hp:165,attack:12,icon:'🧳'},
-    2:{kind:'boss',bossId:'rei',name:'冷酷検札官REI',hp:175,attack:13,icon:'🎫'},
-    3:{kind:'boss',bossId:'yoshi',name:'忘却車掌YOSHI',hp:238,attack:16,icon:'🚂'}
+    1:{kind:'boss',bossId:'nakajima',name:'LOST & FOUND NAKAJIMA',hp:184,attack:12,icon:'🧳'},
+    2:{kind:'boss',bossId:'rei',name:'冷酷検札官REI',hp:195,attack:13,icon:'🎫'},
+    3:{kind:'boss',bossId:'yoshi',name:'忘却車掌YOSHI',hp:266,attack:16,icon:'🚂'}
   };
   const bossForAct=()=>state.dungeon===2?stationBossMonsters[state.act]:bossMonsters[state.act];
   const ENEMY_ROLES={attacker:'突撃',tank:'鉄壁',support:'回復',charger:'蓄力',sentinel:'守護',conductor:'指揮',counter:'反応',inflator:'増幅',breaker:'取締',disruptor:'妨害',trickster:'変則',variable:'変化',swarm:'連打',leech:'吸収',inventory:'在庫',sapper:'防御値下げ',exchange:'等価交換',taxer:'徴収',boss:'ボス'};
@@ -457,22 +457,22 @@
   ];
   // Dungeon 2 is intentionally independent of the department-store encounter roster.
   const stationMonsters=[
-    {kind:'d2_gate',name:'改札ノッペラ',hp:50,attack:7,icon:'🚉'},
-    {kind:'d2_stock',name:'棚卸百目',hp:48,attack:6,icon:'👁'},
-    {kind:'d2_slip',name:'伝票ヒトダマ',hp:36,attack:5,icon:'🧾'},
-    {kind:'d2_change',name:'ツリセンカラクリ',hp:52,attack:7,icon:'⚙'},
-    {kind:'d2_settle',name:'精算ノロイ',hp:52,attack:7,icon:'♧'},
-    {kind:'d2_delivery',name:'納品バコ',hp:60,attack:6,icon:'📦'},
-    {kind:'d2_speaker',name:'コダマラッパ',hp:42,attack:6,icon:'📢'},
-    {kind:'d2_clock',name:'終電ドケイ',hp:56,attack:8,icon:'⏱'}
+    {kind:'d2_gate',name:'改札ノッペラ',hp:56,attack:8,icon:'🚉'},
+    {kind:'d2_stock',name:'棚卸百目',hp:54,attack:7,icon:'👁'},
+    {kind:'d2_slip',name:'伝票ヒトダマ',hp:42,attack:5,icon:'🧾'},
+    {kind:'d2_change',name:'ツリセンカラクリ',hp:58,attack:7,icon:'⚙'},
+    {kind:'d2_settle',name:'精算ノロイ',hp:58,attack:8,icon:'♧'},
+    {kind:'d2_delivery',name:'納品バコ',hp:66,attack:6,icon:'📦'},
+    {kind:'d2_speaker',name:'コダマラッパ',hp:48,attack:6,icon:'📢'},
+    {kind:'d2_clock',name:'終電ドケイ',hp:64,attack:8,icon:'⏱'}
   ];
   const stationElites=[
-    {kind:'d2_drunk',name:'泥酔サラリーマン',hp:110,attack:9,icon:'🍶'},
-    {kind:'d2_interest',name:'遅延利息板',hp:116,attack:8,icon:'▤'},
-    {kind:'d2_guillotine',name:'切符ギロチン',hp:126,attack:10,icon:'✂'},
-    {kind:'d2_auction',name:'忘れ物競売師',hp:108,attack:8,icon:'⚖'},
-    {kind:'d2_kiosk',name:'終売キオスク',hp:122,attack:9,icon:'▣'},
-    {kind:'d2_bump',name:'ぶつかりおばさん',hp:118,attack:10,icon:'💥'}
+    {kind:'d2_drunk',name:'泥酔サラリーマン',hp:122,attack:9,icon:'🍶'},
+    {kind:'d2_interest',name:'遅延利息板',hp:130,attack:9,icon:'▤'},
+    {kind:'d2_guillotine',name:'切符ギロチン',hp:140,attack:10,icon:'✂'},
+    {kind:'d2_auction',name:'忘れ物競売師',hp:120,attack:9,icon:'⚖'},
+    {kind:'d2_kiosk',name:'終売キオスク',hp:136,attack:9,icon:'▣'},
+    {kind:'d2_bump',name:'ぶつかりおばさん',hp:132,attack:10,icon:'💥'}
   ];
   const stationForbiddenPairs=new Set([
     '遅延利息板|コダマラッパ','切符ギロチン|精算ノロイ','終売キオスク|棚卸百目',
