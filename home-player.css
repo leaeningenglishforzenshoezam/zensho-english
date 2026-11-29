@@ -7,3 +7,70 @@
 .homePage .adventure-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr)); gap:10px }
 .homePage .adventure-links .btn { text-align:center; margin:0 }
 @media(max-width:600px){.homePage .homeWrap{padding:14px}.homePage .trainingMenuGrid{grid-template-columns:minmax(0,1fr)}.homePage .levelBtns{display:flex;flex-wrap:wrap}.homePage .trainingGroupHead>div{min-width:0}.homePage .homeSectionHead{flex-wrap:wrap}}
+
+/* GOIMON branding: home page only, with a compact layout on small screens. */
+.homePage .homeHero {
+  margin-bottom: 16px;
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid #dbe5dc;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #fffefa 0%, #f0f6ee 100%);
+  box-shadow: 0 5px 18px rgba(27, 57, 39, 0.05);
+}
+
+.homePage .homeHeroBrand {
+  display: grid;
+  grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 2.7vw, 30px);
+}
+
+.homePage .homeHeroLogo {
+  display: block;
+  width: 100%;
+  max-width: 250px;
+  height: auto;
+}
+
+.homePage .homeHeroCopy {
+  min-width: 0;
+  border-left: 2px solid #e9ac84;
+  padding-left: clamp(16px, 2.2vw, 28px);
+}
+
+.homePage .homeEyebrow {
+  color: #527060;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.homePage .homeHero h1 {
+  margin: 8px 0;
+  color: #203c30;
+  font-size: clamp(21px, 2.4vw, 29px);
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+
+.homePage .homeHeroTitleBrand { font-weight: 900; }
+.homePage .homeHeroTitleDivider { color: #e9783b; font-weight: 500; }
+.homePage .homeHeroTitleDetail { font-size: 0.88em; font-weight: 750; }
+
+.homePage .homeHeroSub {
+  color: #4e6458;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+@media (max-width: 720px) {
+  .homePage .homeHeroBrand { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .homePage .homeHeroLogo { max-width: 230px; }
+  .homePage .homeHeroCopy { padding-left: 0; border-left: 0; }
+  .homePage .homeHero h1 { margin: 6px 0; font-size: clamp(20px, 5vw, 24px); }
+}
+
+@media (max-width: 600px) {
+  .homePage .homeHero { margin-bottom: 12px; padding: 15px 16px; border-radius: 16px; }
+  .homePage .homeHeroSub { font-size: 14px; }
+}
