@@ -1765,6 +1765,7 @@
     const background=DUNGEONS[state.dungeon].battleArt?.[state.act-1]||'';
     const arena=$('combatStage').closest?.('.arena');
     if(arena){arena.classList.toggle('dungeon-illustrated',!!background);
+      arena.classList.toggle('station-dungeon',state.dungeon===2);
       arena.classList.toggle('boss-encounter',state.currentEncounter.nodeType==='boss');
       arena.style.setProperty('--battle-scene',background?`url("${background}")`:'none');}
     $('floorLabel').textContent=`AREA ${state.stage+1} / 9 · 単語 No.${state.encounterWordRange[0]+1}〜${state.encounterWordRange[1]} · TURN ${state.turn}`;

@@ -109,3 +109,46 @@
 @media (orientation:landscape) and (max-height:650px) and (pointer:coarse){
   #battle .battle-stats-trigger{padding:4px 7px;font-size:11px;min-height:30px}
 }
+
+/* On phone landscape, a vertical stack of HP + intent + art gives the enemy
+   only a few dozen pixels. Keep the text in a side rail so the illustrated
+   enemy can use nearly the entire height of the battlefield. */
+@media (orientation:landscape) and (max-height:650px) and (pointer:coarse){
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-1 .enemy,
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(0,.92fr);
+    grid-template-rows:minmax(0,1fr);
+    align-items:stretch;
+    column-gap:clamp(3px,.8vw,9px);
+    height:100%;padding:0 2px 1%;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-1 .enemy-vitals,
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy-vitals{
+    grid-area:1 / 2;align-self:start;justify-self:stretch;
+    width:100%;max-width:none;min-width:0;margin:3px 0 0;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-1 .enemy-portrait,
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy-portrait,
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy:has(.enemy-future-intent) .enemy-portrait{
+    grid-area:1 / 1;align-self:end;justify-self:center;
+    width:100%;height:100%;max-width:none;max-height:100%;
+    min-height:0;margin:0;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-vitals .enemy-title{
+    overflow-wrap:anywhere;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy{
+    grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);
+    margin-inline:0;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy-vitals .enemy-title{
+    font-size:10px;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy-intent{
+    font-size:9px;padding:2px;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .intent-kicker{
+    display:none;
+  }
+}
