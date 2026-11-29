@@ -280,10 +280,10 @@
     ,RecoverySurge:{label:'Recovery Surge',ap:2,format:'q12',heal:13,retryHeal:4,d2Family:'recover',icon:'✚',type:'heal',rank:'R',plus:{ap:1}}
     ,ResilienceBurst:{label:'Resilience Burst',ap:2,format:'q11',dmg:30,retryDmg:8,d2Family:'recover',icon:'ϟ',type:'attack',rank:'SR',plus:{ap:1}}
     // Dungeon 2 story rewards are earned only from their dedicated ? events.
-    ,LastVerse:{label:'LAST VERSE',ap:1,format:'audio',block:8,drawIfLow:1,icon:'♫',type:'guard',rank:'R',eventOnly:true,plus:{block:11}}
+    ,LastVerse:{label:'LAST VERSE',ap:1,format:'audio',block:8,draw:1,icon:'♫',type:'guard',rank:'R',eventOnly:true,plus:{block:11}}
     ,SafePassage:{label:'SAFE PASSAGE',ap:1,format:'jaen',block:10,healIfLow:10,icon:'✦',type:'guard',rank:'R',eventOnly:true,plus:{block:13}}
-    ,AllClear:{label:'ALL CLEAR',ap:1,format:'q9',block:6,draw:1,icon:'🔔',type:'guard',rank:'R',eventOnly:true,plus:{block:9}}
-    ,Homebound:{label:'HOMEBOUND',ap:1,format:'jaen',block:8,retrieve:1,icon:'↶',type:'guard',rank:'R',eventOnly:true,plus:{block:11}}
+    ,AllClear:{label:'ALL CLEAR',ap:1,format:'q9',block:6,gainAp:1,icon:'🔔',type:'guard',rank:'R',eventOnly:true,plus:{block:9}}
+    ,Homebound:{label:'HOMEBOUND',ap:1,format:'jaen',retrieve:1,retrievedApCut:1,icon:'↶',type:'tactic',rank:'R',eventOnly:true,plus:{retrievedApCut:2}}
     ,PerfectRecipe:{label:'PERFECT RECIPE',ap:1,format:'audio',heal:10,draw:1,icon:'🍲',type:'heal',rank:'R',eventOnly:true,plus:{heal:13}}
   };
   const COMMON_SKILLS=['Attack','Guard','FirstAid','Burst','Aid','Comfort','Flash','Shock','Cure','Protect','Echo','Shade'];
@@ -1287,7 +1287,7 @@
   }
   function showRoute(){setScreen('route');
     $('routeActLabel').textContent=`YOUR PATH / ACT ${state.act} / 3`;
-    $('routeWordRange').textContent=`${state.examGrade}級 · ${state.dungeon===2?'日→英・音声':'英→日'} · 単語 ${actWordLabel()}　｜　⚔ 通常戦　☠ 強敵　？ 未知　✚ 休憩　✦ 宝箱　▣ SHOP`;
+    $('routeWordRange').textContent=`${state.examGrade}級 · ${state.dungeon===2?'7形式の英語問題':'英→日'} · 単語 ${actWordLabel()}　｜　⚔ 通常戦　☠ 強敵　？ 未知　✚ 休憩　✦ 宝箱　▣ SHOP`;
     const pos=(i,lane)=>({x:50+100*i,y:45+75*lane});const lines=[];
     for(let i=0;i<8;i++)for(const [lane,next] of state.routeEdges[i]){const a=pos(i,lane),b=pos(i+1,next);lines.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="${i<state.stage&&state.routePath[i]===lane&&state.routePath[i+1]===next?'traveled':''}"/>`);}
     $('routeMap').innerHTML=`<svg class="route-lines" viewBox="0 0 900 240" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>`+state.route.flatMap((col,i)=>col.map((kind,lane)=>{if(!kind)return '';const p=pos(i,lane),active=!state.mapEditMode&&i===state.stage&&reachableLane(lane),target=state.mapEditMode&&mapCanEdit(i,lane),picked=state.routePath[i]===lane&&i<state.stage;
@@ -1334,6 +1334,7 @@
         return {...e,hp,attack};
       });
       startBattle();
+      if(kind==='boss'&&state.act===3)showStationBossOmen();
       return;
     }
     // Teach single-target tactics first; introduce synergistic pairs as the run advances.
@@ -1366,7 +1367,6 @@
     });
     startBattle();
     if(state.dungeon===1&&kind==='boss'&&state.act===3)showFinalBossOmen();
-    if(state.dungeon===2&&kind==='boss'&&state.act===3)showStationBossOmen();
   }
   function startAct(){state.stage=0;state.actFight=0;state.mapEditMode=false;const map=makeRoute();state.route=map.route;state.routeEdges=map.edges;state.routePath=[];showRoute();}
   function start(){syncDepartureGrade();refreshCarryInventory();renderLoadouts();refreshCompanions();renderSelectedCompanion();if(!selectedCompanion())return;if(state.dungeon===2&&!stage2Unlocked())return;playSfx('confirm');clearCheckpoint();state.missionOwner=GoimonDungeonMission.owner();state.missionRecorded=false;state.hp=START_HP;state.maxHp=START_HP;state.act=1;state.type=selectedCompanion().type;state.typeBoost=false;state.specialBoosts=[];
@@ -1397,7 +1397,7 @@
   // The next battle is rebuilt from state.owned, so FIFO never permanently upgrades a SKILL.
   const fifoUpgrade=card=>hasArtifact('FIFOBox')&&!card.endsWith('+')&&skills[baseName(card)]?.plus?card+'+':card;
   function takeUsed(count,apCut=0){
-    const candidates=usedChoices().filter(x=>!['Remind','Extend','Replay',...(apCut?['Archive']:[])].includes(baseName(x.name)));
+    const candidates=usedChoices().filter(x=>!['Remind','Extend','Replay','Homebound',...(apCut?['Archive']:[])].includes(baseName(x.name)));
     if(!count||!candidates.length)return;
     pickCard('USEDから回収',hasArtifact('FIFOBox')?'FIFO Box：強化可能なSKILLは、この戦闘中＋に強化':'回収するカードを選ぼう',candidates,(name,index)=>{
       const currentIndex=state.used[index]===name?index:state.used.indexOf(name);
