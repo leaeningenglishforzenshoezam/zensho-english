@@ -525,7 +525,7 @@
 
 {"id":"F_leisure_01","answer":"leisure","en":"Many people enjoy reading in their （　） time.","ja":"多くの人は「余暇」に読書を楽しむ。","note":"in one's leisure time で「余暇に」。","choices":["leisure","lecture","lesson","liberty"]},
 
-{"id":"F_length_01","answer":"length","en":"The pool is 25 meters from the starting wall to the opposite end. What is its （　） along a swimming lane?","ja":"プールはスタートの壁から反対側の端まで25メートルある。コースに沿って測った長さはいくらですか。","choices":["length","height","width","depth"]},
+{"id":"F_length_01","answer":"length","en":"The swimming pool has a （　） of 25 meters and a width of 10 meters.","ja":"そのプールは長さ25メートル、幅10メートルです。","choices":["length","height","width","depth"]},
 
 {"id":"F_level_01","answer":"level","en":"His English has reached a high （　）.","ja":"彼の英語は高い「水準」に達している。","choices":["level","label","limit","lack"]},
 
