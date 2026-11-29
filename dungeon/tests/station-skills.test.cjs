@@ -25,13 +25,62 @@ function setup(overrides={}){
     momentumActive:false,momentumAttackCount:0,nextGuardBlock:0,attackGuardCap:0,nextAttackApCut:0,
     battleFormatCorrect:{},battleFormatsSeen:[],battleMistakes:{},...overrides};
   let draws=0;
+  const retrieved=[];
   const context=vm.createContext({state,MAX_HAND:9,hasArtifact:()=>false,
     alive:()=>state.enemies.filter(e=>e.hp>0),draw:n=>{draws+=n;},
-    pickCard(){},takeUsed(){},discardHand(){},replayUsed(){},onCardExhausted(){},
+    pickCard(){},takeUsed:(count,apCut)=>retrieved.push({count,apCut}),discardHand(){},replayUsed(){},onCardExhausted(){},
   });
   vm.runInContext(catalog+cardEffects,context);
-  return {state,run:source=>vm.runInContext(source,context),get draws(){return draws;}};
+  return {state,run:source=>vm.runInContext(source,context),retrieved,get draws(){return draws;}};
 }
+
+test('five event-only rewards keep their powerful, distinct one-AP effects',()=>{
+  const verse=setup({hp:40});
+  verse.run("applyCard(getSkill('LastVerse'),'LastVerse',0)");
+  assert.equal(verse.state.block,8);
+  assert.equal(verse.draws,1);
+  const passage=setup({hp:50});
+  passage.run("applyCard(getSkill('SafePassage'),'SafePassage',0)");
+  assert.equal(passage.state.block,10);
+  assert.equal(passage.state.hp,60);
+  const healthy=setup({hp:51});
+  healthy.run("applyCard(getSkill('SafePassage'),'SafePassage',0)");
+  assert.equal(healthy.state.hp,51,'above half HP does not heal');
+  const clear=setup({ap:1,apTotal:3});
+  clear.run("applyCard(getSkill('AllClear'),'AllClear',0)");
+  assert.equal(clear.state.block,6);
+  assert.equal(clear.state.ap,2);
+  assert.equal(clear.state.apTotal,4);
+  const home=setup();
+  home.run("applyCard(getSkill('Homebound'),'Homebound',0)");
+  assert.deepEqual(home.retrieved,[{count:1,apCut:1}]);
+  const homePlus=setup();
+  homePlus.run("applyCard(getSkill('Homebound+'),'Homebound+',0)");
+  assert.deepEqual(homePlus.retrieved,[{count:1,apCut:2}]);
+  const meal=setup({hp:60});
+  meal.run("applyCard(getSkill('PerfectRecipe'),'PerfectRecipe',0)");
+  assert.equal(meal.state.hp,70);
+  assert.equal(meal.draws,1);
+  const mealPlus=setup({hp:96});
+  mealPlus.run("applyCard(getSkill('PerfectRecipe+'),'PerfectRecipe+',0)");
+  assert.equal(mealPlus.state.hp,100,'upgraded heal never exceeds max HP');
+  assert.equal(mealPlus.draws,1);
+});
+
+test('HOMEBOUND cannot recover itself and discounted cards enter the hand at correct AP',()=>{
+  const ctx=vm.createContext({state:{used:['Homebound','Homebound+','Attack','Guard'],hand:[],handDiscounts:[],recoveredTurn:0},MAX_HAND:9,
+    skills:{Attack:{label:'Attack'},Guard:{label:'Guard'}},
+    baseName:name=>name.replace(/\+$/,''),getSkill:()=>({label:'SKILL'}),hasArtifact:()=>false,
+    pickCard:(title,description,candidates,choose)=>{ctx.lastCandidates=candidates;choose(candidates[0].name,candidates[0].index);},
+  });
+  vm.runInContext(section('  function usedChoices()', '  function discardHand('),ctx);
+  vm.runInContext('takeUsed(1,1)',ctx);
+  assert.deepEqual(Array.from(ctx.lastCandidates.map(x=>x.name)),['Attack','Guard']);
+  assert.deepEqual(Array.from(ctx.state.hand),['Attack']);
+  assert.deepEqual(Array.from(ctx.state.handDiscounts),[1]);
+  assert.equal(ctx.state.recoveredTurn,1);
+  assert.deepEqual(Array.from(ctx.state.used),['Homebound','Homebound+','Guard']);
+});
 
 test('36 unique skills: 4 archetypes × 9, N15/R16/SR5, D1 unchanged',()=>{
   const t=setup(),pool=Array.from(t.run('STAGE_SKILLS[2]'));
