@@ -2,15 +2,24 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {spawn}=require('node:child_process');
+const http=require('node:http');
 const {chromium}=require('playwright');
 
 (async()=>{
   const root=path.resolve(__dirname,'../..');
-  const server=spawn(process.execPath,['preview-server.cjs'],{cwd:root,env:{...process.env,GOIMON_PREVIEW_PORT:'8898'}});
+  const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'};
+  const server=http.createServer((req,res)=>{
+    const file=path.resolve(root,`.${decodeURIComponent(new URL(req.url,'http://localhost').pathname)}`);
+    if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+    fs.readFile(file,(err,data)=>{
+      if(err){res.writeHead(404).end();return;}
+      res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'}).end(data);
+    });
+  });
   let browser;
   try{
-    await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
+    await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject);server.listen(0,'127.0.0.1');});
+    const port=server.address().port;
     const localChromium=fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined;
     browser=await chromium.launch({headless:true,...(process.env.GOIMON_CHROMIUM_PATH||localChromium?{executablePath:process.env.GOIMON_CHROMIUM_PATH||localChromium}:{}),args:['--no-sandbox']});
     const page=await browser.newPage({viewport:{width:1280,height:800}});
@@ -27,7 +36,7 @@ const {chromium}=require('playwright');
         '  window.__d2test={state,stationMonsters,stationElites,stationBossMonsters,startBattle,baseIntent,intent,renderBattle,answerBossChallenge,showChoice,makeRoute};\n  function startBattle(retry=false)');
       await route.fulfill({status:200,contentType:'application/javascript',body:instrumented});
     });
-    await page.goto('http://localhost:8898/dungeon/index.html');
+    await page.goto(`http://127.0.0.1:${port}/dungeon/index.html`);
     await page.waitForFunction(()=>Boolean(window.__d2test));
     for(const kind of ['stationMonsters','stationElites']){
       const names=await page.evaluate(kind=>{
@@ -136,5 +145,5 @@ const {chromium}=require('playwright');
     assert.deepEqual(await page.evaluate(()=>window.__d2test.state.owned),['Burst+'],'upgrade is permanent for this run');
     assert.deepEqual(errors,[]);
     console.log('Dungeon 2 browser battle: 14 enemies and all 3 ACT bosses rendered without errors');
-  }finally{await browser?.close();server.kill();}
+  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
