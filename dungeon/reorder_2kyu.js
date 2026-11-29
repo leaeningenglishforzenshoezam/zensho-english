@@ -33,7 +33,7 @@ window.REORDER_2KYU = [
       "verb_object_do"
     ],
     "grammarFocus": [
-      "made の後ろに「誰が」に当たる me を置き、その人の動作を原形 forget で続けます。"
+      "make＋人＋動詞の原形は「人に～させる」。made の後ろにその人 me を置き、させた動作を原形 forget で続けます。"
     ],
     "note": "make＋人＋原形"
   },
@@ -71,7 +71,7 @@ window.REORDER_2KYU = [
       "formal_object_it"
     ],
     "grammarFocus": [
-      "found の目的語を it で先に示し、hard の後ろに「何が難しかったか」を表す to hear を置きます。"
+      "find it＋形容詞＋to do は「～するのは…だと思う」。found it hard で「難しいと思った」、to hear で難しい内容を表します。"
     ],
     "note": "find it＋形容詞＋to do"
   },
@@ -109,7 +109,7 @@ window.REORDER_2KYU = [
       "paired_forms"
     ],
     "grammarFocus": [
-      "or の後ろの ice cream に対応する料理は fruit salad。",
+      "either A or B は「AかBのどちらか」。or の後ろの ice cream に対応する料理は fruit salad。",
       "either は最初の料理の前に置きます。"
     ],
     "note": "either A or B"
@@ -187,7 +187,7 @@ window.REORDER_2KYU = [
       "idiom"
     ],
     "grammarFocus": [
-      "are の後ろに in favor of を作ります。",
+      "be in favor of ～ は「～に賛成している」という熟語。are の後ろに in favor of を作ります。",
       "of の目的語は括弧の外の buying 以下です。"
     ],
     "note": "be in favor of"
@@ -226,7 +226,7 @@ window.REORDER_2KYU = [
       "adj_enough_to_do"
     ],
     "grammarFocus": [
-      "程度を表す enough は形容詞 low の後ろです。",
+      "not＋形容詞＋enough to do は「～するほど十分に…ではない」。程度を表す enough は形容詞 low の後ろです。",
       "to reach が「何ができるほどか」を示します。"
     ],
     "note": "not＋形容詞＋enough to do"
@@ -265,7 +265,7 @@ window.REORDER_2KYU = [
       "purpose_clause"
     ],
     "grammarFocus": [
-      "目的を示す so that に続けて、見つける人 visitors と助動詞 could を置きます。"
+      "so that＋主語＋can / could は「～できるように」という目的の表現。続けて、見つける人 visitors と助動詞 could を置きます。"
     ],
     "note": "so that＋主語＋could"
   },
@@ -303,7 +303,7 @@ window.REORDER_2KYU = [
       "infinitive_expression"
     ],
     "grammarFocus": [
-      "turned out の後ろに to be を続け、何だったのかを the wrong one で示します。"
+      "turn out to be ～ は「結局～だと分かる」という表現。turned out の後ろに to be を続け、結果を the wrong one で示します。"
     ],
     "note": "turn out to be"
   },
@@ -341,7 +341,7 @@ window.REORDER_2KYU = [
       "verb_a_of_b"
     ],
     "grammarFocus": [
-      "思い出す人 me を reminds の直後に置き、思い出すことを of の後ろに置きます。"
+      "remind＋人＋of ～ は「人に～を思い出させる」。思い出す人 me を reminds の直後に置き、思い出す内容を of の後ろに置きます。"
     ],
     "note": "remind＋人＋of"
   },
@@ -379,7 +379,7 @@ window.REORDER_2KYU = [
       "formal_subject_it"
     ],
     "grammarFocus": [
-      "kind は運んでくれた人の行為を評価する語です。",
+      "It is kind of＋人＋to do は「～するとは（人は）親切だ」。kind は運んでくれた人の行為を評価する語です。",
       "of you に続けて行為を to carry で示します。"
     ],
     "note": "It is kind of＋人＋to do"
@@ -418,7 +418,7 @@ window.REORDER_2KYU = [
       "whether_pattern"
     ],
     "grammarFocus": [
-      "asked の相手は me。",
+      "ask＋人＋if ～ は「人に～かどうか尋ねる」。asked の相手は me。",
       "「必要かどうか」は if の後ろを I needed の語順にします。"
     ],
     "note": "ask＋人＋if節"
@@ -496,7 +496,7 @@ window.REORDER_2KYU = [
       "verb_o_c"
     ],
     "grammarFocus": [
-      "made の後ろに目的語 both of us をまとめ、外にある nervous でその二人の状態を示します。"
+      "make＋人＋形容詞は「人を～な状態にする」。made の後ろに both of us をまとめ、nervous でその二人の状態を示します。"
     ],
     "note": "make＋人＋形容詞"
   },
@@ -534,7 +534,7 @@ window.REORDER_2KYU = [
       "time_patterns"
     ],
     "grammarFocus": [
-      "has been と期間をつなぎ、起点となる出来事は since we planted ... で表します。"
+      "It has been＋期間＋since ～ は「～してから（期間）が経った」。has been に期間を続け、起点となる出来事を since we planted ... で示します。"
     ],
     "note": "It has been＋期間＋since"
   },
@@ -649,7 +649,7 @@ window.REORDER_2KYU = [
       "perfect_inf"
     ],
     "grammarFocus": [
-      "謝っているのは今、待たせたのはそれより前です。to have＋過去分詞（kept）で、その時間の違いを表します。"
+      "be sorry to have＋過去分詞は「（以前に）～したことを申し訳なく思う」。謝っているのは今、待たせたのはそれより前なので to have kept とします。"
     ],
     "note": "be sorry to have＋過去分詞"
   },
@@ -687,7 +687,7 @@ window.REORDER_2KYU = [
       "paired_comparison"
     ],
     "grammarFocus": [
-      "後半も the と比較級で始めます。",
+      "the＋比較級 ..., the＋比較級 ... は「～すればするほど、ますます…」という連動する変化。後半も the と比較級で始めます。",
       "more impatient の後ろに主語 I と動詞 became を置きます。"
     ],
     "note": "the＋比較級 ..., the＋比較級 ..."
@@ -726,7 +726,7 @@ window.REORDER_2KYU = [
       "negative_to_infinitive"
     ],
     "grammarFocus": [
-      "注意された相手 us の後ろに、禁止された行為を not to touch の順で置きます。"
+      "tell＋人＋not to do は「人に～しないように言う」。注意された相手 us の後ろに、禁止された行為を not to touch の順で置きます。"
     ],
     "note": "tell＋人＋not to do"
   },
@@ -764,7 +764,7 @@ window.REORDER_2KYU = [
       "no_matter_how"
     ],
     "grammarFocus": [
-      "how の直後は程度を表す late。",
+      "no matter how＋形容詞は「どんなに～でも」。how の直後は程度を表す late。",
       "その後ろは主語 it、動詞 is の順です。"
     ],
     "note": "no matter how＋形容詞"
@@ -803,7 +803,7 @@ window.REORDER_2KYU = [
       "idiom"
     ],
     "grammarFocus": [
-      "look はここでは名詞なので a look とし、見る対象は at で導きます。"
+      "take a look at ～ は「～をちょっと見る」。look はここでは名詞なので a look とし、見る対象は at で導きます。"
     ],
     "note": "take a look at"
   },
@@ -879,7 +879,7 @@ window.REORDER_2KYU = [
       "gerund_expression"
     ],
     "grammarFocus": [
-      "couldn't help の後ろは turning。",
+      "cannot help doing は「～せずにはいられない」。過去形 couldn't help の後ろも動名詞 turning を置きます。",
       "turn around で「振り向く」です。"
     ],
     "note": "cannot help doing"
@@ -918,7 +918,7 @@ window.REORDER_2KYU = [
       "formal_object_it"
     ],
     "grammarFocus": [
-      "found it strange で評価を先に述べます。",
+      "find it strange that ～ は「～だということを不思議に思う」。found it strange で評価を先に述べます。",
       "不思議に思った内容を that から始まる文で説明します。"
     ],
     "note": "find it＋形容詞＋that節"
@@ -957,7 +957,7 @@ window.REORDER_2KYU = [
       "quantity_form"
     ],
     "grammarFocus": [
-      "a number of をひとまとまりにし、数える対象の複数名詞 books を続けます。"
+      "a number of＋複数名詞は「多くの～」。a number of をひとまとまりにし、数える対象の複数名詞 books を続けます。"
     ],
     "note": "a number of＋複数名詞"
   },
@@ -1033,7 +1033,7 @@ window.REORDER_2KYU = [
       "time_patterns"
     ],
     "grammarFocus": [
-      "won't be long で「長くはかからない」。",
+      "It won't be long before ～ は「まもなく～するだろう」。won't be long で「長くはかからない」。",
       "何が起こるまでかを before 以下で示します。"
     ],
     "note": "It won’t be long before"
@@ -1111,7 +1111,7 @@ window.REORDER_2KYU = [
       "exclamation"
     ],
     "grammarFocus": [
-      "idea は数えられる単数名詞なので a clever idea。",
+      "What a＋形容詞＋名詞! は「なんて～な…なんだ！」という感嘆文。idea は数えられる単数名詞なので a clever idea。",
       "その後ろに主語 you と動詞 had が続きます。"
     ],
     "note": "What a＋形容詞＋名詞"
@@ -1150,7 +1150,7 @@ window.REORDER_2KYU = [
       "verb_a_from_b"
     ],
     "grammarFocus": [
-      "妨げられた人 us を先に置き、できなかった行為は from reaching で続けます。"
+      "prevent＋人＋from doing は「人が～するのを妨げる」。妨げられた人 us を先に置き、できなかった行為を from reaching で続けます。"
     ],
     "note": "prevent＋人＋from doing"
   },
@@ -1188,7 +1188,7 @@ window.REORDER_2KYU = [
       "negative_to_infinitive"
     ],
     "grammarFocus": [
-      "目的を表す in order to の否定形です。",
+      "in order not to do は「～しないように」という否定の目的を表します。",
       "否定する動作 wake の to の前に not を置きます。"
     ],
     "note": "in order not to do"
@@ -1304,7 +1304,7 @@ window.REORDER_2KYU = [
       "degree_as"
     ],
     "grammarFocus": [
-      "最初の as は括弧の外です。",
+      "as＋副詞＋as possible は「できるだけ～に」。最初の as は括弧の外です。",
       "clearly as possible と続け、残る during を the announcement につなげます。"
     ],
     "note": "as＋副詞＋as possible"
@@ -1343,7 +1343,7 @@ window.REORDER_2KYU = [
       "preposition_gerund"
     ],
     "grammarFocus": [
-      "proud の後ろは of。",
+      "be proud of doing は「～したことを誇りに思う」。proud の後ろは of。",
       "休む行為を否定するので not を missing の前に置きます。"
     ],
     "note": "be proud of not doing"
@@ -1421,7 +1421,7 @@ window.REORDER_2KYU = [
       "formal_subject_it"
     ],
     "grammarFocus": [
-      "料理する人を for a beginner で示し、その行為を to follow で続けます。"
+      "It is difficult for＋人＋to do は「人にとって～するのは難しい」。料理する人を for a beginner で示し、その行為を to follow で続けます。"
     ],
     "note": "It is difficult for＋人＋to do"
   },
@@ -1498,7 +1498,7 @@ window.REORDER_2KYU = [
       "concession_what"
     ],
     "grammarFocus": [
-      "No matter what で「何を～しても」。",
+      "no matter what＋主語＋動詞は「何を～しても」。No matter what をひとまとまりにします。",
       "続く節の主語 you を動詞 choose より先に置きます。"
     ],
     "note": "no matter what＋主語＋動詞"
@@ -1537,7 +1537,7 @@ window.REORDER_2KYU = [
       "perfect_inf"
     ],
     "grammarFocus": [
-      "今そう見える時点より出発が早いため、seems に to have と過去分詞 left を続けます。"
+      "seem to have＋過去分詞は「以前に～したようだ」。今そう見える時点より出発が早いため、seems に to have left を続けます。"
     ],
     "note": "seem to have＋過去分詞"
   },
@@ -1652,7 +1652,7 @@ window.REORDER_2KYU = [
       "paired_forms"
     ],
     "grammarFocus": [
-      "not only の後ろに最初の商品を置き、but を外にある also につなぎます。"
+      "not only A but also B は「AだけでなくBも」。not only の後ろに最初の商品を置き、but を外にある also につなぎます。"
     ],
     "note": "not only A but also B"
   },
@@ -1690,7 +1690,7 @@ window.REORDER_2KYU = [
       "verb_o_c"
     ],
     "grammarFocus": [
-      "keep の目的語 the room の後ろに、その部屋が保つ状態 dark を置きます。"
+      "keep＋物＋形容詞は「物を～な状態に保つ」。keep の目的語 the room の後ろに、部屋が保つ状態 dark を置きます。"
     ],
     "note": "keep＋物＋形容詞"
   },
@@ -1728,7 +1728,7 @@ window.REORDER_2KYU = [
       "whether_pattern"
     ],
     "grammarFocus": [
-      "doesn't matter に「～かどうか」の whether 節を続けます。",
+      "It doesn't matter whether ～ は「～かどうかは問題ではない」。doesn't matter に whether 節を続けます。",
       "最後の or not が手がかりです。"
     ],
     "note": "It doesn’t matter whether"
@@ -1806,7 +1806,7 @@ window.REORDER_2KYU = [
       "verb_object_ving"
     ],
     "grammarFocus": [
-      "待ち続けた人 us を kept の後ろに置き、続いた動作を waiting、長さを for an hour で示します。"
+      "keep＋人＋doing は「人に～させ続ける」。待たせた相手 us を kept の後ろに置き、続いた動作を waiting、長さを for an hour で示します。"
     ],
     "note": "keep＋人＋doing"
   },
@@ -1960,7 +1960,8 @@ window.REORDER_2KYU = [
       "idiom"
     ],
     "grammarFocus": [
-      "否定のまとまり by no means を作り、比較の as easy as ... へつなぎます。"
+      "by no means は「決して～ない」「全く～ない」という強い否定。by / no / means の3語をひとまとまりにします。",
+      "as easy as ... は「…と同じくらい簡単」。合わせると「…ほど決して簡単ではない」という意味になります。"
     ],
     "note": "by no means"
   },
@@ -1998,7 +1999,7 @@ window.REORDER_2KYU = [
       "verb_object_to_do"
     ],
     "grammarFocus": [
-      "would like の後ろに、署名してほしい相手 you を置き、その動作を to sign で続けます。"
+      "would like＋人＋to do は「人に～してほしい」という丁寧な希望。署名してほしい相手 you を置き、その動作を to sign で続けます。"
     ],
     "note": "would like＋人＋to do"
   },
@@ -2114,7 +2115,7 @@ window.REORDER_2KYU = [
       "formal_subject_it"
     ],
     "grammarFocus": [
-      "careless が評価しているのは行為をした私です。",
+      "It is careless of＋人＋to do は「～するとは（人は）不注意だ」。careless が評価しているのは行為をした私です。",
       "of me の後に to leave を続けます。"
     ],
     "note": "It is careless of＋人＋to do"
@@ -2153,7 +2154,7 @@ window.REORDER_2KYU = [
       "idiom"
     ],
     "grammarFocus": [
-      "might as well を作ってから、提案する動作を原形 walk で続けます。"
+      "might as well＋動詞の原形は「（ほかによい方法がないので）～したほうがよい／～しよう」。might as well をまとめてから walk を続けます。"
     ],
     "note": "might as well＋原形"
   },
@@ -2268,7 +2269,7 @@ window.REORDER_2KYU = [
       "purpose_clause"
     ],
     "grammarFocus": [
-      "so that に続くのは明かりを置いたアヤではなく、段差を見る her guests を主語とする節です。"
+      "so that＋主語＋could は「～できるように」という目的。続くのは明かりを置いたアヤではなく、段差を見る her guests を主語とする節です。"
     ],
     "note": "目的を表す so that"
   },
@@ -2345,7 +2346,7 @@ window.REORDER_2KYU = [
       "infinitive_expression"
     ],
     "grammarFocus": [
-      "All you have to do が「する必要のあること」のまとまりです。",
+      "All you have to do is＋原形は「あなたは～するだけでよい」。All you have to do が「しなければならないこと」のまとまりです。",
       "is の後ろに具体的な操作を原形 press で置きます。"
     ],
     "note": "All you have to do is＋原形"
@@ -2422,7 +2423,7 @@ window.REORDER_2KYU = [
       "that_clause"
     ],
     "grammarFocus": [
-      "a pity は「残念なこと」。",
+      "It is a pity that ～ は「～というのは残念だ」。a pity は「残念なこと」。",
       "何が残念かを that の後ろに主語 the shop、動詞 closes の順で説明します。"
     ],
     "note": "It is a pity that"
@@ -2538,7 +2539,7 @@ window.REORDER_2KYU = [
       "idiom"
     ],
     "grammarFocus": [
-      "out of に続けて「誰の手が届く範囲か」を children's reach の順で示します。"
+      "out of someone's reach は「人の手が届かない所に」。out of に続けて「誰の手が届く範囲か」を children's reach の順で示します。"
     ],
     "note": "out of someone’s reach"
   },
@@ -2576,7 +2577,7 @@ window.REORDER_2KYU = [
       "wish_past"
     ],
     "grammarFocus": [
-      "現在の事実とは違う願いを wish の後ろに置きます。",
+      "I wish I were ～ は「（実際は違うが）～だったらよいのに」。現在の事実とは違う願いを wish の後ろに置きます。",
       "願いの中の主語 I に were を続けます。"
     ],
     "note": "I wish I were"
@@ -2807,7 +2808,7 @@ window.REORDER_2KYU = [
       "paired_comparison"
     ],
     "grammarFocus": [
-      "後半の the more details が「さらに多くの細部」。",
+      "the＋比較級 ..., the＋比較級 ... は「～すればするほど…」。後半の the more details が「さらに多くの細部」。",
       "その後ろを主語 you、動詞 will notice の順にします。"
     ],
     "note": "the＋比較級 ..., the＋比較級 ..."
@@ -2846,7 +2847,7 @@ window.REORDER_2KYU = [
       "preposition_gerund"
     ],
     "grammarFocus": [
-      "without は前置詞なので turning を続けます。",
+      "without doing は「～せずに」。without は前置詞なので動詞の原形ではなく turning を続けます。",
       "turn off the oven で「オーブンの電源を切る」です。"
     ],
     "note": "without doing"
@@ -2885,7 +2886,7 @@ window.REORDER_2KYU = [
       "infinitive_expression"
     ],
     "grammarFocus": [
-      "woke up の後ろに to find を置き、目覚めて初めて気づいたことを表します。"
+      "wake up to find ～ は「目が覚めると～だと気づく」。woke up の後ろに to find を置き、目覚めて初めて気づいたことを表します。"
     ],
     "note": "wake up to find"
   },
@@ -2923,7 +2924,7 @@ window.REORDER_2KYU = [
       "infinitive_expression"
     ],
     "grammarFocus": [
-      "目的を表す so as to を作り、避けたいものの前に動詞の原形 avoid を置きます。"
+      "so as to do は「～するために」という目的。so as to をまとめ、避けたいものの前に動詞の原形 avoid を置きます。"
     ],
     "note": "so as to do"
   },
@@ -3231,7 +3232,7 @@ window.REORDER_2KYU = [
       "time_patterns"
     ],
     "grammarFocus": [
-      "six months で先に期間を作ります。",
+      "It has been＋期間＋since ～ は「～してから（期間）が経った」。six months で先に期間を作ります。",
       "その起点を since our bakery opened で示します。"
     ],
     "note": "It has been＋期間＋since"
@@ -3347,7 +3348,7 @@ window.REORDER_2KYU = [
       "idiom"
     ],
     "grammarFocus": [
-      "thank の相手 you の後ろに enough を置き、感謝する理由は for で続けます。"
+      "cannot thank＋人＋enough は「人にいくら感謝してもしきれない」。thank の相手 you の後ろに enough を置き、理由を for で続けます。"
     ],
     "note": "cannot thank＋人＋enough for"
   },
@@ -3423,7 +3424,7 @@ window.REORDER_2KYU = [
       "formal_object_it"
     ],
     "grammarFocus": [
-      "find の目的語を it で受け、その後に評価 easy を置きます。",
+      "find it easy to do は「～するのは簡単だと思う」。find の目的語を it で受け、その後に評価 easy を置きます。",
       "to locate 以下が easy の具体的な内容です。"
     ],
     "note": "find it＋形容詞＋to do"
@@ -3462,7 +3463,7 @@ window.REORDER_2KYU = [
       "modal_guess"
     ],
     "grammarFocus": [
-      "推量の must の後ろに be と状態を表す open を置き、判断の根拠を because で続けます。"
+      "must be ～ は「きっと～だ／～に違いない」という強い推量。後ろに状態を表す open を置き、判断の根拠を because で続けます。"
     ],
     "note": "推量の must be"
   },
@@ -3539,7 +3540,7 @@ window.REORDER_2KYU = [
       "no_matter_how"
     ],
     "grammarFocus": [
-      "how small を作ってから the prize is を続けます。",
+      "no matter how＋形容詞は「どんなに～でも」。how small を作ってから the prize is を続けます。",
       "疑問文と違い、is は主語の後ろです。"
     ],
     "note": "no matter how＋形容詞"
@@ -3578,7 +3579,7 @@ window.REORDER_2KYU = [
       "degree_as"
     ],
     "grammarFocus": [
-      "括弧の前の as に soon as possible を続け、after practice で練習後という時点を示します。"
+      "as soon as possible は「できるだけ早く」。括弧の前の as に soon as possible を続け、after practice で練習後という時点を示します。"
     ],
     "note": "as soon as possible"
   },
@@ -3616,7 +3617,7 @@ window.REORDER_2KYU = [
       "known_to"
     ],
     "grammarFocus": [
-      "is known の後、知っている人は to many visitors、知られている理由は for its morning market で示します。"
+      "be known to＋人は「人によく知られている」、be known for＋理由は「～で有名だ」。to many visitors が知る人、for its morning market が理由です。"
     ],
     "note": "be known to＋人"
   },
@@ -3654,7 +3655,7 @@ window.REORDER_2KYU = [
       "infinitive_expression"
     ],
     "grammarFocus": [
-      "gave の直後に受け手 us を置き、与えたもの another chance に to present を続けます。"
+      "give＋人＋a chance to do は「人に～する機会を与える」。gave の直後に受け手 us を置き、another chance に to present を続けます。"
     ],
     "note": "give＋人＋a chance to do"
   },
@@ -3768,7 +3769,7 @@ window.REORDER_2KYU = [
       "formal_object_it"
     ],
     "grammarFocus": [
-      "形式目的語 it の後ろに odd を置き、妙だと感じた内容を that 以下で示します。"
+      "find it odd that ～ は「～ということを妙だと思う」。形式目的語 it の後ろに odd を置き、内容を that 以下で示します。"
     ],
     "note": "find it＋形容詞＋that節"
   },
