@@ -321,15 +321,16 @@
     ,KnowledgeFlow:{label:'Knowledge Flow',ap:2,format:'q12',heal:10,healPerUnique:2,d2Family:'complete',icon:'✚',type:'heal',rank:'R',plus:{ap:1}}
     ,FullSpectrum:{label:'Full Spectrum',ap:2,format:'q9',block:8,blockPerUnique:3,draw:1,d2Family:'complete',icon:'▣',type:'guard',rank:'SR',plus:{ap:1}}
     ,GrandMastery:{label:'Grand Mastery',ap:3,format:'q12',dmg:18,dmgPerUnique:5,range:3,d2Family:'complete',icon:'♛',type:'attack',rank:'SR',plus:{ap:2}}
-    ,RetryStrike:{label:'Retry Strike',ap:1,format:'jaen',dmg:12,retryDmg:6,d2Family:'recover',icon:'↶',type:'attack',rank:'N',plus:{dmg:14}}
-    ,CorrectionGuard:{label:'Correction Guard',ap:1,format:'audio',block:8,retryBlock:3,d2Family:'recover',icon:'⬡',type:'guard',rank:'N',plus:{block:10}}
-    ,ComebackHeal:{label:'Comeback Heal',ap:1,format:'q9',heal:7,retryHeal:3,d2Family:'recover',icon:'✚',type:'heal',rank:'N',plus:{heal:9}}
+    ,RetryStrike:{label:'Retry Strike',ap:1,format:'jaen',dmg:13,retryDmg:6,d2Family:'recover',icon:'↶',type:'attack',rank:'N',plus:{dmg:15}}
+    ,CorrectionGuard:{label:'Correction Guard',ap:1,format:'audio',block:9,retryBlock:3,d2Family:'recover',icon:'⬡',type:'guard',rank:'N',plus:{block:11}}
+    ,ComebackHeal:{label:'Comeback Heal',ap:1,format:'q9',heal:8,retryHeal:3,d2Family:'recover',icon:'✚',type:'heal',rank:'N',plus:{heal:10}}
+    // Review Notes already draws a card; keep its damage below the old 11+draw outlier.
     ,ReviewNotes:{label:'Review Notes',ap:1,format:'q9',dmg:8,retryDmg:4,draw:1,d2Family:'recover',icon:'▣',type:'attack',rank:'N',plus:{dmg:10}}
-    ,ReboundBlow:{label:'Rebound Blow',ap:1,format:'q9',dmg:14,retryDmg:6,d2Family:'recover',icon:'⚔',type:'attack',rank:'R',plus:{dmg:17}}
-    ,RecoveryWall:{label:'Recovery Wall',ap:1,format:'q11',block:10,retryBlock:4,d2Family:'recover',icon:'◈',type:'guard',rank:'R',plus:{block:13}}
-    ,LessonLearned:{label:'Lesson Learned',ap:2,format:'q11',block:12,retryBlock:3,draw:1,d2Family:'recover',icon:'▣',type:'guard',rank:'R',plus:{ap:1}}
-    ,RecoverySurge:{label:'Recovery Surge',ap:2,format:'q12',heal:15,retryHeal:4,d2Family:'recover',icon:'✚',type:'heal',rank:'R',plus:{ap:1}}
-    ,ResilienceBurst:{label:'Resilience Burst',ap:2,format:'q11',dmg:32,retryDmg:8,d2Family:'recover',icon:'ϟ',type:'attack',rank:'SR',plus:{ap:1}}
+    ,ReboundBlow:{label:'Rebound Blow',ap:1,format:'q9',dmg:15,retryDmg:6,d2Family:'recover',icon:'⚔',type:'attack',rank:'R',plus:{dmg:18}}
+    ,RecoveryWall:{label:'Recovery Wall',ap:1,format:'q11',block:11,retryBlock:4,d2Family:'recover',icon:'◈',type:'guard',rank:'R',plus:{block:14}}
+    ,LessonLearned:{label:'Lesson Learned',ap:2,format:'q11',block:13,retryBlock:3,draw:1,d2Family:'recover',icon:'▣',type:'guard',rank:'R',plus:{ap:1}}
+    ,RecoverySurge:{label:'Recovery Surge',ap:2,format:'q12',heal:16,retryHeal:4,d2Family:'recover',icon:'✚',type:'heal',rank:'R',plus:{ap:1}}
+    ,ResilienceBurst:{label:'Resilience Burst',ap:2,format:'q11',dmg:33,retryDmg:8,d2Family:'recover',icon:'ϟ',type:'attack',rank:'SR',plus:{ap:1}}
     // Dungeon 2 story rewards are earned only from their dedicated ? events.
     ,LastVerse:{label:'LAST VERSE',ap:1,format:'audio',block:8,draw:1,icon:'♫',type:'guard',rank:'R',eventOnly:true,plus:{block:11}}
     ,SafePassage:{label:'SAFE PASSAGE',ap:1,format:'jaen',block:10,healIfLow:10,icon:'✦',type:'guard',rank:'R',eventOnly:true,plus:{block:13}}

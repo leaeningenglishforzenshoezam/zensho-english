@@ -189,31 +189,31 @@ test('recover flags: wrong paid card sets once; right other card leaves it; reco
   t.run("recordD2CardAnswer('jaen',false,1)");
   t.run("recordD2CardAnswer('jaen',false,1)");
   assert.equal(t.state.battleMistakes.jaen,true);
-  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),18);
+  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),19);
   t.run("recordD2CardAnswer('jaen',true,1);consumeD2Recovery(getSkill('PainBarrier'),'jaen')");
   assert.equal(t.state.battleMistakes.jaen,true);
   t.run("consumeD2Recovery(getSkill('RetryStrike'),'jaen')");
   assert.equal(t.state.battleMistakes.jaen,undefined);
-  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),12);
+  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),13);
   t.run("recordD2CardAnswer('q11',false,0)");
   assert.equal(t.state.battleMistakes.q11,undefined);
   t.run("recordD2CardAnswer('q11',false,2)");
-  assert.equal(t.run("d2SkillValues(getSkill('ResilienceBurst')).dmg"),40);
+  assert.equal(t.run("d2SkillValues(getSkill('ResilienceBurst')).dmg"),41);
   assert(!section('  function openBossChallenge()', '  function finishQuestion()').includes('recordD2CardAnswer'));
 });
 
 test('all nine recovery skills are worthwhile without a mistake and stronger after recovering',()=>{
   const t=setup();
   const agreed=[
-    ['RetryStrike','dmg',12,18,14],
-    ['CorrectionGuard','block',8,11,10],
-    ['ComebackHeal','heal',7,10,9],
+    ['RetryStrike','dmg',13,19,15],
+    ['CorrectionGuard','block',9,12,11],
+    ['ComebackHeal','heal',8,11,10],
     ['ReviewNotes','dmg',8,12,10],
-    ['ReboundBlow','dmg',14,20,17],
-    ['RecoveryWall','block',10,14,13],
-    ['LessonLearned','block',12,15,12],
-    ['RecoverySurge','heal',15,19,15],
-    ['ResilienceBurst','dmg',32,40,32],
+    ['ReboundBlow','dmg',15,21,18],
+    ['RecoveryWall','block',11,15,14],
+    ['LessonLearned','block',13,16,13],
+    ['RecoverySurge','heal',16,20,16],
+    ['ResilienceBurst','dmg',33,41,33],
   ];
   for(const [name,field,base,recovered,plus] of agreed){
     const s=t.run(`getSkill('${name}')`);
