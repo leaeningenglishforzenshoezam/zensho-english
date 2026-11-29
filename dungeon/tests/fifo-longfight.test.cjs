@@ -10,7 +10,7 @@ function section(start, end) {
   return source.slice(a, b);
 }
 
-const state = {artifacts: ['FIFOBox'], used: [], hand: [], recoveredTurn: 0, replayUsed: false, freeReplayCard: null, enemies: [], block: 0, turn: 1};
+const state = {artifacts: ['FIFOBox'], used: [], hand: [], handDiscounts: [], handBoosts: [], recoveredTurn: 0, replayUsed: false, freeReplayCard: null, enemies: [], block: 0, turn: 1};
 let lastQuestionIndex = null;
 const context = vm.createContext({
   state,

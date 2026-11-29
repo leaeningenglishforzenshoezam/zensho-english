@@ -15,7 +15,7 @@ function setup(extra = {}) {
   const foe = {id: 0, kind: 'attacker', hp: 300, maxHp: 300, shield: 0};
   const state = {
     phase: 'battle', hp: 50, maxHp: 100, ap: 5, apTotal: 5, block: 0, guardPriceCut: 0,
-    hand: [], handDiscounts: [], used: [], deck: [], enemies: [foe], turn: 1,
+    hand: [], handDiscounts: [], handBoosts: [], used: [], deck: [], enemies: [foe], turn: 1,
     nextPlus: 0, buff: 1, growUses: 0, discardedTurn: 0, recoveredTurn: 0,
     correctFormats: [], turnUsedNames: [], artifactAttacks: 0, artifactCompound: 0,
     artifactBattleUses: new Set(), typeBattleUses: new Set(), type: 'nagomi',
@@ -80,6 +80,25 @@ test('agreed base and plus values are reflected in skill definitions', () => {
   check('LedgerCut', {dmg:7,scaleUsed:1}, {dmg:7,scaleUsed:2});
   check('Overtime', {ap:2,dmg:10,scaleTurn:2}, {ap:1,dmg:10,scaleTurn:2});
   check('LastMinute', {ap:2,dmg:20,perPriorAttackDmg:8}, {ap:1,dmg:20,perPriorAttackDmg:8});
+});
+
+test('actual question resolution applies held BOOST, then boosts only the remaining hand',()=>{
+  const {state,run}=setup({dungeon:2,ap:8,apTotal:8,hand:['ArcaneBlade','ArcaneShot','Guard'],handDiscounts:[0,0,0],handBoosts:[1,0,0],battleFormatCorrect:{},battleFormatsSeen:[]});
+  const resolve=(index,cost,boost,format)=>{
+    state.pending={resolved:true,index,cost,boost,targetId:0,usesAttackDiscount:false};
+    state.question={format};
+    run('finishQuestion()');
+  };
+  resolve(0,2,1,'q9');
+  assert.equal(state.enemies[0].hp,282,'Arcane Blade B1 deals 18');
+  assert.deepEqual(Array.from(state.hand),['ArcaneShot','Guard']);
+  assert.deepEqual(Array.from(state.handBoosts),[1,0],'the used card cannot boost itself');
+  resolve(1,1,0,'word');
+  assert.deepEqual(Array.from(state.handBoosts),[2],'basic GUARD success counts toward BOOST');
+  resolve(0,1,2,'jaen');
+  assert.equal(state.enemies[0].hp,268,'Arcane Shot B2 deals 14');
+  assert.deepEqual(Array.from(state.handBoosts),[]);
+  assert.equal(state.ap,4);
 });
 
 test('Sweep restores AP only once even when it defeats several enemies', () => {

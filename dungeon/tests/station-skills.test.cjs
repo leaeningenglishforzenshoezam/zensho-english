@@ -18,7 +18,7 @@ const cardEffects=section('  function applyCard(', '  function endTurn(');
 
 function setup(overrides={}){
   const state={dungeon:2,phase:'battle',hp:60,maxHp:100,ap:3,apTotal:3,block:0,guardPriceCut:0,
-    hand:[],handDiscounts:[],used:[],deck:[],enemies:[{id:0,hp:400,maxHp:400,shield:0}],turn:1,
+    hand:[],handDiscounts:[],handBoosts:[],used:[],deck:[],enemies:[{id:0,hp:400,maxHp:400,shield:0}],turn:1,
     type:'nagomi',typeBattleUses:new Set(),artifactBattleUses:new Set(),artifactTurnUses:new Set(),
     nextPlus:0,buff:1,growUses:0,discardedTurn:0,recoveredTurn:0,correctFormats:[],turnUsedNames:[],
     artifactAttacks:0,artifactCompound:0,attackSkillCount:0,shieldPierce:0,chainApGained:0,
@@ -31,8 +31,22 @@ function setup(overrides={}){
     pickCard(){},takeUsed:(count,apCut)=>retrieved.push({count,apCut}),discardHand(){},replayUsed(){},onCardExhausted(){},
   });
   vm.runInContext(catalog+cardEffects,context);
-  return {state,run:source=>vm.runInContext(source,context),retrieved,get draws(){return draws;}};
+  return {state,context,run:source=>vm.runInContext(source,context),retrieved,get draws(){return draws;}};
 }
+
+test('old Dungeon 2 checkpoint cards migrate to spellboost, preserving + and reward offers',()=>{
+  const saved={version:2,dungeon:2,act:2,phase:'battle',owned:['RetryStrike','ResilienceBurst+'],hand:['CorrectionGuard+'],deck:['ReviewNotes'],used:['RecoveryWall'],sealed:['ComebackHeal'],choiceOffer:['LessonLearned','RecoverySurge'],handDiscounts:[0]};
+  const t=setup();
+  Object.assign(t.context,{localStorage:{getItem:key=>key==='run'?JSON.stringify(saved):null},RUN_SAVE_KEY:'run',SAVE_KEY:'old',stage2Unlocked:()=>true});
+  t.run(section('  function readCheckpoint()', '  function clearCheckpoint()'));
+  const migrated=t.run('readCheckpoint()');
+  assert.deepEqual(Array.from(migrated.owned),['ArcaneShot','GrandArcanum+']);
+  assert.deepEqual(Array.from(migrated.hand),['MagicShield+']);
+  assert.deepEqual(Array.from(migrated.deck),['QuickNote']);
+  assert.deepEqual(Array.from(migrated.used),['AetherWall']);
+  assert.deepEqual(Array.from(migrated.sealed),['HealingChant']);
+  assert.deepEqual(Array.from(migrated.choiceOffer),['HexBreak','SpellCure']);
+});
 
 test('five event-only rewards keep their powerful, distinct one-AP effects',()=>{
   const verse=setup({hp:40});
@@ -68,7 +82,7 @@ test('five event-only rewards keep their powerful, distinct one-AP effects',()=>
 });
 
 test('HOMEBOUND cannot recover itself and discounted cards enter the hand at correct AP',()=>{
-  const ctx=vm.createContext({state:{used:['Homebound','Homebound+','Attack','Guard'],hand:[],handDiscounts:[],recoveredTurn:0},MAX_HAND:9,
+  const ctx=vm.createContext({state:{used:['Homebound','Homebound+','Attack','Guard'],hand:[],handDiscounts:[],handBoosts:[],recoveredTurn:0},MAX_HAND:9,
     skills:{Attack:{label:'Attack'},Guard:{label:'Guard'}},
     baseName:name=>name.replace(/\+$/,''),getSkill:()=>({label:'SKILL'}),hasArtifact:()=>false,
     pickCard:(title,description,candidates,choose)=>{ctx.lastCandidates=candidates;choose(candidates[0].name,candidates[0].index);},
@@ -78,6 +92,7 @@ test('HOMEBOUND cannot recover itself and discounted cards enter the hand at cor
   assert.deepEqual(Array.from(ctx.lastCandidates.map(x=>x.name)),['Attack','Guard']);
   assert.deepEqual(Array.from(ctx.state.hand),['Attack']);
   assert.deepEqual(Array.from(ctx.state.handDiscounts),[1]);
+  assert.deepEqual(Array.from(ctx.state.handBoosts),[0]);
   assert.equal(ctx.state.recoveredTurn,1);
   assert.deepEqual(Array.from(ctx.state.used),['Homebound','Homebound+','Guard']);
 });
@@ -86,11 +101,11 @@ test('36 unique skills: 4 archetypes × 9, N15/R16/SR5, D1 unchanged',()=>{
   const t=setup(),pool=Array.from(t.run('STAGE_SKILLS[2]'));
   assert.equal(pool.length,36);
   assert.equal(new Set(pool).size,36);
-  for(const family of ['adversity','accumulate','complete','recover']){
+  for(const family of ['adversity','accumulate','complete','spellboost']){
     assert.equal(pool.filter(name=>t.run(`skills.${name}.d2Family`)==family).length,9);
   }
   assert.deepEqual(['N','R','SR'].map(rank=>pool.filter(name=>t.run(`skills.${name}.rank`)==rank).length),[15,16,5]);
-  assert.deepEqual([1,2,3].map(ap=>pool.filter(name=>t.run(`skills.${name}.ap`)==ap).length),[23,11,2]);
+  assert.deepEqual([1,2,3].map(ap=>pool.filter(name=>t.run(`skills.${name}.ap`)==ap).length),[22,11,3]);
   assert.deepEqual(['q9','q11','q12'].map(fmt=>pool.filter(name=>t.run(`skills.${name}.format`)==fmt).length),[8,8,8]);
   assert(Array.from(t.run('STAGE_SKILLS[1]')).includes('Absolute'));
   assert(Array.from(t.run('STAGE_SKILLS[1]')).every(name=>!pool.includes(name)));
@@ -105,7 +120,7 @@ test('upgrade policy: AP1 strengthens effect, AP2→1 and AP3→2 without extra 
   for(const name of Array.from(t.run('STAGE_SKILLS[2]'))){
     const before=t.run(`getSkill('${name}')`),after=t.run(`getSkill('${name}+')`);
     assert.equal(after.ap,Math.max(1,before.ap-1),name);
-    if(before.ap>1)for(const field of ['dmg','block','heal','draw','hpCost','dmgPerCorrect','dmgPerUnique','retryDmg']){
+    if(before.ap>1)for(const field of ['dmg','block','heal','draw','hpCost','dmgPerCorrect','dmgPerUnique']){
       assert.equal(after[field],before[field],`${name}: ${field} changed unexpectedly`);
     }
     assert.equal(t.run(`cardCost('${name}+',getSkill('${name}+'))`),after.ap,name);
@@ -184,48 +199,48 @@ test('complete counts distinct correct formats, with 3/4-format thresholds and a
   assert.equal(t.run("d2SkillValues(getSkill('GrandMastery')).dmg"),53);
 });
 
-test('recover flags: wrong paid card sets once; right other card leaves it; recovery consumes it',()=>{
-  const t=setup();
-  t.run("recordD2CardAnswer('jaen',false,1)");
-  t.run("recordD2CardAnswer('jaen',false,1)");
-  assert.equal(t.state.battleMistakes.jaen,true);
-  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),19);
-  t.run("recordD2CardAnswer('jaen',true,1);consumeD2Recovery(getSkill('PainBarrier'),'jaen')");
-  assert.equal(t.state.battleMistakes.jaen,true);
-  t.run("consumeD2Recovery(getSkill('RetryStrike'),'jaen')");
-  assert.equal(t.state.battleMistakes.jaen,undefined);
-  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),13);
-  t.run("recordD2CardAnswer('q11',false,0)");
-  assert.equal(t.state.battleMistakes.q11,undefined);
-  t.run("recordD2CardAnswer('q11',false,2)");
-  assert.equal(t.run("d2SkillValues(getSkill('ResilienceBurst')).dmg"),41);
-  assert(!section('  function openBossChallenge()', '  function finishQuestion()').includes('recordD2CardAnswer'));
-});
-
-test('all nine recovery skills are worthwhile without a mistake and stronger after recovering',()=>{
+test('spellboost: all nine have their agreed B0/B1/B2 effects and AP discounts',()=>{
   const t=setup();
   const agreed=[
-    ['RetryStrike','dmg',13,19,15],
-    ['CorrectionGuard','block',9,12,11],
-    ['ComebackHeal','heal',8,11,10],
-    ['ReviewNotes','dmg',8,12,10],
-    ['ReboundBlow','dmg',15,21,18],
-    ['RecoveryWall','block',11,15,14],
-    ['LessonLearned','block',13,16,13],
-    ['RecoverySurge','heal',16,20,16],
-    ['ResilienceBurst','dmg',33,41,33],
+    ['ArcaneShot',[[1,8,0,0,0,0],[1,11,0,0,0,0],[1,14,0,0,0,0]]],
+    ['MagicShield',[[1,0,6,0,0,0],[1,0,9,0,0,0],[1,0,12,0,0,0]]],
+    ['HealingChant',[[1,0,0,5,0,0],[1,0,0,7,0,0],[1,0,0,9,0,0]]],
+    ['QuickNote',[[1,8,0,0,0,0],[1,8,0,0,1,0],[1,12,0,0,1,0]]],
+    ['ArcaneBlade',[[2,14,0,0,0,0],[2,18,0,0,0,0],[1,22,0,0,0,0]]],
+    ['AetherWall',[[2,0,14,0,0,0],[1,0,16,0,0,0],[1,0,18,0,0,0]]],
+    ['HexBreak',[[1,8,0,0,0,0],[1,10,0,0,0,2],[1,12,0,0,0,4]]],
+    ['SpellCure',[[2,0,5,8,0,0],[2,0,6,10,0,0],[1,0,8,12,0,0]]],
+    ['GrandArcanum',[[3,16,0,0,0,0],[2,20,0,0,0,0],[1,24,0,0,0,0]]],
   ];
-  for(const [name,field,base,recovered,plus] of agreed){
-    const s=t.run(`getSkill('${name}')`);
-    assert.equal(t.run(`d2SkillValues(getSkill('${name}')).${field}`),base,`${name} base`);
-    t.state.battleMistakes[s.format]=true;
-    assert.equal(t.run(`d2SkillValues(getSkill('${name}')).${field}`),recovered,`${name} recovery bonus`);
-    delete t.state.battleMistakes[s.format];
-    assert.equal(t.run(`getSkill('${name}+').${field}`),plus,`${name} upgrade`);
-    assert.equal(t.run(`getSkill('${name}+').ap`),Math.max(1,s.ap-1),`${name} AP upgrade`);
+  for(const [name,stages] of agreed){
+    for(let boost=0;boost<=2;boost++){
+      const s=t.run(`d2SkillValues(getSkill('${name}'),${boost})`);
+      assert.deepEqual([s.ap,s.dmg||0,s.block||0,s.heal||0,s.draw||0,s.weaken||0],stages[boost],`${name} B${boost}`);
+      const plus=t.run(`d2SkillValues(getSkill('${name}+'),${boost})`);
+      assert(plus.ap<=s.ap,`${name}+ B${boost} never costs more AP`);
+    }
+    assert.match(t.run(`d2SkillDescription(getSkill('${name}'))`),/B0：.*B1：.*B2：/);
   }
-  assert.equal(t.run("getSkill('ReviewNotes').draw"),1,'base card still draws one');
-  assert.equal(t.run("getSkill('LessonLearned').draw"),1,'defensive card still draws one');
+  assert.equal(t.run("d2SkillValues(getSkill('ArcaneShot+'),2).dmg"),16);
+  assert.equal(t.run("d2SkillValues(getSkill('MagicShield+'),2).block"),14);
+  assert.equal(t.run("d2SkillValues(getSkill('GrandArcanum+'),2).ap"),1);
+  assert.equal(t.run("getSkill('GrandArcanum').range"),3);
+});
+
+test('spellboost: correct other SKILLs boost held copies separately up to 2; mistakes do not',()=>{
+  const t=setup({hand:['ArcaneBlade','MagicShield','ArcaneBlade+','Attack'],handBoosts:[0,1,2,0],handDiscounts:[0,0,0,0]});
+  t.run("recordD2CardAnswer('word',false,1)");
+  assert.deepEqual(Array.from(t.state.handBoosts),[0,1,2,0],'incorrect answers do not increase BOOST');
+  t.run('boostHandSkills()');
+  assert.deepEqual(Array.from(t.state.handBoosts),[1,2,2,0]);
+  assert.equal(t.run("cardCost('MagicShield',d2SkillValues(getSkill('MagicShield'),state.handBoosts[1]),1)"),1);
+  assert.equal(t.run("cardCost('ArcaneBlade',d2SkillValues(getSkill('ArcaneBlade'),state.handBoosts[0]),0)"),2);
+  t.run('boostHandSkills()');
+  assert.deepEqual(Array.from(t.state.handBoosts),[2,2,2,0]);
+  assert.equal(t.run("cardCost('ArcaneBlade',d2SkillValues(getSkill('ArcaneBlade'),state.handBoosts[0]),0)"),1);
+  t.run('boostHandSkills()');
+  assert.deepEqual(Array.from(t.state.handBoosts),[2,2,2,0]);
+  assert.equal(t.state.battleMistakes.word,undefined,'old mistake mechanic no longer used');
 });
 
 test('Blood Contract is the only D2 pool AP generator and costs HP',()=>{
@@ -238,7 +253,7 @@ test('Blood Contract is the only D2 pool AP generator and costs HP',()=>{
 });
 
 test('turn boundary leaves battle answer history intact and draws five normally',()=>{
-  const t=setup({hand:['Attack','Guard'],handDiscounts:[0,0],deck:['Aid','Burst','Shade','FirstAid','Flash'],
+  const t=setup({hand:['Attack','Guard'],handDiscounts:[0,0],handBoosts:[2,1],deck:['Aid','Burst','Shade','FirstAid','Flash'],
     battleFormatCorrect:{q9:2},battleFormatsSeen:['q9'],battleMistakes:{q11:true},
     hp:60,ap:1,enemies:[{id:0,hp:120,maxHp:120,shield:0,kind:'ordinary',weak:0,canceled:false}],
     artifactNextGuard:0,artifactUniqueCards:[],artifactTurnUses:new Set(),typeTurnUses:new Set(),typeCorrectNames:new Set(),
@@ -247,7 +262,7 @@ test('turn boundary leaves battle answer history intact and draws five normally'
   const ctx=vm.createContext({state,MAX_HAND:9,$:()=>({hidden:false}),hasArtifact:()=>false,
     alive:()=>state.enemies.filter(e=>e.hp>0),intent:()=>({attack:0,label:'待機'}),
     giveEnemyShield(){},giveEnemyHealing(){},maxHp:()=>state.maxHp,
-    draw:n=>{for(let i=0;i<n&&state.deck.length;i++){state.hand.push(state.deck.pop());state.handDiscounts.push(0);}},
+    draw:n=>{for(let i=0;i<n&&state.deck.length;i++){state.hand.push(state.deck.pop());state.handDiscounts.push(0);state.handBoosts.push(0);}},
     renderBattle(){},flashNotice(){},showBattleFx(){},playSfx(){},winBattle(){},
     GoimonDungeonMission:{recordDefeat(){}},showChoice(){},openBossChallenge(){},
   });
@@ -255,6 +270,7 @@ test('turn boundary leaves battle answer history intact and draws five normally'
   vm.runInContext('endTurn()',ctx);
   assert.equal(state.turn,2);
   assert.equal(state.hand.length,5);
+  assert.deepEqual(Array.from(state.handBoosts),[0,0,0,0,0],'turn reset removes held BOOST');
   assert.equal(state.battleFormatCorrect.q9,2);
   assert.deepEqual(Array.from(state.battleFormatsSeen),['q9']);
   assert.equal(state.battleMistakes.q11,true);
