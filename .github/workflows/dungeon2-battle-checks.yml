@@ -16,15 +16,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install browser for regression and screenshot smoke tests
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
       - name: JavaScript syntax and regression tests
         run: |
           node --check dungeon/enemy-art.js
           node --check dungeon/rogue_dungeon1.js
           node --test dungeon/tests/*.test.cjs
-      - name: Install browser for screenshot smoke test
-        run: |
-          npm install --no-save --no-package-lock playwright
-          npx playwright install --with-deps chromium
       - name: Render Dungeon 2 normal and elite battles
         env:
           GOIMON_D2_SCREENSHOT_DIR: ${{ runner.temp }}/dungeon2-battle-screenshots
