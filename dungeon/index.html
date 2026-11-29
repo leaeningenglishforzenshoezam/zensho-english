@@ -45,13 +45,15 @@
 #guideFrame{width:100%;min-height:0;flex:1;border:0}
 </style><link rel="stylesheet" href="terms.css">
   <link rel="stylesheet" href="landscape-final.css">
+  <link rel="stylesheet" href="choice-details.css">
+  <link rel="stylesheet" href="story-trail.css">
 </head>
 <body>
   <main class="game-shell" id="app">
     <header class="topbar">
       <div class="brand"><span class="brand-gem">✦</span><span>GOIMON <small>DUNGEON</small></span><a class="brand-home-link" href="../index.html" aria-label="GOIMON DUNGEON：学習ホームに戻る"></a></div>
       <span class="prototype-pill">3 ACT</span>
-      <div class="run-resources" id="runResources" hidden><button type="button" id="artifactButton" aria-label="ARTIFACT一覧">◈ ARTIFACT <b id="artifactCount">0</b></button><span>◉ COIN <b id="coinCount">0</b></span></div>
+      <div class="run-resources" id="runResources" hidden><button type="button" id="artifactButton" aria-label="ARTIFACT一覧">◈ ARTIFACT <b id="artifactCount">0</b></button><button type="button" class="run-story-open" id="storyQuickOpen" aria-label="探索中のストーリーを確認する" hidden>▤ STORY</button><span>◉ COIN <b id="coinCount">0</b></span></div>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="遊び方と情報を開く" aria-expanded="false">☰ <span>メニュー</span></button>
     </header>
 
@@ -158,6 +160,7 @@
       <h2 id="choiceTitle">VICTORY</h2>
       <p id="choiceDescription"></p>
       <img id="stationEventImage" class="station-event-image" src="" alt="" hidden>
+      <section id="stationStoryCard" class="station-story-card" aria-label="この場所に残された物語" hidden><span class="station-story-label">⌁ ここに残された記憶</span><div id="stationStoryText" class="station-story-copy"></div></section>
       <div class="choice-cards" id="choiceCards"></div>
       <section id="rewardPreview" class="reward-preview" aria-live="polite" hidden>
         <div class="reward-preview-head"><span id="rewardPreviewRank">SELECTED SKILL</span><strong id="rewardPreviewName"></strong><b id="rewardPreviewAp"></b><button id="rewardPreviewClose" type="button" aria-label="効果を閉じて候補に戻る">×</button></div>
@@ -195,6 +198,15 @@
     </section>
   </div>
 
+  <div class="hub-overlay" id="storyLogOverlay" hidden>
+    <section class="hub-dialog story-log-dialog" role="dialog" aria-modal="true" aria-labelledby="storyLogTitle">
+      <div class="hub-dialog-head"><div><span class="eyebrow">THE LAST STATION · STORY LOG</span><h2 id="storyLogTitle">旅の記録</h2></div><button type="button" id="storyLogClose" aria-label="旅の記録を閉じる">×</button></div>
+      <p class="story-log-intro" id="storyLogIntro">探索で分かったことを、ここで読み返せます。</p>
+      <div class="story-log-scroll" id="storyLogEntries"></div>
+      <button type="button" id="storyJournalOpen" class="story-journal-open">⌁ 解放済みの「夜の記録」を読む</button>
+    </section>
+  </div>
+
   <div class="artifact-overlay" id="artifactOverlay" hidden><div class="artifact-panel"><div class="artifact-panel-head"><h2>ARTIFACT</h2><button type="button" id="closeArtifacts">閉じる</button></div><div id="artifactInventory"></div></div></div>
 
   <div class="hub-overlay" id="companionOverlay" hidden><section class="hub-dialog" role="dialog" aria-modal="true" aria-labelledby="companionOverlayTitle"><div class="hub-dialog-head"><div><span class="eyebrow">GOIMON</span><h2 id="companionOverlayTitle">相棒を選ぶ</h2></div><button id="companionClose" type="button" aria-label="閉じる">×</button></div><div class="companion-roster" id="companionRoster"></div><p class="hub-data-note" id="companionSourceNote"></p></section></div>
@@ -219,6 +231,7 @@
       <div class="help-head"><div><span class="eyebrow">GOIMON GUIDE</span><h2 id="helpTitle">メニュー</h2></div><button id="closeHelp" type="button" aria-label="メニューを閉じる">×</button></div>
       <a id="dungeonHomeLink" class="menu-deck-open" href="../index.html"><span class="menu-deck-icon" aria-hidden="true">⌂</span><strong>ホームに戻る</strong><span class="menu-deck-arrow" aria-hidden="true">›</span></a>
       <button class="menu-deck-open" id="deckMenuOpen" type="button"><span class="menu-deck-icon">▤</span><span><strong>DECK</strong><small>カード構成を確認</small></span><span class="menu-deck-arrow">›</span></button>
+      <button class="menu-deck-open" id="storyLogMenuOpen" type="button"><span class="menu-deck-icon" aria-hidden="true">⌁</span><span><strong>STORY</strong><small>この挑戦で分かったことを読む</small></span><span class="menu-deck-arrow" aria-hidden="true">›</span></button>
       <button class="menu-deck-open" id="guideOpen" type="button"><span class="menu-deck-icon" aria-hidden="true">?</span><span><strong>HOW TO PLAY</strong><small>画像でわかる、冒険とカードの使い方</small></span><span aria-hidden="true">›</span></button>
       <div class="menu-bgm"><button type="button" id="bgmToggle" aria-pressed="true">♪ BGM ON</button><label for="bgmVolume">音量 <output id="bgmVolumeValue">25%</output></label><input id="bgmVolume" type="range" min="0" max="100" value="25" step="5" aria-label="BGMの音量"></div>
       <div class="menu-bgm menu-sfx"><button type="button" id="sfxToggle" aria-pressed="true">♬ SE ON</button><label for="sfxVolume">効果音 <output id="sfxVolumeValue">55%</output></label><input id="sfxVolume" type="range" min="0" max="100" value="55" step="5" aria-label="効果音の音量"></div>
