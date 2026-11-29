@@ -21,56 +21,5 @@
   white-space: nowrap;
 }
 
-/* Reuse the existing save-status bar for the GOIMON wordmark on the home page. */
-.homePage #goimon-account-bar {
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 10px;
-  padding: 6px 12px;
-}
-
-.homePage #goimon-menu-toggle { grid-column: 1; grid-row: 1; }
-.homePage #goimon-account-bar > span {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.homePage #goimon-account-bar > a.goimon-top-brand {
-  display: flex;
-  grid-column: 3;
-  grid-row: 1;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 156px;
-  height: 52px;
-  padding: 4px 8px;
-  border: 1px solid #cad8cd;
-  border-radius: 10px;
-  background: #fffefa;
-  text-decoration: none;
-}
-
-.homePage #goimon-account-bar > a.goimon-top-brand img {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-}
-
-.homePage #goimon-account-bar > a.goimon-top-brand:focus-visible {
-  outline: 3px solid #f2ce75;
-  outline-offset: 2px;
-}
-
-@media (max-width: 600px) {
-  .homePage #goimon-account-bar > a.goimon-top-brand { width: 132px; height: 48px; padding: 3px 6px; }
-}
-
-@media (max-width: 380px) {
-  .homePage #goimon-account-bar { gap: 0 8px; padding: 6px 9px; }
-  .homePage #goimon-account-bar > a.goimon-top-brand { width: 116px; height: 44px; }
-}
+/* Keep the learning-menu heading visible below the sticky branded toolbar. */
+.homePage #homeLearningTitle { scroll-margin-top: 85px; }

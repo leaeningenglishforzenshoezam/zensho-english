@@ -9,6 +9,80 @@
 .news-badge{margin-left:auto;background:#dc544d;color:#fff;border-radius:20px;font-size:12px;font-weight:700;min-width:23px;text-align:center;padding:2px 5px}
 .news-badge[hidden],.news-new[hidden]{display:none}
 #gn-news .gn-arrow{display:none}
+
+/* One compact, consistently positioned wordmark on every shared-header page. */
+#goimon-account-bar.goimon-branded-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  padding: 6px 12px;
+}
+#goimon-account-bar.goimon-branded-bar:not([data-state]) {
+  background: #173b2d;
+  color: #eff5ec;
+  border-bottom: 1px solid #36594d;
+}
+/* Account access remains in the menu; hiding the duplicate avoids text overlap. */
+#goimon-account-bar.goimon-branded-bar > a:not(.goimon-top-brand) {
+  display: none;
+}
+#goimon-account-bar.goimon-branded-bar #goimon-menu-toggle {
+  grid-column: 1;
+  grid-row: 1;
+}
+#goimon-account-bar.goimon-branded-bar > span {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#goimon-account-bar.goimon-branded-bar > a.goimon-top-brand {
+  display: flex;
+  grid-column: 3;
+  grid-row: 1;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 156px;
+  height: 52px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid #cad8cd;
+  border-radius: 10px;
+  background: #fffefa;
+  text-decoration: none;
+}
+#goimon-account-bar.goimon-branded-bar > a.goimon-top-brand img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+#goimon-account-bar.goimon-branded-bar > a.goimon-top-brand:focus-visible {
+  outline: 3px solid #f2ce75;
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  #goimon-account-bar.goimon-branded-bar > a.goimon-top-brand {
+    width: 132px;
+    height: 48px;
+    padding: 3px 6px;
+  }
+}
+@media (max-width: 380px) {
+  #goimon-account-bar.goimon-branded-bar { gap: 0 8px; padding: 6px 9px; }
+  #goimon-account-bar.goimon-branded-bar > a.goimon-top-brand {
+    width: 116px;
+    height: 44px;
+  }
+}
 .news-page{margin:0;background:#f5f7f3;color:#263c32;font-family:system-ui,sans-serif}
 .news-main{max-width:720px;margin:0 auto;padding:32px 20px 60px}
 .news-back{color:#52715e;text-decoration:none;font-size:14px}
