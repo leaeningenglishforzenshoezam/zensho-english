@@ -27,6 +27,12 @@ assert.match(html,/src="dungeon2-assets\.js"/);
 assert.ok(html.indexOf('dungeon2-assets.js')<html.indexOf('enemy-art.js'));
 assert.match(game,/battleArt:\[STATION_ART\.act1,STATION_ART\.act2,STATION_ART\.act3\]/);
 assert.match(game,/departureArt:STATION_ART\.concourse/);
+assert.match(game,/title:'帰らずの終着駅',lead:'単語・音声・アクセント・大問9\/11\/12'/);
+for(const name of ['はじめての検札','迷わぬ乗客','番人を越えた切符','夜明けの終着駅']){
+  assert.ok(game.includes(`name:'${name}'`),`Station badge name missing: ${name}`);
+}
+assert.match(game,/stage1:'DUNGEON 01',stage2:'DUNGEON 02'/);
+assert.doesNotMatch(game,/音の一歩|響きの達人|こだまの番人|こだまの踏破者/);
 for(const boss of ['nakajima.png','rei.png','yoshi-angry.png']){
   assert.ok(enemies.includes('images/bosses/'+boss),`Battle mapping missing ${boss}`);
 }

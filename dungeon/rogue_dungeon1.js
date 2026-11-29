@@ -23,7 +23,7 @@
   // `art` is the destination thumbnail; `departureArt` is the departure scene.
   const DUNGEONS={
     1:{title:'真夜中の百貨店',lead:'英語 → 日本語',art:DEPARTMENT_ART+'exterior.jpg',departureArt:DEPARTMENT_ART+'entrance.jpg',battleArt:[DEPARTMENT_ART+'act1.jpg',DEPARTMENT_ART+'act2.jpg',DEPARTMENT_ART+'act3.jpg'],clearVaultArt:DEPARTMENT_ART+'vault-open.jpg',dawnArt:DEPARTMENT_ART+'dawn.jpg'},
-    2:{title:'帰らずの終着駅',lead:'日本語 → 英語・音声',art:STATION_ART.exterior,departureArt:STATION_ART.concourse,battleArt:[STATION_ART.act1,STATION_ART.act2,STATION_ART.act3],cargoArt:STATION_ART.cargo,gateArt:STATION_ART.gates,dawnArt:STATION_ART.dawn}
+    2:{title:'帰らずの終着駅',lead:'単語・音声・アクセント・大問9/11/12',art:STATION_ART.exterior,departureArt:STATION_ART.concourse,battleArt:[STATION_ART.act1,STATION_ART.act2,STATION_ART.act3],cargoArt:STATION_ART.cargo,gateArt:STATION_ART.gates,dawnArt:STATION_ART.dawn}
   };
   const DUNGEON_PAGE_SIZE=4;
   let dungeonMapPage=0;
@@ -57,10 +57,10 @@
     {id:'stage1Boss',group:'stage1',icon:'🛡',name:'夜の番人',description:'真夜中の百貨店でACTのボスに勝つ'},
     {id:'stage1Perfect',group:'stage1',icon:'☀',name:'深夜の優等生',description:'真夜中の百貨店でノーミス勝利'},
     {id:'firstClear',group:'stage1',icon:'🏆',name:'夜明けの踏破者',description:'真夜中の百貨店を完全クリアする'},
-    {id:'stage2Win',group:'stage2',icon:'🎧',name:'音の一歩',description:'第2ステージで初勝利'},
-    {id:'stage2Perfect',group:'stage2',icon:'♫',name:'響きの達人',description:'第2ステージでノーミス勝利'},
-    {id:'stage2Boss',group:'stage2',icon:'♜',name:'こだまの番人',description:'第2ステージでACTのボスに勝つ'},
-    {id:'secondClear',group:'stage2',icon:'🔔',name:'こだまの踏破者',description:'第2ステージを完全クリアする'},
+    {id:'stage2Win',group:'stage2',icon:'🎫',name:'はじめての検札',description:'帰らずの終着駅で初勝利'},
+    {id:'stage2Perfect',group:'stage2',icon:'✦',name:'迷わぬ乗客',description:'帰らずの終着駅で全問正解の勝利'},
+    {id:'stage2Boss',group:'stage2',icon:'🔔',name:'番人を越えた切符',description:'帰らずの終着駅でACTのボスに勝つ'},
+    {id:'secondClear',group:'stage2',icon:'🚉',name:'夜明けの終着駅',description:'帰らずの終着駅を完全クリアする'},
     {id:'burst30',group:'tactics',icon:'ϟ',name:'一撃の連携',description:'1ターンに合計50ダメージを与える'},
     {id:'guard15',group:'tactics',icon:'⬡',name:'鉄壁の守り',description:'1ターンに防御を30以上獲得する'},
     {id:'clutchWin',group:'tactics',icon:'♡',name:'逆境からの勝利',description:'HP10以下の状態で戦闘に勝つ'}
@@ -74,7 +74,7 @@
   function renderBadgeSummary(){if(!$('badgeSummary'))return;$('badgeSummary').textContent=`${badgeProgress.earned.length} / ${BADGES.length}`;if($('badgeStarSummary'))$('badgeStarSummary').textContent=`✦ ${badgeProgress.shards}`;
     if($('helpBadges'))$('helpBadges').textContent=`獲得 ${badgeProgress.earned.length}/${BADGES.length}個 ・ バッジ報酬累計 ✦ ${badgeProgress.shards}`;
     renderDungeonPicker();}
-  const BADGE_GROUPS={common:'共通',stage1:'STAGE 01',stage2:'STAGE 02',tactics:'戦術'};
+  const BADGE_GROUPS={common:'共通',stage1:'DUNGEON 01',stage2:'DUNGEON 02',tactics:'戦術'};
   let badgeFilter='all';
   function renderBadges(){
     $('badgeTotal').textContent=`${badgeProgress.earned.length} / ${BADGES.length} 達成 · 報酬累計 ✦ ${badgeProgress.shards}`;
@@ -902,9 +902,9 @@
     d2_bump:['防御と一時的な反射を使う','反射の予告後は攻撃カードの枚数に注意。']
   });
   const BOSS_GUIDE={
-    nakajima:['防御で準備してから、忘れ物たちが一斉に歌う','「合唱の準備」の次は3連撃。予告ターンで防御と手札を整えよう。'],
-    rei:['素早い連続攻撃と、加速後の大技','「加速準備」の次は強攻撃。連撃の合計ダメージにも注意。'],
-    yoshi:['丁寧な接客から一転、HP半分以下で激昂する','「発車ベル」「最終案内」の次が大技。怒り始めると攻撃が増える。']
+    nakajima:['忘れ物を守り、4ターン周期で大合唱を仕掛ける','「合唱の準備」の次は大問3を1問正解で回避。失敗時は34ダメージ（HP半分以下では40）。防御で軽減できる。'],
+    rei:['2連撃・3連撃で圧迫し、加速後に大問11を出題する','「加速準備」の次は大問11を2問とも正解で回避。普段の連撃にも防御を用意しよう。'],
+    yoshi:['防御と回復で粘り、HP半分以下で攻勢を強める','「発車ベル」「最終案内」の次は大問9・11・12を各1問正解で回避。HP半分以下では威力も上がる。']
   };
   // In-world profiles are distinct from combat advice: the monster book is
   // also a collection of characters, not just a list of enemy mechanics.

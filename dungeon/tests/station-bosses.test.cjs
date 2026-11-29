@@ -77,6 +77,11 @@ assert.equal(move(enemy(3, 0.49), 5).quizAttack, yoshi.attack + 19);
 
 // Lore, guide and dialogue are separate for the two dungeon rosters.
 assert.match(source, /const BOSS_GUIDE=\{/);
+const bossGuide=section('  const BOSS_GUIDE={', '  \/\/ In-world profiles');
+assert.match(bossGuide, /nakajima:\[[^\n]*大問3を1問正解で回避/);
+assert.match(bossGuide, /rei:\[[^\n]*大問11を2問とも正解で回避/);
+assert.match(bossGuide, /yoshi:\[[^\n]*大問9・11・12を各1問正解で回避/);
+assert.doesNotMatch(bossGuide, /3連撃。予告ターン/);
 assert.match(source, /'忘却車掌YOSHI':'[^']*かんぺち[^']*じゃかあしい[^']*終着駅だ。'/);
 assert.match(source, /nakajima:\{opening:'いらっしゃいませ/);
 assert.match(source, /rei:\{opening:'はい！ 乗車券！/);
