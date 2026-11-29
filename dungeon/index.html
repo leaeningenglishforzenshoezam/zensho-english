@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="run-menu.css">
   <link rel="stylesheet" href="departure-guide.css">
   <link rel="stylesheet" href="battle-status-badges.css">
+  <link rel="stylesheet" href="site-demo.css">
 <style>
 .topbar .brand{position:relative}
 .brand-home-link{position:absolute;inset:0;display:none;border-radius:4px}
@@ -140,7 +141,7 @@
       </div>
       <section class="hand-area">
         <div class="hand-heading"><div class="hand-title-line"><h2>HAND <span id="handCount">5</span></h2><button class="used-pool-open" id="usedPoolOpen" type="button">USED <b id="usedPoolCount">0</b></button></div><div class="hand-actions"><output class="growth-display" id="growthDisplay" aria-label="この戦闘の芽カウント" hidden>🌱 芽 0</output><output class="turn-ap" id="apDisplay" aria-label="残りの行動力">AP 3/3</output><button class="end-turn-btn" id="endTurnBtn" type="button">END TURN</button></div></div>
-        <div class="station-tactics" id="stationTactics" aria-label="ダンジョン2の乗継・指定席・発車予約" hidden></div>
+        <div class="station-tactics" id="stationTactics" aria-label="この戦闘中の正解数・正解済み問題形式・再挑戦の記録" hidden></div>
         <div class="card-hand" id="hand" aria-label="使用できる手札"></div>
         <div class="hand-card-preview" id="handCardPreview" hidden aria-live="polite">
           <div class="hand-card-preview-copy"><strong id="handPreviewName"></strong><span id="handPreviewEffect"></span></div>
@@ -348,6 +349,7 @@
   <script src="../battle-prototype/catalog.js"></script>
   <script src="../goimon-items/store.js"></script>
   <script src="owned-companions.js"></script>
+  <script src="site-demo.js"></script>
   <script src="../daily-missions/dungeon_mission.js"></script><script src="rogue_dungeon1.js"></script>
 <script src="terms.js"></script></body>
 </html>
