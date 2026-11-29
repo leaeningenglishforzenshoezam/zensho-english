@@ -5,9 +5,15 @@
  };
  const pairs = `FIRST AID=応急手当|BURST=炸裂|SCREAM=叫び|ENCOURAGE=励ます|REMIND=思い出させる|AID=助ける|PRONOUNCE=発音する|RHYTHM=リズム|COMFORT=慰める|WHISPER=ささやく|FLASH=閃光|ANGLE=角度|SHADE=影|PRESS=押す|SLICE=切り裂く|LOCK=封じる|REPAIR=修理する|SHOCK=衝撃|CURE=治す|COMMAND=命令|SURROUND=取り囲む|DISTURB=妨げる|PRETEND=ふりをする|PROTECT=守る|EXTEND=延ばす|DISAPPEAR=消える|BROADCAST=放送|ABSOLUTE=絶対的な|ECHO=こだま|MELODY=旋律|PULSE=脈動|RESONANCE=共鳴|HARMONY=調和|CRESCENDO=次第に強く|ASSEMBLE=組み立てる|PATTERN=型|LINK=つなぐ|SEQUENCE=順序|REBUILD=再建する|SYMPHONY=交響曲|SAVINGS PLAN=貯蓄計画|RETURN SLIP=返品伝票|SPARK=火花|SHELTER=避難所|TEMPO=テンポ|CHORUS=合唱|INSIGHT=洞察|RESOLVE=決意|REFORM=改革|FORTRESS=要塞|COUNTER=反撃|GUARD SHIFT=防御の切り替え|REPLAY=もう一度使う|GROW=育つ|HARVEST=収穫|SELECT=選ぶ|TRIGGER=引き金|SACRIFICE=犠牲|FOCUS=集中|FINALE=終幕|RESONANT FIELD=共鳴の場|PURIFY=浄化する|ARCHIVE=記録を保存する|OVERGROWTH=繁茂|RECAST=作り直す|AFTERIMAGE=残像|CHAIN=連鎖|SEED=種|SWEEP=一掃する|MOMENTUM=勢い|RESERVE=蓄える|IGNITION=点火|FINISHER=とどめの一撃|CLEARANCE=在庫一掃|LEDGER CUT=帳簿の一撃|TWIN GUARD=二重防御|NIGHT SHIFT=夜勤|OVERTIME=時間外勤務|TEAMWORK=協力|INDEX=索引|AFTER HOURS=営業時間外|SAFE EXIT=安全な出口|OPEN BOOK=開いた本|CLOSEOUT=売り尽くし|LAST CALL=最終案内|NIGHT MARKET=夜市|STOCK RESERVE=予備在庫|CASHBACK=払い戻し|MARGIN CALL=追加証拠金の請求|QUICK AUDIT=簡易監査|LAST MINUTE=土壇場|BALANCE SHEET=貸借対照表|REORDER=並べ直す|BULK SALE=まとめ売り|PRICE MATCH=価格対抗|CHAIN REACTION=連鎖反応|FINAL INVOICE=最終請求書`;
  for(const pair of pairs.split('|')){const [word,meaning]=pair.split('=');terms[word]=meaning}
- const pattern=new RegExp('(?<![A-Za-z])('+Object.keys(terms).sort((a,b)=>b.length-a.length).join('|')+')(?![A-Za-z])','g');
+ // Keep the optional glossary for unfamiliar game vocabulary, not everyday
+ // buttons or universally understood labels. Those must remain one-tap actions.
+ const obvious=new Set('USE STRIKE GUARD HAND TURN AREA NEXT HP COIN SKILL DRAW DECK DMG HEAL VICTORY BASIC ALL TARGET ATTACK MAX PER ON KO THIS AFTER BEFORE IF ENEMY SELF COST FORMAT UNIQUE CORRECT CANCEL WEAKEN BONUS FROM PRIOR SELECT'.split(' '));
+ const pattern=new RegExp('(?<![A-Za-z])('+Object.keys(terms).filter(word=>!obvious.has(word)).sort((a,b)=>b.length-a.length).join('|')+')(?![A-Za-z])','g');
  const scope='#battle,#choiceScreen,#helpOverlay,#usedOverlay,#artifactOverlay,#companionOverlay,#deckOverlay,#intro,#skillOverlay,#runResources,#questionSkill,#questionType,#cardPickModal,.copy';
- const excluded='#usedPoolOpen,#deckFilters,#endTurnBtn,script,style,select,option,dialog,[data-word],#questionStem,#answers,#questionExplanation';
+ // Never insert clickable translation spans inside buttons, links or inputs.
+ // The old capture-phase handler otherwise opened a glossary *instead of*
+ // activating the card or its USE/confirmation button.
+ const excluded='button,a,summary,label,input,textarea,select,option,[role="button"],[role="checkbox"],script,style,dialog,[data-word],#questionStem,#answers,#questionExplanation';
  const dialog=document.createElement('dialog');dialog.className='translation';dialog.setAttribute('aria-label','用語の日本語訳');
  dialog.innerHTML='<strong></strong><p></p><button type="button">閉じる</button> <button type="button" hidden></button>';document.body.append(dialog);
  const [close,act]=dialog.querySelectorAll('button');close.onclick=()=>dialog.close();
