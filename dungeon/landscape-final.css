@@ -1,0 +1,77 @@
+/* Phase 12: finish the compact landscape playfield after all component styles. */
+@media (orientation:landscape) and (max-height:650px){
+  /* Long story and character lines must remain readable above a reachable CTA. */
+  #storyOverlay{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+  #storyOverlay .story-scene{height:calc(100dvh - 16px);max-height:100%;min-width:0}
+  #storyOverlay .story-content{
+    top:clamp(8px,2dvh,16px);bottom:61px;height:auto;max-height:none;
+    transform:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:0 8px 5px 0;scrollbar-width:thin;
+  }
+  #storyOverlay .story-text{line-height:1.4}
+  #storyOverlay .story-continue{min-height:44px;bottom:10px}
+
+  /* Modal actions stay outside the scrolling question, also after an explanation. */
+  #questionModal .question-panel,#reviewModal .question-panel{height:auto;max-height:100%}
+  #questionModal .question-scroll,#reviewModal .question-scroll{scroll-padding-bottom:12px}
+  #questionModal #continueQuestion,#reviewModal #reviewNext{min-height:44px}
+  #questionModal .answer-btn,#reviewModal .answer-btn{min-height:42px}
+  .order-choices .answer-btn{min-height:42px}
+
+  /* A lengthy station event never pushes the selectable outcomes off-screen. */
+  #choiceScreen.station-event-scene{max-height:calc(100dvh - 36px);overflow:hidden}
+  #choiceScreen.station-event-scene .station-event-image{
+    height:clamp(64px,20dvh,122px);max-height:25%;flex:0 1 auto;
+  }
+  #choiceScreen.station-event-scene .choice-cards{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    align-content:flex-start;padding:5px 4px 7px;
+  }
+  #choiceScreen.station-event-scene .station-event-option{min-height:70px}
+  #choiceScreen.station-event-scene .choice-footer{flex:none}
+  #choiceScreen.station-event-scene .choice-footer button{min-height:40px}
+
+  /* The path's selectable nodes have a reliable finger-sized hit area. */
+  #routeScreen .route-map .route-node.available,
+  #routeScreen .route-map .route-node.map-edit-target{width:42px;height:42px;min-width:42px;min-height:42px}
+}
+
+@media (orientation:landscape) and (max-height:650px) and (pointer:coarse){
+  /* The three D2 battle counters need space, but not at the expense of cards. */
+  #battle:has(#stationTactics:not([hidden])){
+    grid-template-rows:23px minmax(0,1fr) minmax(128px,47%);
+  }
+  #battle:has(#stationTactics:not([hidden])) .hand-heading{height:35px;min-height:35px}
+  #battle:has(#stationTactics:not([hidden])) .hand-heading .end-turn-btn{
+    height:35px;min-height:35px;padding:5px 12px;
+  }
+  #battle:has(#stationTactics:not([hidden])) .station-tactics:not([hidden]){
+    min-height:20px;height:20px;flex:none;margin:0 0 2px;gap:4px;
+  }
+  #battle:has(#stationTactics:not([hidden])) .station-chip{
+    min-height:20px;padding:2px 5px;font-size:11px;
+  }
+  #battle:has(#stationTactics:not([hidden])) .station-chip small{display:none}
+  #battle .hand-heading .used-pool-open{min-height:34px}
+  .game-shell:has(#battle:not([hidden])) .topbar .menu-toggle{
+    min-height:30px;height:30px;padding:4px 9px;
+  }
+  #choiceScreen.reward-scene #choiceCards{overflow:hidden}
+  #choiceScreen.reward-scene #choiceCards>:is(.skill-card,.artifact-choice,.special-choice,.innovation-reward){
+    min-height:0;min-width:0;
+  }
+}
+
+@media (orientation:landscape) and (max-height:360px) and (pointer:coarse){
+  #battle:has(#stationTactics:not([hidden])){
+    grid-template-rows:20px minmax(0,1fr) minmax(120px,48%);
+  }
+  #battle:has(#stationTactics:not([hidden])) .hand-heading{height:29px;min-height:29px}
+  #battle:has(#stationTactics:not([hidden])) .hand-heading .end-turn-btn{height:29px;min-height:29px}
+  #battle:has(#stationTactics:not([hidden])) .station-tactics:not([hidden]){min-height:18px;height:18px}
+  #battle:has(#stationTactics:not([hidden])) .station-chip{min-height:18px;font-size:10px}
+  #storyOverlay .story-content{bottom:54px}
+  #storyOverlay .story-continue{min-height:40px}
+  #choiceScreen.station-event-scene .station-event-image{height:68px}
+  #choiceScreen.station-event-scene .station-event-option{min-height:60px}
+}
