@@ -4,80 +4,73 @@
 .homePage .btn { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere }
 .homePage .trainingMenuButtons .btn::before { content:none }
 .homePage .goimonHomeCard { display:none }
-.homePage .adventure-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr)); gap:10px }
-.homePage .adventure-links .btn { text-align:center; margin:0 }
+.homePage .adventure-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.homePage .adventure-links .btn { text-align:center; margin:0; min-height:44px; padding:12px 6px; font-size:14px; white-space:nowrap; overflow-wrap:normal }
 @media(max-width:600px){.homePage .homeWrap{padding:14px}.homePage .trainingMenuGrid{grid-template-columns:minmax(0,1fr)}.homePage .levelBtns{display:flex;flex-wrap:wrap}.homePage .trainingGroupHead>div{min-width:0}.homePage .homeSectionHead{flex-wrap:wrap}}
 
-/* GOIMON branding: home page only, with a compact layout on small screens. */
+/* Keep the page heading available to assistive technology without a second hero card. */
 .homePage .homeHero {
-  margin-bottom: 14px;
-  padding: clamp(13px, 1.8vw, 18px);
-  border: 1px solid #dbe5dc;
-  border-radius: 18px;
-  background: linear-gradient(120deg, #fffefa 0%, #f0f6ee 100%);
-  box-shadow: 0 5px 18px rgba(27, 57, 39, 0.05);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.homePage .homeHeroBrand {
-  display: grid;
-  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+/* Reuse the existing save-status bar for the GOIMON wordmark on the home page. */
+.homePage #goimon-account-bar {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(12px, 2vw, 22px);
+  gap: 0 10px;
+  padding: 6px 12px;
 }
 
-.homePage .homeHeroLogo {
+.homePage #goimon-menu-toggle { grid-column: 1; grid-row: 1; }
+.homePage #goimon-account-bar > span {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.homePage #goimon-account-bar > a.goimon-top-brand {
+  display: flex;
+  grid-column: 3;
+  grid-row: 1;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 156px;
+  height: 52px;
+  padding: 4px 8px;
+  border: 1px solid #cad8cd;
+  border-radius: 10px;
+  background: #fffefa;
+  text-decoration: none;
+}
+
+.homePage #goimon-account-bar > a.goimon-top-brand img {
   display: block;
   width: 100%;
-  max-width: 190px;
+  max-width: 100%;
   height: auto;
 }
 
-.homePage .homeHeroCopy {
-  min-width: 0;
-  border-left: 2px solid #e9ac84;
-  padding-left: clamp(12px, 1.6vw, 18px);
-}
-
-.homePage .homeEyebrow {
-  color: #527060;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.homePage .homeHero h1 {
-  margin: 5px 0;
-  color: #203c30;
-  font-size: clamp(20px, 2.2vw, 25px);
-  line-height: 1.35;
-  letter-spacing: -0.025em;
-}
-
-.homePage .homeHeroTitleBrand { font-weight: 900; }
-.homePage .homeHeroTitleDivider { color: #e9783b; font-weight: 500; }
-.homePage .homeHeroTitleDetail { font-size: 0.88em; font-weight: 750; }
-
-.homePage .homeHeroSub {
-  color: #4e6458;
-  font-size: 15px;
-  line-height: 1.65;
-}
-
-@media (max-width: 720px) {
-  .homePage .homeHeroBrand { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
-  .homePage .homeHeroLogo { max-width: 110px; }
-  .homePage .homeHeroCopy { padding-left: 0; border-left: 0; }
-  .homePage .homeHero h1 { margin: 3px 0 0; font-size: 19px; line-height: 1.24; }
-  .homePage .homeHeroTitleBrand, .homePage .homeHeroTitleDetail { display: block; }
-  .homePage .homeHeroTitleDivider { display: none; }
-  .homePage .homeHeroTitleDetail { font-size: 0.8em; }
-  .homePage .homeHeroSub { display: none; }
+.homePage #goimon-account-bar > a.goimon-top-brand:focus-visible {
+  outline: 3px solid #f2ce75;
+  outline-offset: 2px;
 }
 
 @media (max-width: 600px) {
-  .homePage .homeHero { margin-bottom: 12px; padding: 12px 13px; border-radius: 16px; }
-  .homePage .homeHeroBrand { grid-template-columns: 100px minmax(0, 1fr); gap: 10px; }
-  .homePage .homeHeroLogo { max-width: 100px; }
-  .homePage .homeEyebrow { font-size: 12px; letter-spacing: 0; }
-  .homePage .homeHero h1 { font-size: 18px; }
+  .homePage #goimon-account-bar > a.goimon-top-brand { width: 132px; height: 48px; padding: 3px 6px; }
+}
+
+@media (max-width: 380px) {
+  .homePage #goimon-account-bar { gap: 0 8px; padding: 6px 9px; }
+  .homePage #goimon-account-bar > a.goimon-top-brand { width: 116px; height: 44px; }
 }
