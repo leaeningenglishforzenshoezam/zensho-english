@@ -24,6 +24,13 @@ assert.deepEqual(Object.values(context.d1).map(b => b.name),
   ['ラーメン魔人HODAKA', '熱血簿記RIKI', '女社長MIKA']);
 assert.deepEqual(Object.values(context.d2).map(b => b.name),
   ['LOST & FOUND NAKAJIMA', '冷酷検札官REI', '忘却車掌YOSHI']);
+assert.deepEqual(Object.values(context.d2).map(b => [b.hp,b.attack]),
+  [[184,12],[195,13],[266,16]], 'phase 08 proposal A changes HP only for station bosses');
+assert.deepEqual(Object.values(context.d2).map((boss,i) =>
+  [boss.hp+8*2+i*9,boss.attack+1+i]),
+  [[200,13],[220,15],[300,19]], 'actual boss-floor stats include ACT and floor progression');
+assert.match(section('  function chooseRoute(lane)', '  function startAct()'),
+  /const hp=Math\.round\(\(e\.hp\+state\.stage\*2\+\(state\.act-1\)\*9\)/);
 
 for (const dungeon of [1, 2]) {
   state.dungeon = dungeon;
