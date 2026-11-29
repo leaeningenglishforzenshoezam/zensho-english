@@ -6,109 +6,169 @@ const vm=require('node:vm');
 
 const root=path.join(__dirname,'..');
 const code=fs.readFileSync(path.join(root,'rogue_dungeon1.js'),'utf8');
-function section(start,end){const a=code.indexOf(start),b=code.indexOf(end,a);assert(a>=0&&b>a,start);return code.slice(a,b);}
+function section(start,end){
+  const a=code.indexOf(start),b=code.indexOf(end,a);
+  assert(a>=0&&b>a,`missing source section: ${start}`);
+  return code.slice(a,b);
+}
 const catalog=section('  const skills = {','  const COMMON_SKILLS=')+
   section('  const STAGE_SKILLS={','  const availableSkills=')+
   section('  const baseName =','  function onCardExhausted()');
-const railway=section('  function stationBookSeats(', '  function handChoices()');
-const effects=section('  function applyCard(', '  function endTurn(');
+const cardEffects=section('  function applyCard(', '  function endTurn(');
 
-function setup(override={}){
-  const state={dungeon:2,phase:'battle',hp:40,maxHp:100,ap:3,apTotal:3,block:0,guardPriceCut:0,
-    stationTransferPoints:0,stationLastSkillType:null,stationReserved:[],stationQueued:[],stationNextTurnAp:0,
-    hand:[],handDiscounts:[],used:[],deck:[],enemies:[{id:0,hp:250,maxHp:250,shield:0}],turn:1,
+function setup(overrides={}){
+  const state={dungeon:2,phase:'battle',hp:60,maxHp:100,ap:3,apTotal:3,block:0,guardPriceCut:0,
+    hand:[],handDiscounts:[],used:[],deck:[],enemies:[{id:0,hp:400,maxHp:400,shield:0}],turn:1,
     type:'nagomi',typeBattleUses:new Set(),artifactBattleUses:new Set(),artifactTurnUses:new Set(),
     nextPlus:0,buff:1,growUses:0,discardedTurn:0,recoveredTurn:0,correctFormats:[],turnUsedNames:[],
     artifactAttacks:0,artifactCompound:0,attackSkillCount:0,shieldPierce:0,chainApGained:0,
     momentumActive:false,momentumAttackCount:0,nextGuardBlock:0,attackGuardCap:0,nextAttackApCut:0,
-    ...override};
+    battleFormatCorrect:{},battleFormatsSeen:[],battleMistakes:{},...overrides};
   let draws=0;
-  const ctx=vm.createContext({state,MAX_HAND:9,hasArtifact:()=>false,
-    alive:()=>state.enemies.filter(x=>x.hp>0),draw:n=>{draws+=n;},
-    pickCard:(_title,_desc,choices,choose)=>{if(choices.length)choose(choices[0].name,choices[0].index);},
-    takeUsed(){},discardHand(){},replayUsed(){},onCardExhausted(){},
-    handChoices:()=>state.hand.map((name,index)=>({name,index})),
+  const context=vm.createContext({state,MAX_HAND:9,hasArtifact:()=>false,
+    alive:()=>state.enemies.filter(e=>e.hp>0),draw:n=>{draws+=n;},
+    pickCard(){},takeUsed(){},discardHand(){},replayUsed(){},onCardExhausted(){},
   });
-  vm.runInContext(catalog+railway+effects,ctx);
-  return {state,run:s=>vm.runInContext(s,ctx),get draws(){return draws;}};
+  vm.runInContext(catalog+cardEffects,context);
+  return {state,run:source=>vm.runInContext(source,context),get draws(){return draws;}};
 }
 
-test('39 exclusive railway cards have exactly N17/R16/SR6; Dungeon 1 pool stays intact',()=>{
-  const {run}=setup();
-  const pool=Array.from(run('STAGE_SKILLS[2]'));
-  assert.equal(pool.length,39);
-  assert.equal(new Set(pool).size,39);
-  const count=rank=>pool.filter(name=>run(`skills.${name}.rank`)==rank).length;
-  assert.deepEqual([count('N'),count('R'),count('SR')],[17,16,6]);
-  assert(!pool.includes('Pretend'));
-  assert(Array.from(run('STAGE_SKILLS[1]')).includes('Absolute'));
-  assert(Array.from(run('STAGE_SKILLS[1]')).every(name=>!pool.includes(name)));
-  for(const name of pool){
-    assert.equal(run(`typeof skills.${name}.format`),'string',name);
-    assert(run(`skills.${name}.plus`)!=null,name);
-    assert(run(`skills.${name}.ap`)>=0,name);
+test('36 unique skills: 4 archetypes × 9, N15/R16/SR5, D1 unchanged',()=>{
+  const t=setup(),pool=Array.from(t.run('STAGE_SKILLS[2]'));
+  assert.equal(pool.length,36);
+  assert.equal(new Set(pool).size,36);
+  for(const family of ['adversity','accumulate','complete','recover']){
+    assert.equal(pool.filter(name=>t.run(`skills.${name}.d2Family`)==family).length,9);
   }
-  assert.equal(fs.existsSync(path.join(root,'station-skills.css')),true);
-  assert.match(fs.readFileSync(path.join(root,'index.html'),'utf8'),/id="stationTactics"/);
+  assert.deepEqual(['N','R','SR'].map(rank=>pool.filter(name=>t.run(`skills.${name}.rank`)==rank).length),[15,16,5]);
+  assert.deepEqual([1,2,3].map(ap=>pool.filter(name=>t.run(`skills.${name}.ap`)==ap).length),[23,11,2]);
+  assert.deepEqual(['q9','q11','q12'].map(fmt=>pool.filter(name=>t.run(`skills.${name}.format`)==fmt).length),[8,8,8]);
+  assert(Array.from(t.run('STAGE_SKILLS[1]')).includes('Absolute'));
+  assert(Array.from(t.run('STAGE_SKILLS[1]')).every(name=>!pool.includes(name)));
+  assert(pool.every(name=>t.run(`!!skills.${name}.plus`)));
+  assert(!pool.includes('TicketPunch'));
+  assert(!/乗継ポイント|発車予約|TP \d/.test(code));
+  assert.match(fs.readFileSync(path.join(root,'index.html'),'utf8'),/id="stationTactics" aria-label="この戦闘中/);
 });
 
-test('TP scales attacks, is capped at three and only consumed when a bonus is affordable',()=>{
-  const t=setup({stationTransferPoints:2});
-  t.run("applyCard(getSkill('Express'),'Express',0)");
-  assert.equal(t.state.enemies[0].hp,215); // 25 + TP2*5
-  assert.equal(t.state.stationTransferPoints,2);
-  t.run("applyCard(getSkill('Overtake'),'Overtake',0)");
-  assert.equal(t.state.ap,5); // TP2 -> AP+2
-  assert.equal(t.state.stationTransferPoints,0);
-  t.run("applyCard(getSkill('TicketPunch'),'TicketPunch',0)");
-  assert.equal(t.state.stationTransferPoints,1);
-  t.state.stationTransferPoints=3;
-  t.run("applyCard(getSkill('ZeroHour'),'ZeroHour',0)");
-  assert.equal(t.state.stationTransferPoints,0);
-  const d1=setup({dungeon:1,stationTransferPoints:3});
-  d1.run("applyCard(getSkill('ZeroHour'),'ZeroHour',0)");
-  assert.equal(d1.state.stationTransferPoints,3);
-  assert.equal(d1.state.enemies[0].hp,230); // no D2 bonus
+test('upgrade policy: AP1 strengthens effect, AP2→1 and AP3→2 without extra power',()=>{
+  const t=setup();
+  for(const name of Array.from(t.run('STAGE_SKILLS[2]'))){
+    const before=t.run(`getSkill('${name}')`),after=t.run(`getSkill('${name}+')`);
+    assert.equal(after.ap,Math.max(1,before.ap-1),name);
+    if(before.ap>1)for(const field of ['dmg','block','heal','draw','hpCost','dmgPerCorrect','dmgPerUnique','retryDmg']){
+      assert.equal(after[field],before[field],`${name}: ${field} changed unexpectedly`);
+    }
+    assert.equal(t.run(`cardCost('${name}+',getSkill('${name}+'))`),after.ap,name);
+  }
+  assert.equal(t.run("getSkill('BloodContract+').hpCost"),4);
+  assert.equal(t.run("getSkill('BloodEdge+').dmg"),24);
 });
 
-test('reserved seats are player-selected, capped at two and removed from the current hand',()=>{
-  const t=setup({hand:['Attack','Guard','FirstAid','Burst'],handDiscounts:[0,1,0,0]});
-  t.run('stationBookSeats(2)');
-  assert.deepEqual(Array.from(t.state.stationReserved),['Attack','Guard']);
-  assert.deepEqual(Array.from(t.state.hand),['FirstAid','Burst']);
-  assert.deepEqual(Array.from(t.state.handDiscounts),[0,0]);
-  t.run('stationBookSeats(2)');
-  assert.equal(t.state.stationReserved.length,2);
+test('adversity checks HP AFTER its cost and rounds 1.5× damage / block',()=>{
+  const at55=setup({hp:55});
+  at55.run("applyCard(getSkill('BloodEdge'),'BloodEdge',0)");
+  assert.equal(at55.state.hp,50);
+  assert.equal(at55.state.enemies[0].hp,370); // 20 × 1.5
+
+  const at56=setup({hp:56});
+  at56.run("applyCard(getSkill('BloodEdge'),'BloodEdge',0)");
+  assert.equal(at56.state.hp,51);
+  assert.equal(at56.state.enemies[0].hp,380);
+
+  const barrier=setup({hp:55});
+  barrier.run("applyCard(getSkill('PainBarrier'),'PainBarrier',0)");
+  assert.equal(barrier.state.block,30);
+  assert.equal(barrier.state.hp,50);
+
+  const round=setup({hp:55});
+  round.run("applyCard(getSkill('SurvivalInstinct'),'SurvivalInstinct',0)");
+  assert.equal(round.state.block,32); // 21 × 1.5 → rounded
+
+  const tooLow=setup({hp:5});
+  tooLow.run("applyCard(getSkill('BloodEdge'),'BloodEdge',0)");
+  assert.equal(tooLow.state.hp,5);
+  assert.equal(tooLow.state.enemies[0].hp,400);
+  assert.match(code,/\(s\.hpCost&&state\.hp<=s\.hpCost\)/); // UI/play guard
+
+  const moon=setup({hp:56,enemies:[{id:0,hp:200,maxHp:200,shield:0},{id:1,hp:200,maxHp:200,shield:0}]});
+  moon.run("applyCard(getSkill('BloodMoon'),'BloodMoon',0)");
+  assert.equal(moon.state.hp,50);
+  assert.deepEqual(moon.state.enemies.map(e=>e.hp),[143,143]);
 });
 
-test('next-turn reservations resolve once, respect shields, and show full-queue fallback',()=>{
-  const t=setup({enemies:[{id:0,hp:50,maxHp:50,shield:5}],hp:45});
-  t.run("stationQueueDeparture({kind:'damage',amount:12},'Departure Bell')");
-  t.run("stationQueueDeparture({kind:'block',amount:8},'Timetable')");
-  t.run("stationQueueDeparture({kind:'heal',amount:6},'Maintenance')");
-  t.run("stationQueueDeparture({kind:'damage',amount:99},'Overflow')");
-  assert.equal(t.state.stationQueued.length,3);
-  assert.equal(t.state.block,4);
-  const notice=t.run('stationDeparturesArrive()');
-  assert.match(notice,/3件/);
-  assert.equal(t.state.enemies[0].shield,0);
-  assert.equal(t.state.enemies[0].hp,43);
-  assert.equal(t.state.block,12);
-  assert.equal(t.state.hp,51);
-  assert.equal(t.state.stationQueued.length,0);
-  assert.equal(t.run('stationDeparturesArrive()'),'');
+test('Crimson Drain restores up to half maximum HP, never deals damage',()=>{
+  const low=setup({hp:17});
+  low.run("applyCard(getSkill('CrimsonDrain'),'CrimsonDrain',0)");
+  assert.equal(low.state.hp,50);
+  assert.equal(low.state.enemies[0].hp,400);
+  const high=setup({hp:75});
+  high.run("applyCard(getSkill('CrimsonDrain'),'CrimsonDrain',0)");
+  assert.equal(high.state.hp,75);
+  assert.equal(high.run("getSkill('CrimsonDrain+').ap"),1);
 });
 
-test('turn boundary places selected seats first, fills to five, resets TP, then applies departures',()=>{
-  const state={dungeon:2,phase:'battle',pending:null,cardSelection:null,
-    turn:1,hand:['Attack','Guard'],handDiscounts:[0,0],deck:['Aid','Burst','Shade','FirstAid','Flash'],used:[],
-    hp:40,maxHp:100,ap:2,apTotal:3,block:0,guardPriceCut:0,artifactNextGuard:0,
-    stationTransferPoints:3,stationLastSkillType:'guard',stationReserved:['WindowSeat','RailSignal'],
-    stationQueued:[{kind:'block',amount:8,source:'Timetable'},{kind:'heal',amount:7,source:'Maintenance'}],stationNextTurnAp:0,
-    enemies:[{id:0,hp:120,maxHp:120,shield:0,kind:'ordinary',weak:0,canceled:false}],
-    turnUsedNames:[],artifactBattleUses:new Set(),artifactTurnUses:new Set(),typeTurnUses:new Set(),typeCorrectNames:new Set(),
-    reserveAp:0,reserveUsed:false,carry:0,carryAll:false,buff:1,nextPlus:0,shieldPierce:0,
-  };
+test('correct-answer count is battle-scoped, includes current success, caps at five for scaling',()=>{
+  const t=setup();
+  t.run("recordD2CardAnswer('q9',true,1)");
+  assert.equal(t.run("d2SkillValues(getSkill('ContextStrike')).dmg"),11);
+  for(let i=0;i<8;i++)t.run("recordD2CardAnswer('q9',true,1)");
+  assert.equal(t.state.battleFormatCorrect.q9,9);
+  assert.equal(t.run("d2SkillValues(getSkill('ContextStrike')).dmg"),23);
+  assert.equal(t.run("d2SkillValues(getSkill('ContextWall')).block"),15);
+  assert.equal(t.run("d2SkillValues(getSkill('AccentFocus')).draw"),undefined);
+  t.run("recordD2CardAnswer('accent',true,1);recordD2CardAnswer('accent',true,1);recordD2CardAnswer('accent',true,1)");
+  assert.equal(t.run("d2SkillValues(getSkill('AccentFocus')).draw"),1);
+});
+
+test('complete counts distinct correct formats, with 3/4-format thresholds and all-target scaling',()=>{
+  const t=setup();
+  for(const fmt of ['word','word','audio','accent'])t.run(`recordD2CardAnswer('${fmt}',true,1)`);
+  assert.deepEqual(Array.from(t.state.battleFormatsSeen),['word','audio','accent']);
+  assert.equal(t.run("d2SkillValues(getSkill('Survey')).dmg"),12);
+  assert.equal(t.run("d2SkillValues(getSkill('PrismSpark')).draw"),1);
+  assert.equal(t.run("d2SkillValues(getSkill('AllRounder')).dmg"),8);
+  t.run("recordD2CardAnswer('q9',true,1)");
+  assert.equal(t.run("d2SkillValues(getSkill('AllRounder')).dmg"),12);
+  assert.equal(t.run("d2SkillValues(getSkill('GrandMastery')).dmg"),38);
+  for(const fmt of ['jaen','q11','q12'])t.run(`recordD2CardAnswer('${fmt}',true,1)`);
+  assert.equal(t.run("d2SkillValues(getSkill('GrandMastery')).dmg"),53);
+});
+
+test('recover flags: wrong paid card sets once; right other card leaves it; recovery consumes it',()=>{
+  const t=setup();
+  t.run("recordD2CardAnswer('jaen',false,1)");
+  t.run("recordD2CardAnswer('jaen',false,1)");
+  assert.equal(t.state.battleMistakes.jaen,true);
+  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),14);
+  t.run("recordD2CardAnswer('jaen',true,1);consumeD2Recovery(getSkill('PainBarrier'),'jaen')");
+  assert.equal(t.state.battleMistakes.jaen,true);
+  t.run("consumeD2Recovery(getSkill('RetryStrike'),'jaen')");
+  assert.equal(t.state.battleMistakes.jaen,undefined);
+  assert.equal(t.run("d2SkillValues(getSkill('RetryStrike')).dmg"),8);
+  t.run("recordD2CardAnswer('q11',false,0)");
+  assert.equal(t.state.battleMistakes.q11,undefined);
+  t.run("recordD2CardAnswer('q11',false,2)");
+  assert.equal(t.run("d2SkillValues(getSkill('ResilienceBurst')).dmg"),38);
+  assert(!section('  function openBossChallenge()', '  function finishQuestion()').includes('recordD2CardAnswer'));
+});
+
+test('Blood Contract is the only D2 pool AP generator and costs HP',()=>{
+  const t=setup({hp:40});
+  t.run("applyCard(getSkill('BloodContract'),'BloodContract',0)");
+  assert.equal(t.state.hp,35);
+  assert.equal(t.state.ap,5);
+  const pool=Array.from(t.run('STAGE_SKILLS[2]'));
+  assert.deepEqual(pool.filter(n=>t.run(`!!skills.${n}.gainAp`)),['BloodContract']);
+});
+
+test('turn boundary leaves battle answer history intact and draws five normally',()=>{
+  const t=setup({hand:['Attack','Guard'],handDiscounts:[0,0],deck:['Aid','Burst','Shade','FirstAid','Flash'],
+    battleFormatCorrect:{q9:2},battleFormatsSeen:['q9'],battleMistakes:{q11:true},
+    hp:60,ap:1,enemies:[{id:0,hp:120,maxHp:120,shield:0,kind:'ordinary',weak:0,canceled:false}],
+    artifactNextGuard:0,artifactUniqueCards:[],artifactTurnUses:new Set(),typeTurnUses:new Set(),typeCorrectNames:new Set(),
+    reserveAp:0,reserveUsed:false,carry:0,carryAll:false,turnUsedNames:[]});
+  const state=t.state;
   const ctx=vm.createContext({state,MAX_HAND:9,$:()=>({hidden:false}),hasArtifact:()=>false,
     alive:()=>state.enemies.filter(e=>e.hp>0),intent:()=>({attack:0,label:'待機'}),
     giveEnemyShield(){},giveEnemyHealing(){},maxHp:()=>state.maxHp,
@@ -116,16 +176,11 @@ test('turn boundary places selected seats first, fills to five, resets TP, then 
     renderBattle(){},flashNotice(){},showBattleFx(){},playSfx(){},winBattle(){},
     GoimonDungeonMission:{recordDefeat(){}},showChoice(){},openBossChallenge(){},
   });
-  vm.runInContext(railway+section('  function endTurn(', '  // Rarity is rolled'),ctx);
+  vm.runInContext(section('  function endTurn(', '  // Rarity is rolled'),ctx);
   vm.runInContext('endTurn()',ctx);
   assert.equal(state.turn,2);
-  assert.deepEqual(Array.from(state.hand.slice(0,2)),['WindowSeat','RailSignal']);
   assert.equal(state.hand.length,5);
-  assert.equal(state.stationReserved.length,0);
-  assert.equal(state.stationQueued.length,0);
-  assert.equal(state.stationTransferPoints,0);
-  assert.equal(state.stationLastSkillType,null);
-  assert.equal(state.block,8);
-  assert.equal(state.hp,47);
-  assert.deepEqual(Array.from(state.used),['Attack','Guard']);
+  assert.equal(state.battleFormatCorrect.q9,2);
+  assert.deepEqual(Array.from(state.battleFormatsSeen),['q9']);
+  assert.equal(state.battleMistakes.q11,true);
 });
