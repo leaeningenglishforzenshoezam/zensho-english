@@ -535,7 +535,7 @@
     notice:'',pending:null,question:null,choiceMode:null,campNext:false,postChoice:null,route:[],routeEdges:[],routePath:[],stage:0,currentEncounter:null,
     coins:0,artifacts:[],artifactTurnUses:new Set(),artifactBattleUses:new Set(),shopStock:[],basicAttack:5,basicGuard:3,upgradeFromEvent:false,upgradeSource:null,removeOrigin:'shop',
     act:1,actFight:0,type:'nagomi',typeBoost:false,typeTurnUses:new Set(),typeBattleUses:new Set(),typeCorrectNames:new Set(),shieldPierce:0,
-    dungeon:savedSetup.dungeon===2&&stage2Unlocked()?2:1,specialBoosts:[],wordQueue:[],encounterWordRange:[0,30],seenWords:[],wrongWords:[],choiceOffer:null,eliteArtifactOffer:null,choiceEvent:null,choiceSpecialOptions:null,
+    dungeon:savedSetup.dungeon===2&&stage2Unlocked()?2:1,specialBoosts:[],wordQueue:[],encounterWordRange:[0,30],seenWords:[],wrongWords:[],choiceOffer:null,eliteArtifactOffer:null,choiceEvent:null,choiceSpecialOptions:null,storyDiscoveries:[],
     battleWrongQuestions:[],runWrongQuestions:[],battleReviewUsed:false,battleReviewRevived:false,reviewIndex:0,turnDamage:0,turnGuardGained:0,lastBattleArtifact:null,
     sealed:[],growUses:0,discardedTurn:0,recoveredTurn:0,correctFormats:[],turnUsedNames:[],replayUsed:false,freeReplayCard:null,cardSelection:null,chainApGained:0,momentumActive:false,momentumAttackCount:0,reserveAp:0,reserveUsed:false,
     carryAll:false,encourageHeal:0,encourageCount:0,nextGuardBlock:0,attackGuardCap:0,nextAttackApCut:0,marginCallUsed:false,attackSkillCount:0,
@@ -564,7 +564,7 @@
   };
   function saveCheckpoint(){
     if(state.phase==='intro'||state.choiceMode==='complete')return;
-    const keys=['battleStartHp','missionOwner','missionRecorded','rewardRunId','rewardOwner','rewardClearShards','phase','examGrade','dungeon','act','actFight','stage','route','routeEdges','routePath','currentEncounter','encounterWordRange','wordQueue','loadout','companionId','selectedCarrySkills','type','hp','maxHp','owned','coins','artifacts','basicAttack','basicGuard','typeBoost','specialBoosts','questions','correct','fight','seenWords','wrongWords','ap','apTotal','block','guardPriceCut','carry','carryOver','carryAll','buff','nextPlus','turn','hand','handDiscounts','handBoosts','deck','used','enemies','selected','commandUsed','shieldPierce','shopStock','shopRemoveIndex','removeOrigin','choiceMode','choiceOffer','eliteArtifactOffer','eventHistory','choiceEvent','choiceSpecialOptions','specialSkillOffer','upgradeFromEvent','upgradeSource','battleWrongQuestions','runWrongQuestions','battleReviewUsed','battleReviewRevived','turnDamage','turnGuardGained','lastBattleArtifact','sealed','growUses','discardedTurn','recoveredTurn','correctFormats','turnUsedNames','replayUsed','freeReplayCard','chainApGained','momentumActive','momentumAttackCount','reserveAp','reserveUsed','encourageHeal','encourageCount','nextGuardBlock','attackGuardCap','marginCallUsed','attackSkillCount','artifactAttacks','artifactCardUses','artifactDraws','artifactCorrectStreak','artifactUniqueCards','artifactNextGuard','artifactCompound','artifactDiscountUsed','artifactFreeShopUsed','artifactActUpgrades','artifactMapUsedActs','delayedRetryCard','finalSettlementUsed','battleFormatCorrect','battleFormatsSeen','battleMistakes'];
+    const keys=['battleStartHp','missionOwner','missionRecorded','rewardRunId','rewardOwner','rewardClearShards','phase','examGrade','dungeon','act','actFight','stage','route','routeEdges','routePath','currentEncounter','encounterWordRange','wordQueue','loadout','companionId','selectedCarrySkills','type','hp','maxHp','owned','coins','artifacts','basicAttack','basicGuard','typeBoost','specialBoosts','questions','correct','fight','seenWords','wrongWords','ap','apTotal','block','guardPriceCut','carry','carryOver','carryAll','buff','nextPlus','turn','hand','handDiscounts','handBoosts','deck','used','enemies','selected','commandUsed','shieldPierce','shopStock','shopRemoveIndex','removeOrigin','choiceMode','choiceOffer','eliteArtifactOffer','eventHistory','storyDiscoveries','choiceEvent','choiceSpecialOptions','specialSkillOffer','upgradeFromEvent','upgradeSource','battleWrongQuestions','runWrongQuestions','battleReviewUsed','battleReviewRevived','turnDamage','turnGuardGained','lastBattleArtifact','sealed','growUses','discardedTurn','recoveredTurn','correctFormats','turnUsedNames','replayUsed','freeReplayCard','chainApGained','momentumActive','momentumAttackCount','reserveAp','reserveUsed','encourageHeal','encourageCount','nextGuardBlock','attackGuardCap','marginCallUsed','attackSkillCount','artifactAttacks','artifactCardUses','artifactDraws','artifactCorrectStreak','artifactUniqueCards','artifactNextGuard','artifactCompound','artifactDiscountUsed','artifactFreeShopUsed','artifactActUpgrades','artifactMapUsedActs','delayedRetryCard','finalSettlementUsed','battleFormatCorrect','battleFormatsSeen','battleMistakes'];
     const data=Object.fromEntries(keys.map(k=>[k,state[k]]));
     data.nextAttackApCut=state.nextAttackApCut;
     for(const key of ['artifactTurnUses','artifactBattleUses','typeTurnUses','typeBattleUses','typeCorrectNames'])data[key]=[...state[key]];
@@ -615,6 +615,7 @@
       if(row)Object.assign(q,sentenceQuestion(row,wordMeaning));
     }
     state.eventHistory=Array.isArray(data.eventHistory)?data.eventHistory:(data.choiceEvent?[data.choiceEvent]:[]);
+    state.storyDiscoveries=Array.isArray(data.storyDiscoveries)?data.storyDiscoveries:state.eventHistory.map(id=>({id,act:state.act}));
     state.removeOrigin=data.removeOrigin||(data.currentEncounter?.nodeType==='rest'?'camp':'shop');
     state.guardPriceCut=state.guardPriceCut||0;
     state.apTotal=Math.max(3,state.ap,Number(state.apTotal)||0);
@@ -704,7 +705,7 @@
       parts.push(`${s.range>=3&&field==='dmg'?'敵全体に':''}${formula} ${label}`);
     }
     if(s.dmgAtUnique)parts.push(`${s.dmgAtUnique}形式以上正解でダメージ＋${s.bonusAtUnique}`);
-    if(s.halfBoost)parts.push('HP半分以下ならダメージ・防御×1.5（HP消費後に判定、四捨五入）');
+    if(s.halfBoost)parts.push(`HP半分以下なら${s.dmg&&s.block?'ダメージ・防御':s.dmg?'ダメージ':'防御'}×1.5（HP消費後に判定、四捨五入。敵のシールドは通常どおり先に減少）`);
     if(s.gainAp)parts.push(`AP＋${s.gainAp}`);
     if(s.draw)parts.push(`${s.draw}枚ドロー`);
     if(s.drawAtCorrect)parts.push(`同形式${s.drawAtCorrect}回正解で1枚ドロー`);
@@ -840,6 +841,21 @@
   function showDeck(){deckFilter='all';renderDeck();$('deckOverlay').hidden=false;}
   // Reward cards summarize one effect; the existing confirmation preview contains every condition.
   const rewardShortEffect = s => {
+    // A preview should communicate the mechanic, not repeat the full formula.
+    // The full, unabridged effect remains available on the confirmation screen.
+    if(s.d2Family==='spellboost')return '手札で他のSKILLに正解するたび強化（最大Lv.2）';
+    if(s.d2Family==='accumulate'){
+      const action=s.dmg?'ダメージ':s.block?'防御':s.heal?'回復':'効果';
+      return `同形式の正解を蓄積して${action}増加${s.draw?'・1枚ドロー':''}`;
+    }
+    if(s.d2Family==='complete'){
+      const action=s.dmg?'ダメージ':s.block?'防御':s.heal?'回復':'効果';
+      return `正解した問題形式が増えるほど${action}強化`;
+    }
+    if(s.d2Family==='adversity'&&s.halfBoost){
+      const action=s.dmg?'ダメージ':'防御';
+      return `HP−${s.hpCost}・HP半分以下で${action}×1.5`;
+    }
     const main=[];
     if(s.dmg)main.push(`${s.range>=3?'全体 ':''}${s.dmg}ダメージ`);
     if(s.block)main.push(`防御 ${s.block}`);
@@ -1042,7 +1058,7 @@
     '納品バコ':'荷物を守り続ける箱の妖怪。仲間へ次々と頑丈な梱包を施す。',
     'コダマラッパ':'終着駅の古いスピーカーに宿った妖怪。声を響かせて他の敵を勢いづける。',
     '終電ドケイ':'最後の発車時刻だけを刻む時計妖怪。針が揃うと猛烈な勢いで突進する。',
-    '泥酔サラリーマン':'終電を逃しても帰れない、酔いどれの怪異。足取りも攻撃も予測がつかない。',
+    '泥酔サラリーマン':'昔の終電風景から生まれた、酔いどれの怪異。足取りも攻撃も予測がつかない。',
     '遅延利息板':'延滞するほど数字を増やす時刻表示板。利息の数字はいつまでも消えない。',
     '切符ギロチン':'切符を切り続けた巨大な鋏の妖怪。力をためて防御ごと断ち切る。',
     '忘れ物競売師':'持ち主のいない忘れ物を売りさばく怪異。仲間を競り上げ、戦う力を高める。',
@@ -1050,9 +1066,9 @@
     'ぶつかりおばさん':'混雑したホームを突き進む謎の乗客。ぶつかった相手の攻撃を跳ね返す。'
   });
   Object.assign(ENEMY_PROFILES,{
-    'LOST & FOUND NAKAJIMA':'地下駅の忘れ物取扱所を管理する、笑顔の絶えない男。傘や財布だけでなく、持ち主が忘れた記憶まで預かっている。取扱所に響く美しい合唱は、忘れ物に宿った声によるもの。どんな客にも「大切に保管しております」と微笑むが、彼が忘れ物を返したという記録は一件もない。',
-    '冷酷検札官REI':'終電改札の規則を守る、恐ろしく俊敏な男性検札官。張りのある声で乗車券を求め、規則に反した乗客を見つけると、長いホームを一瞬で駆け抜けて追い詰める。立ち止まることを極端に嫌う彼自身も、走ることをやめられないのかもしれない。',
-    '忘却車掌YOSHI':'行き先のない列車を走らせ続ける老車掌。海外で過ごした経験があり、ときおり流暢な英語で車内放送を行う。料理と酒を愛し、乗客へのもてなしにもこだわる。仕事を「かんぺち」に仕上げたいが短気で、予定が狂うと「じゃかあしい！」と怒鳴る。乗客を無事に送り届ける使命は決して忘れない。ただ一つ、彼が忘れてしまったことがある。この列車の終着駅だ。'
+    'LOST & FOUND NAKAJIMA':'かつて地下駅の忘れ物取扱所で働いた、合唱好きの管理人。今ここにいるのは、YOSHIの怨念が思い出から生み出した生霊だ。廃止されたことを忘れ、誰も来ない保管所で仕事を繰り返している。',
+    '冷酷検札官REI':'かつて旧駅で働いた俊敏な男性検札官の生霊。検札鋏と改札機が一体化した姿で、最終日の検札を繰り返す。切符が何度元に戻っても、仕事を終えることができない。',
+    '忘却車掌YOSHI':'旧駅を心から愛した老車掌。海外での経験があり、英語の車内放送や料理も得意だった。郊外の大型モールに客を奪われ、駅が廃止されたことを受け入れられない。「賑わいを戻せば駅は復活する」という執着が怨念となり、YOSHI本人を乗っ取った。口癖は「じゃかあしい！」と「かんぺち！」。'
   });
   const bestiaryRoster=()=>state.dungeon===2?[...stationMonsters,...stationElites,...Object.values(stationBossMonsters)]:[...normalMonsters,...eliteMonsters,...Object.values(bossMonsters)];
   let inspectedEnemy=null;
@@ -1088,7 +1104,7 @@
     $('usedList').innerHTML=[...counts].map(([name,count])=>{const s=getSkill(name);if(!s)return '';return `<details class="used-card ${s.type}"><summary><span class="used-ap">${s.ap}</span><span><strong>${escapeHtml(s.label)}</strong><small>${escapeHtml(FMT[s.format])}</small></span><b>×${count}</b><span>⌄</span></summary><p>${escapeHtml(effects(s))}</p></details>`;}).join('')||'<div class="used-empty">USEDはまだありません</div>';
     $('usedOverlay').hidden=false;
   }
-  function setScreen(name){state.phase=name;if(name==='intro')refreshDeparture();$('intro').hidden=name!=='intro';$('battle').hidden=name!=='battle';$('choiceScreen').hidden=name!=='choice';$('routeScreen').hidden=name!=='route';$('runResources').hidden=name==='intro';renderResources();
+  function setScreen(name){state.phase=name;if(name==='intro')refreshDeparture();$('intro').hidden=name!=='intro';$('battle').hidden=name!=='battle';$('choiceScreen').hidden=name!=='choice';$('routeScreen').hidden=name!=='route';$('runResources').hidden=name==='intro';$('storyQuickOpen').hidden=name==='intro'||state.dungeon!==2;renderResources();
     const kind=state.currentEncounter?.nodeType;
     // Map/rewards/rest use exploration music. A mixed fight with any elite uses the elite cue.
     const battleCue=kind==='boss'||state.enemies?.some(e=>e.hp>0&&e.kind==='boss')?'boss'
@@ -1210,50 +1226,65 @@
     playStory([
       {moment:'prologue',image:STATION_ART.cargo,eyebrow:'MIDNIGHT RECORD 05',title:'扉の先の旧駅',lines:[
         '百貨店の地下倉庫で見つけた鍵が、錆びた貨物搬入口を開けた。',
-        '階段の下から、誰も乗っていないはずの列車の音がする。',
-        '「お忘れ物のお引き取りですね」――引換票を握る手に、冷たい風が触れた。'
+        '階段の下から、もう走っていないはずの列車の音がする。',
+        '「お忘れ物のお引き取りですね」――誰もいない改札から、古い構内放送が聞こえた。'
       ],button:'次へ',tapToAdvance:true},
       {moment:'prologue',image:STATION_ART.concourse,eyebrow:'THE LAST STATION',title:'帰らずの終着駅',lines:[
-        '大時計は午前0時。古い改札も売店も、今夜だけは灯っている。',
-        '忘れられた品物を返すために、この駅は何度も同じ夜を繰り返しているらしい。'
+        '大時計は午前0時。廃止された駅の改札も売店も、今夜だけは灯っている。',
+        '客の足音と発車ベルが響く。だが、振り返ってもホームに人影はなかった。',
+        'あの百貨店と同じ夜が、この駅でも繰り返されている。'
       ],button:'駅へ進む',tapToAdvance:true}
     ]);
   }
   function showStationActInterlude(act){
-    if(act===1)playStory([{moment:'station-character',image:STATION_ART.act1,character:STATION_BOSSES.nakajima?.human,characterAlt:'寂しそうなNAKAJIMA',eyebrow:'ACT 1 CLEAR',title:'返しそびれた忘れ物',lines:[
-      '鍵と傘の束が静まる。NAKAJIMAは、保管番号のない小さな袋を抱えていた。',
-      '「みんな、迎えに来るって言ってたんです。だから一つも捨てられなくて……」',
-      '彼が差し出した写真には、駅員と百貨店の従業員、そして満面の笑顔の老車掌が写っていた。'
-    ],button:'ホームへ進む',tapToAdvance:true}]);
-    else if(act===2)playStory([{moment:'station-character',image:STATION_ART.act2,character:STATION_BOSSES.rei?.human,characterAlt:'落ち着いた表情のREI',eyebrow:'ACT 2 CLEAR',title:'切符の行先',lines:[
-      'REIが検札鋏をおろす。切り取ったはずの切符の穴は、また塞がっていた。',
-      '「通した人が帰れなかったら、私の仕事は終わらないと思っていました」',
-      '「でも、帰るためには……ここを出発しないといけないんですね」'
-    ],button:'最終列車へ',tapToAdvance:true}]);
+    if(act===1)playStory([
+      {moment:'station-character',image:STATION_ART.act1,character:STATION_BOSSES.nakajima?.human,characterAlt:'かつての管理人NAKAJIMA',eyebrow:'ACT 1 CLEAR',title:'忘れ物保管所の管理人',lines:[
+        '傘と鞄がほどけ、怪物の中から古い制服の男が姿を現した。',
+        '「私はナカジマ。……そうだ、駅はもう閉まったんでしたね」',
+        '「なのに毎晩、誰かが忘れ物を取りに来ると思い込んでいました」'
+      ],button:'次へ',tapToAdvance:true},
+      {moment:'record-intro',image:STATION_EVENTS.lastDayPhoto,eyebrow:'THE LAST DAY',title:'笑顔の記念写真',lines:[
+        'NAKAJIMAが残した写真には、若い検札係と、満面の笑顔の老車掌が写っていた。',
+        '背後には百貨店の従業員たち。駅と店が、かつて賑わっていた頃の一枚だ。',
+        '「ヨシさんは、駅がなくなると聞いてから、ずっと元気がありませんでした」'
+      ],button:'ホームへ進む',tapToAdvance:true}
+    ]);
+    else if(act===2)playStory([
+      {moment:'station-character',image:STATION_ART.act2,character:STATION_BOSSES.rei?.human,characterAlt:'かつての検札官REI',eyebrow:'ACT 2 CLEAR',title:'終わらない検札',lines:[
+        '検札機の装甲が崩れ、眼鏡の男が鋏をおろした。',
+        '「私はレイ。最後の運行の日も、検札をしていました」',
+        '「切符は切っても元に戻る。……この駅が、終わった時刻に戻されているんですね」'
+      ],button:'次へ',tapToAdvance:true},
+      {moment:'record-intro',image:STATION_EVENTS.closureRecords,eyebrow:'THE TOWN LEFT BEHIND',title:'二つの閉鎖記事',lines:[
+        '駅員室で、古い新聞と百貨店の閉店通知を発見した。',
+        '郊外に大型ショッピングモールが開業し、人の流れは駅前から移っていった。',
+        '客を失った百貨店と、利用者の減った駅。やがて二つとも閉鎖された。'
+      ],button:'最終列車へ',tapToAdvance:true}
+    ]);
   }
   function showStationBossOmen(){
     playStory([{moment:'station-character',image:STATION_ART.act3,character:STATION_BOSSES.yoshi?.battle,characterAlt:'異形の忘却車掌YOSHI',eyebrow:'ACT 3 · FINAL TRAIN',title:'忘却車掌 YOSHI',lines:[
-      '動き出すはずの列車が、午前0時のベルで止まる。',
-      '「じゃかあしい！ 客が帰りきるまでは、わしは発車させん！」',
-      '怒りの向こうで、誰かの帰りを待ち続けた老車掌の声が震えていた。'
+      '午前0時。発車ベルに重なって、存在しないはずの歓声が響く。',
+      '「じゃかあしい！ まだ駅は終わっとらん！ 客を呼び戻せば、また動き出すんじゃ！」',
+      '老車掌の背後で黒い影が膨れ上がり、時計の針が逆回転を始めた。'
     ],button:'最後の検札へ',tapToAdvance:true}]);
   }
   function showStationDawnSequence(){
     playStory([
       {moment:'station-character',image:STATION_ART.act3,character:STATION_BOSSES.yoshi?.human,characterAlt:'満面の笑顔の老車掌YOSHI',eyebrow:'THE FINAL DEPARTURE',title:'かんぺち！',lines:[
-        '怒りの影が消え、老車掌YOSHIは、写真と同じ満面の笑顔に戻った。',
-        '「かんぺち！ これでみんな、ちゃんと帰れるわい」',
-        '「お忘れ物は……ひとり残らず、帰る場所のことじゃったんだな」'
+        '黒い怨念がほどけ、YOSHIの目に静かな光が戻った。',
+        '「わしは、あの賑わいさえ戻れば、駅も戻ってくると……」',
+        '「なくなったものは、無理に戻さんでもええんじゃな。最後の仕事も、かんぺちにせんとのう」'
       ],button:'次へ',tapToAdvance:true},
-      {moment:'dawn',image:STATION_ART.dawn,eyebrow:'THE FIRST MORNING',title:'最終列車は、朝へ',lines:[
-        '一度も出発できなかった列車が、初めて午前0時を越えた。',
-        '駅に積もっていた「帰れない人」の記憶が、一つずつ光になってほどけていく。',
-        '百貨店が繰り返していた夜も、ようやく終わる。'
+      {moment:'dawn',image:STATION_ART.dawn,eyebrow:'THE FIRST MORNING',title:'終わった午前0時',lines:[
+        '時計の針が午前0時を越える。幻の列車も、ホームの人影も、ゆっくり薄れていった。',
+        '怪異が生み出していた百貨店の灯りも消える。そこに残るのは、静かな閉鎖後の街だけ。',
+        '再現された賑わいが消えても、駅で過ごした日々の記憶は消えない。'
       ],button:'次へ',tapToAdvance:true},
-      {moment:'complete',image:STATION_ART.dawn,eyebrow:'DUNGEON 2 · CLEAR',title:'帰るべき場所へ',lines:[
-        '引換票を握ったまま、相棒と朝の空を見上げる。',
-        '閉店した百貨店と旧駅をつないでいた約束は、ここで果たされた。',
-        '帰らずの終着駅に、もう「帰れない客」はいない。'
+      {moment:'complete',image:STATION_ART.dawn,eyebrow:'DUNGEON 2 · CLEAR',title:'終着駅のその先へ',lines:[
+        '引換票には、いつの間にか「返却済」の朱印が押されていた。',
+        '預けられていたのは、誰も手放せずにいた、駅と百貨店の最後の一日。',
+        '相棒と地上へ出る。あの街に、本当の朝が訪れた。'
       ],button:'結果を見る',companion:true,tapToAdvance:true}
     ]);
   }
@@ -1285,7 +1316,7 @@
       playStory([
         {moment:'vault',image:vault,eyebrow:'THE SECOND VAULT',title:'もう一本の鍵',lines:[
           '金庫の奥で、古びた鍵が見つかった。札には「旧駅貨物搬入口」。',
-          '女社長MIKAが小さく言う。「気をつけて。あそこには、帰れないお客様がいます」'
+          '女社長MIKAが小さく言う。「気をつけて。あの駅は、もう存在しないはずなのです」'
         ],button:'次へ',tapToAdvance:true},
         {moment:'act-clear',image:d.battleArt[1],eyebrow:'BACK TO THE BASEMENT',title:'地下倉庫へ引き返す',lines:[
           '最上階の管理室を出て、地下倉庫へ戻った。',
@@ -1318,18 +1349,24 @@
     {id:'cargo-gate',number:'04',title:'開いた貨物搬入口',condition:'百貨店を2回クリアする',unlocked:s=>(s.clears||0)>=2,
       image:DEPARTMENT_ART+'act2.jpg',leadLines:['二度目の金庫で手に入れた鍵は、非常シャッターの鍵ではなかった。','「旧駅貨物搬入口」の札がついている。'],lines:['地下倉庫へ戻り、錆びた鉄扉を開けた。','奥から聞こえてきたのは、列車の汽笛と誰かの声。','「お忘れ物のお引き取りですね」','扉の先は、ダンジョン2「帰らずの終着駅」へ続く。']}
   ];
-  // The numbering continues the four department-store records. In 06 the name YOSHI is still unknown.
+  // Eight records continue the department-store records; each ACT reveals a deeper layer.
   const STATION_JOURNAL=[
     {id:'station-entry',number:'05',title:'扉の先の旧駅',condition:'ダンジョン2に初めて入る',unlocked:s=>(s.attempts||0)>=1,
-      image:STATION_ART.cargo,leadLines:['旧駅貨物搬入口の鍵は、錆びた扉を開けた。','百貨店で見つけた引換票が、駅の改札の前で温かくなる。'],lines:['今は廃止されたはずの駅に、夜中だけ明かりが灯っている。','大時計は午前0時から進まない。','この場所は、百貨店の「お忘れ物」を引き受けていたのかもしれない。']},
+      image:STATION_ART.cargo,leadLines:['百貨店で見つけた鍵は、旧駅の貨物搬入口を開けた。','引換票を握ると、誰もいない改札から古い案内放送が聞こえた。'],lines:['地図には「廃止」と記された地下駅。なのに、午前0時になると売店の灯りと発車ベルが戻る。','足音は聞こえるのに、ホームには一人もいない。','百貨店と駅は、同じ不思議な夜につながっている。']},
     {id:'station-photo',number:'06',title:'最後の日の記念写真',condition:'ダンジョン2のACT1ボスを倒す',unlocked:s=>(s.act1Bosses||0)>=1,
-      image:STATION_EVENTS.lastDayPhoto,leadLines:['忘れ物保管所の奥に、一枚の古い記念写真がしまわれていた。','写真を指でなぞると、あの日の笑い声が聞こえた気がした。'],lines:['駅員、百貨店の従業員、満面の笑顔の老車掌。','そして、写真の端には幼い頃の自分も写っていた。','あの日、この駅で何を忘れたのだろう。']},
-    {id:'station-punch',number:'07',title:'戻ってくる切符',condition:'ダンジョン2のACT2ボスを倒す',unlocked:s=>(s.act2Bosses||0)>=1,
-      image:STATION_EVENTS.uncuttableTicket,leadLines:['REIが一度は切ったはずの切符を差し出す。','小さな穴は、見る間に元どおりになった。'],lines:['「検札を終えても、列車は同じホームへ戻るんです」','帰れない誰かがいる限り、切符は使用済みになれない。','出発させなければ、誰も家に帰れない。']},
-    {id:'station-midnight',number:'08',title:'忘却車掌の約束',condition:'ダンジョン2のACT3ボスを倒す',unlocked:s=>(s.act3Bosses||0)>=1,
-      image:STATION_EVENTS.closureRecords,leadLines:['駅の廃止と百貨店の閉店が、同じ日に決まっていた。','車掌YOSHIは、置き去りになる客のために時計を戻し続けた。'],lines:['「じゃかあしい！ まだ帰れん客がおるんじゃ！」','閉店を終わらせられなかったのは、約束を守りたかったから。','MIKAは、それが永遠の閉じ込めになると知っていた。']},
-    {id:'station-morning',number:'09',title:'最終列車の朝',condition:'ダンジョン2をクリアする',unlocked:s=>(s.clears||0)>=1,
-      image:STATION_ART.dawn,leadLines:['終着を忘れた列車が、ようやく夜明けへ走り出した。','老車掌の笑顔が、最後にホームの向こうへ消える。'],lines:['「かんぺち！ これでようやく、みんな帰れるわい」','お忘れ物引換票の預かり品は、帰れずにいた人たちの記憶だった。','百貨店のシャッターも、今度こそ静かに閉じた。']}
+      image:STATION_EVENTS.lastDayPhoto,leadLines:['怪物を倒すと、忘れ物保管所の管理人NAKAJIMAの姿が現れた。','彼は最後の営業日に撮られた記念写真を差し出した。'],lines:['管理人NAKAJIMA、若い眼鏡の検札係、そして満面の笑顔の老車掌。','後ろには、百貨店の従業員たちも写っている。','「ヨシさんは、駅がなくなると聞いてから、ずっと元気がありませんでした」']},
+    {id:'station-ridership',number:'07',title:'減り続けた乗客',condition:'ダンジョン2のACT1ボスを倒す',unlocked:s=>(s.act1Bosses||0)>=1,
+      image:STATION_ART.concourse,leadLines:['保管所の奥に、古い駅の利用記録が残っていた。','毎月の乗客数が、少しずつ小さくなっていく。'],lines:['かつては通勤客と買い物客であふれていたホーム。','やがて昼間の列車は空席が増え、駅前の売店も営業時間を短くした。','記録の最後には「廃止決定」の朱印があった。']},
+    {id:'station-punch',number:'08',title:'戻ってくる切符',condition:'ダンジョン2のACT2ボスを倒す',unlocked:s=>(s.act2Bosses||0)>=1,
+      image:STATION_EVENTS.uncuttableTicket,leadLines:['検札官REIの姿に戻った男が、穴の塞がった切符を差し出した。','「最後の日の検札を、何度も繰り返していたようです」'],lines:['切符だけでなく、出発時刻も駅の明かりも、午前0時に戻されている。','ここにいる駅員たちは、過去の仕事をなぞる生霊だった。','誰かが駅の終わりを受け入れず、最後の夜を再現している。']},
+    {id:'station-mall-news',number:'09',title:'駅前から消えた賑わい',condition:'ダンジョン2のACT2ボスを倒す',unlocked:s=>(s.act2Bosses||0)>=1,
+      image:STATION_EVENTS.closureRecords,leadLines:['駅員室で、新聞の切り抜きと百貨店の閉店通知を見つけた。','そこには、かつての駅前の衰退が記されていた。'],lines:['郊外に大型ショッピングモールが開業し、買い物客は駅前から離れていった。','百貨店の客足が遠のき、駅の利用者も減少した。','売上も乗降客数も戻らず、やがて百貨店は閉店し、地下駅も廃止された。']},
+    {id:'station-midnight',number:'10',title:'老車掌の賑わい計画',condition:'ダンジョン2のACT3ボスを倒す',unlocked:s=>(s.act3Bosses||0)>=1,
+      image:STATION_EVENTS.closureRecords,leadLines:['車掌室に、YOSHIが何度も書き直した手帳が残っていた。','廃止の文字の上には、震える字で「まだ終わらん」とある。'],lines:['「百貨店に客が戻れば、駅にも人が戻る」','「もう一度賑わいを作れば、きっと駅は復活する」','駅を愛する思いは強すぎる執着になり、ついには本人を飲み込む怨念へ変わった。']},
+    {id:'station-phantom',number:'11',title:'写し取られた百貨店',condition:'ダンジョン2のACT3ボスを倒す',unlocked:s=>(s.act3Bosses||0)>=1,
+      image:DEPARTMENT_ART+'exterior.jpg',leadLines:['怨念は老車掌YOSHIを乗っ取り、駅の最終日を何度も再現していた。','失われた賑わいを作るために、駅前の百貨店まで写し取った。'],lines:['忘れ物保管所のNAKAJIMAも、検札官REIも、YOSHIの怨念が生み出したかつての仲間の生霊だった。','百貨店で出会った人影や妖怪も、あの夜の記憶が形になったもの。','最初に百貨店で聞こえた「たすけて」は、怨念に飲まれたYOSHI自身の声だったのかもしれない。']},
+    {id:'station-morning',number:'12',title:'終わった午前0時',condition:'ダンジョン2をクリアする',unlocked:s=>(s.clears||0)>=1,
+      image:STATION_ART.dawn,leadLines:['黒い影が消えると、YOSHIはかつての穏やかな老車掌に戻った。','止まっていた時計の針が、初めて午前0時を越える。'],lines:['幻の列車も、再現された百貨店の灯りも静かに消えていった。','駅も百貨店も、現実にはもう営業していない。それでも、あの日々の思い出は失われない。','「お忘れ物引換票」には、いつの間にか「返却済」の朱印が押されていた。']}
   ];
   const dungeonJournal=()=>state.dungeon===1?JOURNAL:STATION_JOURNAL;
   function journalUnlocked(){const stats=statsFor(state.dungeon);return dungeonJournal().filter(entry=>entry.unlocked(stats));}
@@ -1340,7 +1377,7 @@
   function showJournal(){const unlocked=journalUnlocked(),stats=statsFor(state.dungeon);
     $('journalCount').textContent=`${unlocked.length} / ${dungeonJournal().length}`;
     if($('journalIntro'))$('journalIntro').textContent=state.dungeon===2
-      ?'旧駅で見つかる5つの記録。ACTを越えるごとに、帰れなかった人たちの約束が明らかになります。'
+      ?'旧駅に残る8つの記録。かつての賑わいが失われた理由と、午前0時の怪異の真相をACTごとに追います。'
       :'百貨店で見つかる4つの記録。挑戦と踏破を重ねると、止まった時計の秘密が少しずつ明らかになります。';
     $('journalEntries').innerHTML=dungeonJournal().map(entry=>{const ready=entry.unlocked(stats),newItem=ready&&!journalSeen.has(entry.id);
       return `<button type="button" class="journal-entry ${ready?'unlocked':'locked'} ${newItem?'unread':''}" data-journal="${entry.id}" ${ready?'':'disabled'}><span class="journal-entry-number">${entry.number}</span><span class="journal-entry-main"><strong>${escapeHtml(ready?entry.title:'？？？？？？')}</strong><small>${escapeHtml(ready?'記録を読む':entry.condition)}</small></span><span class="journal-entry-badge">${newItem?'NEW':ready?'読む':'LOCK'}</span></button>`;
@@ -1483,7 +1520,7 @@
   function startAct(){state.stage=0;state.actFight=0;state.mapEditMode=false;const map=makeRoute();state.route=map.route;state.routeEdges=map.edges;state.routePath=[];showRoute();}
   function start(){syncDepartureGrade();refreshCarryInventory();renderLoadouts();refreshCompanions();renderSelectedCompanion();if(!selectedCompanion())return;if(state.dungeon===2&&!stage2Unlocked())return;playSfx('confirm');clearCheckpoint();state.missionOwner=GoimonDungeonMission.owner();state.missionRecorded=false;state.rewardRunId=newRunRewardId();state.rewardOwner=GoimonDungeonMission.owner();state.rewardClearShards=null;state.hp=START_HP;state.maxHp=START_HP;state.act=1;state.type=selectedCompanion().type;state.typeBoost=false;state.specialBoosts=[];
     state.owned=[...carryNames()];state.specialSkillOffer=null;state.choiceSpecialOptions=null;state.questions=0;state.correct=0;state.fight=0;state.coins=0;state.artifacts=[];state.artifactActUpgrades=[];state.artifactMapUsedActs=[];state.mapEditMode=false;state.delayedRetryCard=null;state.finalSettlementUsed=false;
-    state.eventHistory=[];state.choiceEvent=null;state.battleFormatCorrect={};state.battleFormatsSeen=[];state.battleMistakes={};
+    state.eventHistory=[];state.storyDiscoveries=[];state.choiceEvent=null;state.battleFormatCorrect={};state.battleFormatsSeen=[];state.battleMistakes={};
     recordRun('start');
     state.basicAttack=5;state.basicGuard=3;state.seenWords=[];state.wrongWords=[];state.battleWrongQuestions=[];state.runWrongQuestions=[];state.artifactTurnUses=new Set();state.artifactBattleUses=new Set();state.artifactDiscountUsed=false;state.artifactFreeShopUsed=false;startAct();
     if(state.dungeon===2&&statsFor(2).attempts===1)showStationEntry();
@@ -1543,9 +1580,9 @@
     hodaka:{opening:'へい、一丁！',lowHp:'いい汗かいてきたな！',serious:'ここからは強火だ！',special:'麺がのびる前に食らいな！'},
     riki:{opening:'全力で来い！',lowHp:'ナイスバッティング！',serious:'延長戦だ。ギア上げるぞ！',special:'赤ペン一本、真剣勝負！'},
     mika:{opening:'では、商談を始めます。',lowHp:'その一手、買いましょう。',serious:'ここからは私が仕切ります。',special:'これにて、決算。'},
-    nakajima:{opening:'いらっしゃいませ！ お忘れ物ですね？',lowHp:'……あれ？ 私の声は、どれでしたっけ？',serious:'みなさん、声を揃えましょう！',special:'素敵でしょう？ みんな、帰りたくないそうですよ。'},
-    rei:{opening:'はい！ 乗車券！ すぐに提示してください！',lowHp:'まだまだ！ その程度か！',serious:'ここから一気にいくぞ！',special:'止まらない！ 逃がさない！'},
-    yoshi:{opening:'よう来たのう。まあ、ゆっくりしていきなさい。',lowHp:'もうええ！ わしが全部やったる！',serious:'じゃかあしい！ わしを怒らせたな！',special:'ご安心を。必ず、終点までお連れします。'}
+    nakajima:{opening:'いらっしゃいませ！ お忘れ物ですね？',lowHp:'……あれ？ 駅は、まだ開いていましたか？',serious:'みなさん、声を揃えましょう！',special:'ほら、こんなに賑やかでしょう？ お客様はまだいらっしゃいます！'},
+    rei:{opening:'はい！ 乗車券！ すぐに提示してください！',lowHp:'何度でも検札します！ それが私の仕事です！',serious:'ここから一気にいくぞ！',special:'止まらない！ この駅の最終日は終わらない！'},
+    yoshi:{opening:'よう来たのう！ この駅もまだ賑わっとるじゃろ！',lowHp:'もうええ！ わしが全部やったる！',serious:'じゃかあしい！ この駅は終わらせん！',special:'客を呼び戻すんじゃ！ あの百貨店も、何度でも開ける！'}
   };
   const speechLabels={opening:'開戦',lowHp:'HP残り1/3以下',serious:'本気',special:'特殊技'};
   function showBossLine(box,boss,cue){
@@ -2041,12 +2078,12 @@
       }
     }
     const hpBefore=state.enemies.reduce((sum,e)=>sum+e.hp,0),heroBefore=state.hp,blockBefore=state.block;
-    const triggered=[];state.breakMessage='';
+    const triggered=[];state.breakMessage='';let cardImpact=null;
     state.artifactCardUses++;state.artifactCorrectStreak=success?state.artifactCorrectStreak+1:0;
     if(success){state.turnUsedNames.push(baseName(name));if(!state.correctFormats.includes(state.question.format))state.correctFormats.push(state.question.format);
       recordD2CardAnswer(state.question.format,true,p.cost);
       boostHandSkills(); // Only cards already in hand gain BOOST; cards drawn by this effect start at zero.
-      applyCard(s,name,p.targetId,p.boost);
+      cardImpact=applyCard(s,name,p.targetId,p.boost);
       if(hasArtifact('ClosingTicketHole')&&!state.artifactBattleUses.has('ClosingTicketHole')&&s.rank!=='BASIC'){
         const index=state.used.lastIndexOf(name);
         if(index>=0){state.deck.push(...state.used.splice(index,1));state.artifactBattleUses.add('ClosingTicketHole');triggered.push(artifacts.ClosingTicketHole.name);}
@@ -2064,12 +2101,13 @@
     const dealt=hpBefore-state.enemies.reduce((sum,e)=>sum+e.hp,0);
     if(success){state.turnDamage=(state.turnDamage||0)+Math.max(0,dealt);state.turnGuardGained=(state.turnGuardGained||0)+Math.max(0,state.block-blockBefore);
       if(state.turnDamage>=50)awardBadge('burst30');if(state.turnGuardGained>=30)awardBadge('guard15');}
-    const actionNotice=success?`${s.label}：${dealt?`${dealt}ダメージ`:state.block>blockBefore?`防御＋${state.block-blockBefore}`:state.hp>heroBefore?`HP＋${state.hp-heroBefore}`:'発動'}${triggered.length?' · '+triggered.join(' / '):''}${state.breakMessage?' ・ '+state.breakMessage:''}`:`${s.label}：不発${retryTicket?' · 迷子札：次ターン再挑戦':''}`;
+    const damageResult=dealt?`敵HP−${dealt}${cardImpact?.shieldAbsorbed?`／敵防御−${cardImpact.shieldAbsorbed}`:''}`:cardImpact?.shieldAbsorbed?`敵防御−${cardImpact.shieldAbsorbed}（敵HP減少なし）`:state.block>blockBefore?`防御＋${state.block-blockBefore}`:state.hp>heroBefore?`HP＋${state.hp-heroBefore}`:'発動';
+    const actionNotice=success?`${s.label}：${damageResult}${cardImpact?.halfBoost?' · HP半分以下 ×1.5':''}${triggered.length?' · '+triggered.join(' / '):''}${state.breakMessage?' ・ '+state.breakMessage:''}`:`${s.label}：不発${retryTicket?' · 迷子札：次ターン再挑戦':''}`;
     state.pending=null;state.question=null;$('questionModal').hidden=true;
     if(!alive().length){winBattle();return;}
     if(success)playSfx(dealt?'attack':s.type==='guard'?'guard':s.type==='heal'||state.hp>heroBefore?'heal':'confirm');
     renderBattle();flashNotice(actionNotice);
-    showBattleFx(!success?'miss':dealt?'attack':state.block>blockBefore?'guard':'support',success?dealt?`⚔ ${dealt}ダメージ！`:state.block>blockBefore?`🛡 防御 +${state.block-blockBefore}`:state.hp>heroBefore?`✚ HP +${state.hp-heroBefore}`:`✦ ${s.label}`:'MISS');
+    showBattleFx(!success?'miss':dealt||cardImpact?.shieldAbsorbed?'attack':state.block>blockBefore?'guard':'support',success?cardImpact?.shieldAbsorbed?`敵防御 −${cardImpact.shieldAbsorbed} / HP −${dealt}`:dealt?`⚔ ${dealt}ダメージ！`:state.block>blockBefore?`🛡 防御 +${state.block-blockBefore}`:state.hp>heroBefore?`✚ HP +${state.hp-heroBefore}`:`✦ ${s.label}`:'MISS');
   }
   function applyAnswerArtifacts(s){const triggered=[];
     const onceTurn=(id,format,action)=>{if(hasArtifact(id)&&s.format===format&&!state.artifactTurnUses.has(id)){action();state.artifactTurnUses.add(id);triggered.push(artifacts[id].name);}};
@@ -2095,11 +2133,14 @@
     if(id==='kotonoha')once(s.format==='q11',()=>{state.block+=state.typeBoost?9:6;});
     return triggered;
   }
-  function applyCard(s,name,targetId,boost=0){const candidates=alive();const target=state.enemies.find(e=>e.id===targetId&&e.hp>0)||candidates[0];
+  function applyCard(s,name,targetId,boost=0){const candidates=alive();const target=state.enemies.find(e=>e.id===targetId&&e.hp>0)||candidates[0];let halfBoostActive=false;
     if(s.d2Family){
-      if(s.hpCost){if(state.hp<=s.hpCost)return;state.hp-=s.hpCost;}
+      if(s.hpCost){if(state.hp<=s.hpCost)return null;state.hp-=s.hpCost;}
+      // A self-HP cost is paid before checking the 50% threshold.
+      halfBoostActive=Boolean(s.halfBoost&&state.hp<=state.maxHp/2);
       s=d2SkillValues(s,boost);
     }
+    const impact={halfBoost:halfBoostActive,shieldAbsorbed:0};
     const spentBlock=s.consumeBlock?Math.min(state.block,s.consumeBlock):0;
     const priorAttacks=Math.min(3,state.attackSkillCount||0);
     const strike=(s.dmg||0)+(s.blockStrike?Math.min(36,Math.floor(state.block*s.blockStrike)):0)+(s.scaleGrow?state.growUses*s.scaleGrow:0)+(s.scaleDiscard?state.discardedTurn*s.scaleDiscard:0)+(s.scaleRetrieve?state.recoveredTurn*s.scaleRetrieve:0)+(s.bonusDmg&&state.correctFormats.length>=s.formatCount?s.bonusDmg:0)+(s.grow?state.growUses*s.grow:0)+(s.scaleUnique?Math.min(5,new Set(state.turnUsedNames).size)*s.scaleUnique:0)+(s.scaleUsed?Math.min(10,state.used.length)*s.scaleUsed:0)+(s.scaleBlock?state.block*s.scaleBlock:0)+(s.scaleTurn?(state.turn-1)*s.scaleTurn:0)+(s.perPriorAttackDmg?priorAttacks*s.perPriorAttackDmg:0)+spentBlock*2+(s.lowHpBonus&&state.hp<=state.maxHp/2?s.lowHpBonus:0);
@@ -2114,7 +2155,7 @@
       const raw=((strike+state.nextPlus+(state.artifactCompound||0))*state.buff+firstAttackBonus)*firstAttackMultiplier;
       if(firstAttackMultiplier>1)state.artifactBattleUses.add('MonopolyCrown');
       const defeated=[];let hpDamage=0;
-      victims.forEach(e=>{const beforeHp=e.hp;let amount=raw+(s.executeHalf&&e.hp<=e.maxHp/2?s.executeHalf:0);if(!s.pierce){const bypass=Math.min(e.shield,state.shieldPierce);const absorbed=Math.min(Math.max(0,e.shield-bypass),amount);e.shield-=absorbed;amount-=absorbed;}e.hp=Math.max(0,e.hp-amount);hpDamage+=beforeHp-e.hp;if(e.hp===0)defeated.push(e);if(e.hp>0&&e.thorns)state.hp=Math.max(1,state.hp-e.thorns);});
+      victims.forEach(e=>{const beforeHp=e.hp;let amount=raw+(s.executeHalf&&e.hp<=e.maxHp/2?s.executeHalf:0);if(!s.pierce){const bypass=Math.min(e.shield,state.shieldPierce);const absorbed=Math.min(Math.max(0,e.shield-bypass),amount);e.shield-=absorbed;impact.shieldAbsorbed+=absorbed;amount-=absorbed;}e.hp=Math.max(0,e.hp-amount);hpDamage+=beforeHp-e.hp;if(e.hp===0)defeated.push(e);if(e.hp>0&&e.thorns)state.hp=Math.max(1,state.hp-e.thorns);});
       if(defeated.length){
         if(s.killAp&&!state.chainApGained){state.ap+=1;state.apTotal+=1;state.chainApGained=1;}
         if(s.killSplash){for(const e of alive()){const absorbed=Math.min(e.shield,s.killSplash);e.shield-=absorbed;e.hp=Math.max(0,e.hp-(s.killSplash-absorbed));}}
@@ -2171,6 +2212,7 @@
     if(s.discardChoose)discardHand(s.discardChoose,s.draw||0);
     else if(s.sealChoose)discardHand(s.sealChoose,s.draw||0,true);
     else if(s.discard)discardHand(s.discard,s.draw||0);
+    return impact;
   }
   function giveEnemyShield(enemy,amount){
     if(!enemy||amount<=0)return;
@@ -2275,10 +2317,31 @@
   }
   function renderShop(){
     $('choiceEyebrow').textContent='SHOP';$('choiceTitle').textContent=`SHOP　◉ ${state.coins} COIN`;
-    $('choiceDescription').textContent='探索中に使うCOINで購入。商品は各1回限り。';
-    $('choiceCards').innerHTML=state.shopStock.map((x,i)=>{const price=shopPrice(x);const icon=x.type==='artifact'&&x.key?artifactPicture(x.key):`<span class="shop-icon">${x.icon}</span>`;return `<button class="shop-item ${x.sold?'sold':''}" type="button" data-buy="${i}" ${x.sold||state.coins<price?'disabled':''}>${icon}<strong>${escapeHtml(x.name)}</strong><small>${escapeHtml(x.detail)}</small><b>${x.sold?'SOLD':price?price+' COIN':'FREE'}</b></button>`;}).join('');
-    $('choiceCards').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyShop(Number(b.dataset.buy)));
+    $('choiceDescription').textContent='商品をタップして効果を確認。購入は確認画面で決定できます。各商品1回限り。';
+    $('choiceCards').innerHTML=state.shopStock.map((x,i)=>{
+      const price=shopPrice(x),canAfford=state.coins>=price;
+      const icon=x.type==='artifact'&&x.key?artifactPicture(x.key):`<span class="shop-icon">${x.icon}</span>`;
+      const short=x.type==='skill'&&x.key?rewardShortEffect(getSkill(x.key)):x.detail.replace(/（[^）]*）/g,'');
+      return `<button class="shop-item ${x.sold?'sold':''} ${!canAfford?'unaffordable':''}" type="button" data-buy="${i}" ${x.sold?'disabled':''} aria-label="${escapeHtml(x.name)}、${price} COIN。タップして詳細を確認">${icon}<strong>${escapeHtml(x.name)}</strong><small>${escapeHtml(short)}</small><span class="shop-more">${x.sold?'購入済み':'詳細を見る'}</span><b>${x.sold?'SOLD':price?price+' COIN':'FREE'}</b></button>`;
+    }).join('');
+    $('choiceCards').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>selectShopItem(Number(b.dataset.buy)));
     $('skipChoice').textContent='SHOPを出る';
+  }
+  function selectShopItem(index){
+    if(state.choiceMode!=='shop')return;
+    const item=state.shopStock[index];if(!item||item.sold)return;
+    playSfx('select');rewardSelection={kind:'shop',key:index};
+    const price=shopPrice(item),enough=state.coins>=price;
+    $('rewardPreviewRank').textContent=item.type==='artifact'?'ARTIFACT':item.type==='skill'?'SHOP · SKILL':'SHOP';
+    $('rewardPreviewName').textContent=item.name;
+    $('rewardPreviewAp').textContent=`${price} COIN`;
+    $('rewardPreviewEffect').textContent=item.type==='skill'&&item.key?effects(getSkill(item.key)):item.detail;
+    $('rewardPreviewFormat').textContent=item.type==='skill'&&item.key?`問題形式：${FMT[getSkill(item.key).format]||getSkill(item.key).format}`:item.type==='remove'?'STRIKEまたはGUARDを選択して削除します。':item.type==='heal'?'最大HPを超えて回復することはありません。':'この冒険中ずっと有効です。';
+    $('rewardPreview').hidden=false;
+    $('confirmRewardBtn').hidden=false;
+    $('confirmRewardBtn').disabled=!enough;
+    $('confirmRewardBtn').textContent=enough?'この商品を購入する':'COINが足りません';
+    $('rewardPreviewClose').focus?.();
   }
   function shopPrice(item){if(!item)return Infinity;
     const half=hasArtifact('ShareholderTicket') ? 0.8 : 1;
@@ -2403,6 +2466,7 @@
     rewardSelection=null;
     if(selection.kind==='skill'&&['reward','eliteReward'].includes(state.choiceMode)&&state.choiceOffer?.includes(selection.key))rewardPicked(selection.key);
     else if(selection.kind==='special'&&state.choiceMode==='special')chooseSpecial(selection.key);
+    else if(selection.kind==='shop'&&state.choiceMode==='shop')buyShop(selection.key);
   }
   const storeEvents={
     register:{
@@ -2469,39 +2533,75 @@
   };
   // Eight fixed illustrated encounters. The contents match the prepared prop-only artwork.
   const stationEvents={
-    umbrella:{title:'返却されない傘',image:STATION_EVENTS.unclaimedUmbrellas,scene:'忘れ物保管所の棚に、持ち主の来ない傘が並ぶ。札の代わりに、赤い三つの点が打ってある。NAKAJIMAは「明日にはきっと」と同じ傘を毎晩磨いていた。',choices:[
+    umbrella:{title:'返却されない傘',image:STATION_EVENTS.unclaimedUmbrellas,scene:'忘れ物保管所に、何年も前の引取札が付いた傘が並ぶ。古い制服の男が、同じ一本を何度も磨いていた。「明日にはきっと、駅に人が戻りますから」男の声だけが、がらんとした部屋に響いた。',storyNote:'傘には雨の跡すらない。ここで繰り返されているのは、誰かの帰りではなく、かつての仕事の記憶なのかもしれない。',choices:[
       {label:'明日の引取札を結び直す',effect:'HP−10 ／ 限定ARTIFACT「明日の引取札」',hp:-10,artifact:'TomorrowClaimSlip'},
       {label:'濡れた傘を乾かす',effect:'HP＋12',hp:12}
     ]},
-    song:{title:'途中で止まった歌',image:STATION_EVENTS.unfinishedSong,scene:'忘れ物棚の楽譜は、途中で音符が途切れている。NAKAJIMAが昔、乗客と一緒に歌った曲らしい。空白を見つめると、誰かが最後の一節を待っている気がした。',choices:[
+    song:{title:'途中で止まった歌',image:STATION_EVENTS.unfinishedSong,scene:'古びた楽譜に「駅の開業記念合唱」と書かれている。かつて管理人と駅員たちが歌ったらしい。棚の奥から楽しげな歌声が響くが、最後の一節だけが途切れてしまう。',storyNote:'楽譜の余白には「次の記念日にも、みんなで」とある。その記念日は、もう何年も前に過ぎていた。',choices:[
       {label:'途切れた旋律を歌い継ぐ',effect:'限定SKILL「LAST VERSE」を獲得',skill:'LastVerse'},
       {label:'今は静かに楽譜を閉じる',effect:'HP＋10',hp:10}
     ]},
-    postcard:{title:'子どもの絵はがき',image:STATION_EVENTS.childPostcard,scene:'赤い列車がトンネルを抜ける絵はがき。夕陽と、帰る場所を指さすような子どもの線。裏には送り損ねた返事の余白だけが残る。',choices:[
+    postcard:{title:'子どもの絵はがき',image:STATION_EVENTS.childPostcard,scene:'赤い列車と大きな百貨店が、同じ絵はがきに描かれている。裏には子どもの字で「また駅前に買い物に行こうね」。返事を書くための余白は、真っ白なままだった。',storyNote:'消印は、まだ駅前に買い物客があふれていた頃の日付。いま、絵はがきに描かれた二つの場所はどちらも閉ざされている。',choices:[
       {label:'書けなかった返事を届ける',effect:'HP−8 ／ 限定ARTIFACT「届かなかった返事」',hp:-8,artifact:'UndeliveredReply'},
       {label:'絵をそっと持ち帰る',effect:'COIN＋12',coins:12}
     ]},
-    childTicket:{title:'古い子ども用切符',image:STATION_EVENTS.childTicket,scene:'ホームの長椅子で、小さな手に収まる古い切符を拾った。かすれた列車の絵がある。乗ったはずの子どもは、改札の外へ出た記録がない。',choices:[
+    childTicket:{title:'古い子ども用切符',image:STATION_EVENTS.childTicket,scene:'ホームの長椅子に、昔の子ども用切符が置かれている。色あせた紙なのに、印字だけが妙に新しい。発行日は、駅が廃止された翌日になっていた。',storyNote:'改札の外には誰もいない。使われるはずのなかった切符まで、この駅は作り続けている。',choices:[
       {label:'改札を通れるよう道を開く',effect:'限定SKILL「SAFE PASSAGE」を獲得',skill:'SafePassage'},
       {label:'駅員室へ届ける',effect:'COIN＋15',coins:15}
     ]},
-    timetable:{title:'午前0時の時刻表',image:STATION_EVENTS.midnightTimetable,scene:'駅時計は午前0時で止まり、時刻表には同じ便が何列も繰り返されている。眼鏡の検札係が指でなぞると、出発済みの印が一つ前へ戻った。',choices:[
+    timetable:{title:'午前0時の時刻表',image:STATION_EVENTS.midnightTimetable,scene:'古い時刻表には、最終列車の欄だけ何度も同じ時刻が記されている。眼鏡の検札係が出発印を押すと、紙の上からその印が消えた。大時計は、また午前0時を指している。',storyNote:'列車が戻るのではない。駅そのものが「最後の運行前」へ巻き戻されているようだ。',choices:[
       {label:'「次の発車」を確認する',effect:'限定SKILL「ALL CLEAR」を獲得',skill:'AllClear'},
       {label:'次の便まで身を休める',effect:'HP＋15',hp:15}
     ]},
-    punch:{title:'切れない検札鋏',image:STATION_EVENTS.uncuttableTicket,scene:'机に古い検札鋏と切符が置かれている。確かに開けた小さな穴が、青白く光ってふさがった。REIの厳しい検札は、誰かを閉じ込めるためではなかった。',choices:[
+    punch:{title:'切れない検札鋏',image:STATION_EVENTS.uncuttableTicket,scene:'机に古い検札鋏と切符がある。確かに開けた穴が、青白い光とともにふさがった。鋏を握る眼鏡の男は「検札は、まだ終わっていません」と繰り返す。',storyNote:'男の指先には、長年鋏を使った痕が残っている。姿だけでなく、仕事への執着までも写し取られているようだった。',choices:[
       {label:'切符の穴をもう一度確かめる',effect:'HP−12 ／ 限定ARTIFACT「塞がる切符穴」',hp:-12,artifact:'ClosingTicketHole'},
       {label:'鋏を元の場所に戻す',effect:'SKILLを1枚＋強化',action:'upgrade'}
     ]},
-    seat:{title:'誰もいない指定席',image:STATION_EVENTS.emptyReservedSeat,scene:'赤いランプのついた指定席だけ、誰かが座ったようにへこんでいる。座面には白い切符が一枚。行先を確かめると、小さく「帰宅」と記されていた。',choices:[
+    seat:{title:'誰もいない指定席',image:STATION_EVENTS.emptyReservedSeat,scene:'無人の車内で、指定席のランプだけが赤く灯る。座面は誰かが座ったようにへこんでいるのに、車窓には何も映らない。席の下には、最終営業日の乗車案内が落ちていた。',storyNote:'いない乗客の席まで、駅はあの日の賑わいを再現している。まるで空席を認めたくないかのように。',choices:[
       {label:'空席の帰り道を探す',effect:'限定SKILL「HOMEBOUND」を獲得',skill:'Homebound'},
       {label:'席を空けたまま見送る',effect:'防具を整える ／ 最大HP＋5・HP＋5',maxHp:5,hp:5}
     ]},
-    meal:{title:'車掌のまかない',image:STATION_EVENTS.conductorMeal,scene:'車掌室の片隅で、クリームシチューが湯気を立てている。窓の外は夕暮れ色なのに、駅時計は午前0時。使い込まれたレシピ帳のそばで「かんぺち！」と嬉しそうな声がした。',choices:[
+    meal:{title:'車掌のまかない',image:STATION_EVENTS.conductorMeal,scene:'誰もいない車掌室で、クリームシチューが湯気を立てている。使い込まれたレシピ帳には、大勢の駅員へ振る舞った日の献立が並ぶ。遠くから「かんぺち！」と陽気な声が聞こえた。',storyNote:'最後のページには「次はもっと大勢で食べる」とある。しかし、その次の日に駅はもう開かなかった。',choices:[
       {label:'温かいシチューを分け合う',effect:'HP＋25',hp:25},
       {label:'レシピを覚えておく',effect:'限定SKILL「PERFECT RECIPE」を獲得',skill:'PerfectRecipe'}
     ]}
   };
+  const STATION_ACT_STORIES=[
+    {title:'忘れ物保管所',lead:'廃止されたはずの地下駅が、午前0時だけ賑わいを取り戻す。忘れ物を磨き続ける管理人や、姿のない客の声。これは誰の記憶なのだろう。',reveal:'怪物はかつての管理人NAKAJIMAの生霊だった。最後の日の写真には、検札係と老車掌、そして百貨店の従業員も写っていた。'},
+    {title:'こだまのホーム',lead:'切ったはずの切符が元に戻り、最終列車は発車前に巻き戻される。眼鏡の検札係も同じ仕事を繰り返している。誰がこの夜を終わらせないのか。',reveal:'検札係REIも、駅の記憶から生まれた生霊だった。郊外の大型ショッピングモールへ人が流れ、駅前の百貨店と地下駅が相次いで閉鎖されたと分かった。'},
+    {title:'最終列車',lead:'駅と百貨店が閉じた後も、幻の賑わいだけが続いている。老車掌はなぜ午前0時を繰り返すのか。駅の再現と百貨店の怪異をつなぐ正体に迫る。',reveal:'駅の廃止を受け入れられなかったYOSHIは、賑わいを戻せば駅も復活すると信じた。その怨念が本人を乗っ取り、仲間の生霊と百貨店の幻まで生み出していた。怨念が解け、初めて本当の朝が来た。'}
+  ];
+  let storyLogOrigin=null;
+  function renderStoryLog(){
+    const reached=Math.max(1,Math.min(3,state.act));
+    const cleared=state.choiceMode==='complete';
+    const place=state.choiceMode==='actReady'?'次のACTへ出発前':`AREA ${Math.min(9,(state.stage||0)+1)} / 9`;
+    $('storyLogIntro').textContent=`ACT ${reached} / 3 · ${place}　｜　この挑戦で見つけた手がかりを振り返ろう。`;
+    const acts=STATION_ACT_STORIES.map((act,i)=>{
+      const number=i+1,locked=number>reached,done=number<reached||(number===3&&cleared);
+      const status=locked?'未到達':done?'調査済み':'調査中';
+      if(locked)return `<div class="story-trail-locked"><span>ACT ${number}</span><strong>？？？？？</strong><small>進むと物語が開きます</small></div>`;
+      return `<details class="story-trail-card" ${number===reached?'open':''}><summary><span class="story-trail-number">ACT ${number}</span><span class="story-trail-heading"><strong>${escapeHtml(act.title)}</strong><small>${status}</small></span><span class="story-trail-chevron" aria-hidden="true">⌄</span></summary><div class="story-trail-body"><p>${escapeHtml(act.lead)}</p>${done?`<p class="story-trail-reveal">${escapeHtml(act.reveal)}</p>`:''}</div></details>`;
+    }).join('');
+    const discoveries=Array.isArray(state.storyDiscoveries)?state.storyDiscoveries:[];
+    const seen=new Set();
+    const eventCards=discoveries.filter(item=>{const id=typeof item==='string'?item:item?.id;if(!stationEvents[id]||seen.has(id))return false;seen.add(id);return true;}).map(item=>{
+      const id=typeof item==='string'?item:item.id,act=stationEvents[id],chapter=typeof item==='string'?reached:item.act||reached;
+      return `<details class="story-trail-card event"><summary><span class="story-trail-thumb"><img src="${escapeHtml(act.image)}" alt=""></span><span class="story-trail-heading"><strong>${escapeHtml(act.title)}</strong><small>ACT ${chapter} · ？で発見</small></span><span class="story-trail-chevron" aria-hidden="true">⌄</span></summary><div class="story-trail-body"><p>${escapeHtml(act.scene)}</p><p class="story-trail-reveal">${escapeHtml(act.storyNote)}</p></div></details>`;
+    }).join('');
+    $('storyLogEntries').innerHTML=`<div class="story-trail-section"><h3>物語の現在地</h3><div class="story-act-grid">${acts}</div></div><div class="story-trail-section"><h3>この挑戦で見つけた出来事 <small>${seen.size} / 8</small></h3>${eventCards||'<p class="story-trail-empty">まだ「？」イベントで記憶を見つけていません。探索で出会った出来事がここに残ります。</p>'}</div>`;
+    $('storyJournalOpen').textContent=`⌁ 解放済みの「夜の記録」を読む（${journalUnlocked().length} / ${STATION_JOURNAL.length}）`;
+  }
+  function showStoryLog(){
+    if(state.dungeon!==2)return;
+    storyLogOrigin=document.activeElement;
+    renderStoryLog();$('storyLogOverlay').hidden=false;
+    $('storyLogClose').focus?.();
+  }
+  function closeStoryLog(){
+    $('storyLogOverlay').hidden=true;
+    storyLogOrigin?.focus?.();storyLogOrigin=null;
+  }
   function drawMapEvent(){
     // The first visit features seven distinct department-store events.
     // The employee passage is an additional second-visit story event.
@@ -2516,6 +2616,7 @@
     }
     const id=random(remaining);
     state.eventHistory=[...(state.eventHistory||[]),id];
+    if(state.dungeon===2){state.storyDiscoveries||=[];state.storyDiscoveries.push({id,act:state.act});}
     return id;
   }
   function storeEventLimit(option){
@@ -2611,8 +2712,12 @@
     const event=stationEvents[id];if(!event)return;
     $('choiceEyebrow').textContent='THE LAST STATION · ?';
     $('choiceTitle').textContent=event.title;
-    $('choiceDescription').textContent=event.scene;
+    $('choiceDescription').textContent='この場所に残された記憶を読んでから、どうするか選ぼう。';
     const artwork=$('stationEventImage');if(artwork){artwork.src=event.image;artwork.alt=event.title+'の挿絵';artwork.hidden=false;}
+    const storyLines=event.scene.split('。').map(line=>line.trim()).filter(Boolean).map(line=>line+'。');
+    $('stationStoryText').innerHTML=[...storyLines.map(line=>`<p>${escapeHtml(line)}</p>`),`<p class="story-note">${escapeHtml(event.storyNote)}</p>`].join('');
+    $('stationStoryCard').hidden=false;
+    $('stationStoryCard').scrollTop=0;
     $('choiceCards').innerHTML=event.choices.map((option,index)=>{
       const limit=storeEventLimit(option);
       const item=option.artifact?artifacts[option.artifact]:null;
@@ -2631,9 +2736,10 @@
       playSfx(option.artifact?'artifact':'confirm');advance();
     });
   }
-  function showChoice(mode){state.choiceMode=mode;upgradeSelectionIndex=null;rewardSelection=null;setScreen('choice');$('choiceScreen').classList?.toggle?.('complete-scene',mode==='complete');$('choiceScreen').classList?.toggle?.('upgrade-scene',mode==='upgrade');$('choiceScreen').classList?.toggle?.('reward-scene',['reward','eliteReward','special'].includes(mode));$('choiceCards').innerHTML='';$('choiceCards').className=mode==='eliteReward'?'choice-cards elite-offers':'choice-cards';$('skipChoice').hidden=false;$('confirmUpgradeBtn').hidden=true;$('confirmRewardBtn').hidden=true;$('confirmRewardBtn').disabled=true;$('rewardPreview').hidden=true;
+  function showChoice(mode){state.choiceMode=mode;upgradeSelectionIndex=null;rewardSelection=null;setScreen('choice');$('choiceScreen').classList?.toggle?.('complete-scene',mode==='complete');$('choiceScreen').classList?.toggle?.('upgrade-scene',mode==='upgrade');$('choiceScreen').classList?.toggle?.('reward-scene',['reward','eliteReward','special'].includes(mode));$('choiceScreen').classList?.toggle?.('shop-scene',mode==='shop');$('choiceCards').innerHTML='';$('choiceCards').className=mode==='eliteReward'?'choice-cards elite-offers':'choice-cards';$('skipChoice').hidden=false;$('confirmUpgradeBtn').hidden=true;$('confirmRewardBtn').hidden=true;$('confirmRewardBtn').disabled=true;$('rewardPreview').hidden=true;
     $('choiceScreen').classList?.toggle?.('station-event-scene',mode==='event'&&state.dungeon===2);
     if($('stationEventImage'))$('stationEventImage').hidden=true;
+    $('stationStoryCard').hidden=true;
     if(mode==='special'){
       const preferredRank=rewardRank('bossReward',Math.random());
       const eligible=availableRewardSkills().filter(canAddSkill);
@@ -2641,13 +2747,16 @@
       const boost=random(Object.keys(SPECIAL_BOOSTS).filter(id=>!state.specialBoosts.includes(id)));
       const alternate=random(Object.keys(SPECIAL_BOOSTS).filter(id=>id!==boost&&!state.specialBoosts.includes(id)));
       $('choiceEyebrow').textContent=`ACT ${state.act} BOSS DEFEATED`;$('choiceTitle').textContent=`${bossForAct().name} を撃破！`;
-      $('choiceDescription').textContent=`3つの特別報酬から1つ選択。${state.lastBattleArtifact?'ARTIFACT「'+artifacts[state.lastBattleArtifact].name+'」を獲得。':''}`;
+      $('choiceDescription').textContent=`3つの報酬から1つ選択。タップして詳細を確認。${state.lastBattleArtifact?'ARTIFACT「'+artifacts[state.lastBattleArtifact].name+'」を獲得。':''}`;
       const options=state.choiceSpecialOptions||[{id:'skill',label:'SPECIAL SKILL',title:skill?skills[skill].label:'SKILL',detail:skill?effects(skills[skill]):'候補なし',icon:'✦',className:'skill',disabled:!skill},
         !state.typeBoost&&TYPE_EFFECTS[state.type]?{id:'type',label:'TYPE BOOST',title:`${TYPE_LABELS[state.type]}の特性強化`,detail:TYPE_BOOST_EFFECTS[state.type],icon:'◈',className:'type'}:{id:alternate||boost,label:'SPECIAL BOOST',title:SPECIAL_BOOSTS[alternate||boost]?.name||'強化済み',detail:SPECIAL_BOOSTS[alternate||boost]?.effect||'候補なし',icon:'✧',className:'boost',disabled:!(alternate||boost)},
         {id:boost,label:'SPECIAL BOOST',title:SPECIAL_BOOSTS[boost]?.name||'強化済み',detail:SPECIAL_BOOSTS[boost]?.effect||'候補なし',icon:'✧',className:'boost',disabled:!boost}];
       state.choiceSpecialOptions=options;
       if(!state.specialSkillOffer)state.specialSkillOffer=skill;
-      $('choiceCards').innerHTML=options.map(x=>`<button type="button" class="special-choice ${x.className}" data-special="${x.id||''}" ${x.disabled?'disabled':''}><span class="special-label">${x.label}</span><span class="special-icon">${x.icon}</span><strong>${escapeHtml(x.title)}</strong><small>${escapeHtml(x.detail)}</small></button>`).join('');
+      $('choiceCards').innerHTML=options.map(x=>{
+        const short=x.id==='skill'&&state.specialSkillOffer?rewardShortEffect(getSkill(state.specialSkillOffer)):x.detail.replace(/（[^）]*）/g,'');
+        return `<button type="button" class="special-choice ${x.className}" data-special="${x.id||''}" ${x.disabled?'disabled':''} aria-label="${escapeHtml(x.title)}、詳細を確認"><span class="special-label">${x.label}</span><span class="special-icon" aria-hidden="true">${x.icon}</span><strong>${escapeHtml(x.title)}</strong><small>${escapeHtml(short)}</small><span class="choice-more">詳細を見る</span></button>`;
+      }).join('');
       $('choiceCards').querySelectorAll('[data-special]').forEach(b=>b.onclick=()=>selectSpecialReward(b.dataset.special));
       $('skipChoice').hidden=true;
     } else if(mode==='actReady'){
@@ -2945,16 +3054,22 @@
   $('menuToggle').onclick=()=>{
     if(!$('helpOverlay').hidden){closeHelp();return;}
     $('menuRunActions').hidden=!['route','battle','choice'].includes(state.phase)||state.choiceMode==='complete';
+    $('storyLogMenuOpen').hidden=state.dungeon!==2;
     $('helpStats').innerHTML=[['ACT',`${state.act}/3`],['戦闘',`${state.fight}回`],['正解',`${state.correct}/${state.questions}問`],['HP',`${state.hp}/${state.maxHp}`],['山札',`${state.deck.length}枚`],['USED',`${state.used.length}枚`],['COIN',`${state.coins}`]].map(([label,value])=>`<span><small>${label}</small><strong>${value}</strong></span>`).join('');
     $('helpOverlay').hidden=false;$('menuToggle').setAttribute('aria-expanded','true');
   };
   $('deckMenuOpen').onclick=()=>{closeHelp();showDeck();};
+  $('storyLogMenuOpen').onclick=()=>{closeHelp();showStoryLog();};
+  $('storyQuickOpen').onclick=showStoryLog;
+  $('storyLogClose').onclick=closeStoryLog;
+  $('storyLogOverlay').onclick=e=>{if(e.target===$('storyLogOverlay'))closeStoryLog();};
+  $('storyJournalOpen').onclick=()=>{closeStoryLog();showJournal();};
   $('deckClose').onclick=()=>{$('deckOverlay').hidden=true;};
   $('deckOverlay').onclick=e=>{if(e.target===$('deckOverlay'))$('deckOverlay').hidden=true;};
   $('deckFilters').querySelectorAll('[data-deck-filter]').forEach(button=>button.onclick=()=>{deckFilter=button.dataset.deckFilter;renderDeck();});
   $('closeHelp').onclick=closeHelp;
   $('helpOverlay').onclick=e=>{if(e.target===$('helpOverlay'))closeHelp();};
-  document.addEventListener?.('keydown',e=>{if(e.key==='Escape'){if(!$('dungeonMap').hidden)closeDungeonMap();else if(!$('guidePanel').hidden)leaveGuide();else if(!$('helpOverlay').hidden)closeHelp();}});
+  document.addEventListener?.('keydown',e=>{if(e.key==='Escape'){if(!$('storyLogOverlay').hidden)closeStoryLog();else if(!$('dungeonMap').hidden)closeDungeonMap();else if(!$('guidePanel').hidden)leaveGuide();else if(!$('helpOverlay').hidden)closeHelp();}});
   $('closeQuestion').onclick=closeQuestion;$('continueQuestion').onclick=()=>state.pending?.bossChallenge?finishBossChallenge():finishQuestion();
   $('listenBtn').onclick=()=>{if(state.question?.speak)speak(state.question.speak);};
   window.addEventListener('pageshow',refreshDeparture);

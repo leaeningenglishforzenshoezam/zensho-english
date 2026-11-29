@@ -1,0 +1,121 @@
+/* Keep story reading separate from tactical decisions and always within the viewport. */
+#stationStoryCard[hidden],#storyLogOverlay[hidden],#storyLogMenuOpen[hidden],#storyQuickOpen[hidden]{display:none!important}
+.run-resources .run-story-open{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:32px;padding:5px 10px;border:1px solid #d2b87b;border-radius:999px;
+  background:#295664;color:#f9e5b9;font-size:clamp(12px,1.15vw,15px);
+  font-weight:900;letter-spacing:.04em;white-space:nowrap;
+}
+.run-resources .run-story-open:focus-visible{outline:3px solid #f7d187;outline-offset:2px}
+
+#choiceScreen.station-event-scene .station-story-card{
+  box-sizing:border-box;display:flex;flex:1 1 auto;flex-direction:column;
+  width:min(780px,100%);min-height:46px;max-height:min(176px,31dvh);
+  padding:clamp(7px,1.5dvh,14px) clamp(10px,2vw,20px);
+  border:1px solid #d2b98f;border-left:5px solid #c68a59;
+  border-radius:11px;background:#fffdf5;color:#365561;
+  text-align:left;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+}
+.station-story-card .station-story-label{
+  flex:none;display:block;margin-bottom:5px;color:#a36e3d;
+  font-size:clamp(11px,1.13vw,14px);font-weight:1000;letter-spacing:.07em;
+}
+.station-story-copy{display:flex;flex-direction:column;gap:5px}
+.station-story-copy p{margin:0;font-size:clamp(13px,1.2vw,16px);line-height:1.5;font-weight:650}
+.station-story-copy .story-note{font-weight:850;color:#704c49}
+#choiceScreen.station-event-scene .choice-cards{
+  flex:0 1 auto;min-height:60px;max-height:35%;overflow-y:auto;
+  overscroll-behavior:contain;padding:5px 3px 9px;
+}
+#choiceScreen.station-event-scene .choice-footer{flex:none;margin-top:0}
+
+#storyLogOverlay{box-sizing:border-box;z-index:235}
+#storyLogOverlay .story-log-dialog{
+  box-sizing:border-box;width:min(850px,100%);height:min(725px,calc(100dvh - 20px));
+  max-height:calc(100dvh - 20px);gap:clamp(6px,1.3dvh,13px);
+  padding:clamp(10px,2dvh,20px);overflow:hidden;
+}
+#storyLogOverlay .hub-dialog-head{align-items:center}
+#storyLogOverlay .hub-dialog-head .eyebrow{font-size:clamp(11px,1vw,13px);color:#a8783e}
+#storyLogOverlay .hub-dialog-head h2{font-size:clamp(20px,2.5vw,30px)}
+#storyLogOverlay .hub-dialog-head button{width:44px;height:44px;min-width:44px;min-height:44px}
+.story-log-intro{flex:none;margin:0;color:#54716c;font-size:clamp(12px,1.1vw,15px);line-height:1.5}
+.story-log-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px 3px 8px;scrollbar-width:thin}
+.story-trail-section+.story-trail-section{margin-top:18px}
+.story-trail-section h3{margin:0 0 9px;color:#244954;font-size:clamp(15px,1.6vw,19px);font-weight:1000}
+.story-trail-section h3 small{color:#a77b43;font-size:.75em}
+.story-act-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.story-trail-card,.story-trail-locked{min-width:0;border:1px solid #cfd8cb;border-radius:12px;background:#fffdf7;overflow:hidden}
+.story-trail-card[open]{border-color:#cf9a57;background:#fff7e9}
+.story-trail-card summary{
+  display:flex;align-items:center;gap:9px;list-style:none;min-height:65px;
+  padding:10px 11px;color:#264c56;cursor:pointer;
+}
+.story-trail-card summary::-webkit-details-marker{display:none}
+.story-trail-card summary:focus-visible{outline:3px solid #c88f4d;outline-offset:-3px}
+.story-trail-number{display:grid;place-items:center;flex:none;min-width:46px;min-height:40px;
+  padding:4px;border-radius:9px;background:#e4eee7;color:#32665f;font-size:13px;font-weight:1000}
+.story-trail-heading{display:flex;flex-direction:column;gap:4px;min-width:0}
+.story-trail-heading strong{font-size:clamp(13px,1.2vw,16px);line-height:1.3;overflow-wrap:anywhere}
+.story-trail-heading small{font-size:12px;color:#856e52}
+.story-trail-chevron{margin-left:auto;font-size:18px;color:#94764f}
+.story-trail-card[open] .story-trail-chevron{transform:rotate(180deg)}
+.story-trail-body{padding:0 12px 12px;color:#46605d;font-size:clamp(13px,1.12vw,15px);line-height:1.6}
+.story-trail-body p{margin:7px 0 0}
+.story-trail-reveal{border-left:3px solid #d6ab76;padding-left:10px;font-weight:750;color:#735448}
+.story-trail-locked{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:65px;padding:10px 12px;opacity:.6}
+.story-trail-locked span{font-size:12px;font-weight:1000;color:#819289}
+.story-trail-locked strong{font-size:14px;color:#657e79}
+.story-trail-locked small{font-size:12px;color:#819289}
+.story-trail-card.event{margin:0 0 8px}
+.story-trail-thumb{flex:none;display:block;width:68px;height:48px;border-radius:8px;overflow:hidden;background:#d8d2c2}
+.story-trail-thumb img{width:100%;height:100%;object-fit:cover}
+.story-trail-empty{margin:0;padding:14px;border:1px dashed #b5c8ba;border-radius:10px;color:#718782;font-size:14px;line-height:1.5}
+.story-journal-open{
+  flex:none;width:100%;min-height:44px;padding:9px 13px;border:1px solid #ca9a5c;
+  border-radius:11px;background:#f4e3bd;color:#3a5352;
+  text-align:center;font-size:clamp(13px,1.15vw,16px);font-weight:950;cursor:pointer;
+}
+.story-journal-open:focus-visible{outline:3px solid #2f7e83;outline-offset:2px}
+
+@media (orientation:landscape) and (max-height:650px){
+  /* Short landscape windows must give the story and the choices their own space. */
+  .game-shell:has(#choiceScreen.station-event-scene:not([hidden])){
+    box-sizing:border-box;display:flex;flex-direction:column;
+    height:100dvh;min-height:0;max-width:none;overflow:hidden;
+    padding:3px max(7px,env(safe-area-inset-right)) 5px max(7px,env(safe-area-inset-left));
+  }
+  .game-shell:has(#choiceScreen.station-event-scene:not([hidden])) .topbar{
+    flex:none;height:24px;min-height:24px;margin:0 0 3px;
+  }
+  #choiceScreen.station-event-scene{
+    flex:1 1 auto;box-sizing:border-box;width:100%;max-width:none;
+    height:auto;min-height:0;max-height:none;margin:0;padding:6px 9px;
+    border-width:3px;border-radius:13px;
+  }
+  .run-resources .run-story-open{min-height:27px;padding:3px 7px;font-size:12px}
+  #choiceScreen.station-event-scene .station-story-card{
+    flex:1 1 auto;min-height:42px;max-height:clamp(50px,19dvh,90px);
+    padding:5px 9px;border-left-width:3px;
+  }
+  .station-story-card .station-story-label{font-size:11px;margin-bottom:2px}
+  .station-story-copy{gap:3px}
+  .station-story-copy p{font-size:12px;line-height:1.35}
+  #choiceScreen.station-event-scene .choice-cards{flex:0 1 auto;min-height:52px;max-height:32%;padding:3px 3px 5px}
+  #choiceScreen.station-event-scene .choice-footer{padding-top:3px}
+  #storyLogOverlay .story-log-dialog{gap:5px;padding:7px 12px}
+  #storyLogOverlay .hub-dialog-head button{min-width:37px;width:37px;height:37px;min-height:37px}
+  .story-log-intro{font-size:12px}
+  .story-act-grid{gap:6px}
+  .story-trail-card summary{min-height:49px;padding:7px 8px}
+  .story-trail-heading strong{font-size:13px}
+  .story-trail-heading small{font-size:11px}
+  .story-trail-body{font-size:12px;padding:0 8px 9px}
+  .story-trail-number{min-width:35px;min-height:35px;font-size:11px}
+  .story-journal-open{min-height:38px;padding:7px 10px;font-size:13px}
+}
+@media (max-width:590px) and (orientation:portrait){
+  .story-act-grid{grid-template-columns:1fr}
+  #choiceScreen.station-event-scene .station-story-card{max-height:30dvh}
+}
