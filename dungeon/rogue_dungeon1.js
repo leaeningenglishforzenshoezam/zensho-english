@@ -12,6 +12,7 @@
   const RUN_SAVE_KEY='goimon_rogue_dungeon01_run_v2';
   const BADGE_SAVE_KEY='goimon_rogue_badges_v1';
   const RUN_STATS_KEY='goimon_dungeon_records_v1';
+  const CLEAR_REWARD_PREFIX='goimon_dungeon_clear_pending_v1:';
   const BESTIARY_KEY='goimon_dungeon_bestiary_v1';
   const SETUP_KEY='goimon_dungeon_departure_v1';
   const RETURN_STORY_KEY='goimon_dungeon01_return_after_clear_seen_v2';
@@ -45,6 +46,54 @@
   function statsFor(dungeon){return runStats[dungeon]||{attempts:0,clears:0,bestDepth:0};}
   function renderRunStats(){const s=statsFor(state.dungeon);$('dungeonAttempts').textContent=s.attempts||0;$('dungeonClears').textContent=s.clears||0;const p=s.bestDepth||0;$('dungeonBest').textContent=p?`ACT ${Math.ceil(p/9)} · ${((p-1)%9)+1}/9`:'―';renderJournalSummary();}
   function recordRun(event){const d=state.dungeon,s={...statsFor(d)};if(event==='start')s.attempts=(s.attempts||0)+1;if(event==='boss1')s.act1Bosses=(s.act1Bosses||0)+1;if(event==='boss2')s.act2Bosses=(s.act2Bosses||0)+1;if(event==='boss3')s.act3Bosses=(s.act3Bosses||0)+1;if(event==='clear'){s.clears=(s.clears||0)+1;s.clearedCompanions=[...new Set([...(s.clearedCompanions||[]),state.companionId])];}if(event==='depth')s.bestDepth=Math.max(s.bestDepth||0,(state.act-1)*9+state.stage+1);runStats[d]=s;storeJson(RUN_STATS_KEY,runStats);renderRunStats();}
+  const newRunRewardId=()=>window.crypto?.randomUUID?.()||`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  const clearRewardPendingKey=(owner,runId)=>CLEAR_REWARD_PREFIX+encodeURIComponent(owner)+':'+runId;
+  function queueClearReward(){
+    state.rewardRunId ||= newRunRewardId();
+    state.rewardOwner ||= GoimonDungeonMission.owner();
+    const key=clearRewardPendingKey(state.rewardOwner,state.rewardRunId);
+    const receipt=JSON.stringify({owner:state.rewardOwner,dungeon:state.dungeon,runId:state.rewardRunId});
+    try{
+      const existing=localStorage.getItem(key);
+      if(existing&&existing!==receipt)throw Error('クリア報酬の記録が一致しません。');
+      localStorage.setItem(key,receipt);
+      return localStorage.getItem(key)===receipt;
+    }catch(error){console.warn('クリア報酬の受取記録を保存できませんでした。',error);return false;}
+  }
+  function pendingClearRewards(){
+    const owner=GoimonDungeonMission.owner(),prefix=CLEAR_REWARD_PREFIX+encodeURIComponent(owner)+':',found=[];
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(!key?.startsWith(prefix))continue;
+      try{
+        const receipt=JSON.parse(localStorage.getItem(key)||'null');
+        if(receipt?.owner===owner&&[1,2].includes(receipt.dungeon)&&typeof receipt.runId==='string'&&key===clearRewardPendingKey(owner,receipt.runId))found.push({key,receipt});
+      }catch(error){console.warn('クリア報酬の保存記録を確認できません。',error);}
+    }
+    return found;
+  }
+  let clearRewardBusy=false;
+  async function syncClearRewards(){
+    if(clearRewardBusy)return;
+    clearRewardBusy=true;
+    const status=$('clearRewardStatus'),retry=$('clearRewardRetry');
+    if(status)status.textContent='共通残高へ反映中…';
+    if(retry)retry.hidden=true;
+    try{
+      if(state.phase==='choice'&&state.choiceMode==='complete'&&state.rewardOwner===GoimonDungeonMission.owner()&&!queueClearReward())throw Error('受取記録の保存に失敗しました。');
+      const pending=pendingClearRewards();
+      if(!pending.length){if(status)status.textContent='✓ 共通残高へ反映済み';return;}
+      const rewards=await import('./shard-rewards.mjs');
+      const result=await rewards.claimDungeonClears(window,pending.map(item=>item.receipt));
+      if(result.processed!==pending.length)throw Error('受取件数を確認できません。');
+      for(const item of pending)localStorage.removeItem(item.key);
+      if(status)status.textContent='✓ 共通残高へ反映済み';
+    }catch(error){
+      console.warn('クリア報酬を反映できませんでした。',error);
+      if(status)status.textContent=error.message.includes('クラウド')?'クラウド残高への受取は保留中':'受取保留：再試行できます';
+      if(retry)retry.hidden=false;
+    }finally{clearRewardBusy=false;}
+  }
   const BADGES=[
     {id:'firstWin',group:'common',icon:'⚔',name:'はじめの一勝',description:'初めて敵に勝つ'},
     {id:'perfectFight',group:'common',icon:'✦',name:'ノーミス勝利',description:'1戦闘を全問正解で勝つ'},
@@ -479,7 +528,7 @@
     'ぶつかりおばさん|改札ノッペラ','忘れ物競売師|納品バコ','忘れ物競売師|コダマラッパ','精算ノロイ|終電ドケイ'
   ]);
   const state = {phase:'intro',examGrade:learningGrade(),loadout:0,companionId:savedSetup.companionId||null,selectedCarrySkills:Array.isArray(savedSetup.skills)?savedSetup.skills:null,hp:START_HP,maxHp:START_HP,ap:3,apTotal:3,block:0,guardPriceCut:0,carry:0,carryOver:0,buff:1,nextPlus:0,turn:1,
-    fight:0,hand:[],handDiscounts:[],deck:[],used:[],owned:[],enemies:[],selected:0,questions:0,correct:0,commandUsed:false,
+    fight:0,hand:[],handDiscounts:[],deck:[],used:[],owned:[],enemies:[],selected:0,questions:0,correct:0,commandUsed:false,rewardRunId:null,rewardOwner:null,
     notice:'',pending:null,question:null,choiceMode:null,campNext:false,postChoice:null,route:[],routeEdges:[],routePath:[],stage:0,currentEncounter:null,
     coins:0,artifacts:[],artifactTurnUses:new Set(),artifactBattleUses:new Set(),shopStock:[],basicAttack:5,basicGuard:3,upgradeFromEvent:false,upgradeSource:null,removeOrigin:'shop',
     act:1,actFight:0,type:'nagomi',typeBoost:false,typeTurnUses:new Set(),typeBattleUses:new Set(),typeCorrectNames:new Set(),shieldPierce:0,
@@ -512,7 +561,7 @@
   };
   function saveCheckpoint(){
     if(state.phase==='intro'||state.choiceMode==='complete')return;
-    const keys=['battleStartHp','missionOwner','missionRecorded','phase','examGrade','dungeon','act','actFight','stage','route','routeEdges','routePath','currentEncounter','encounterWordRange','wordQueue','loadout','companionId','selectedCarrySkills','type','hp','maxHp','owned','coins','artifacts','basicAttack','basicGuard','typeBoost','specialBoosts','questions','correct','fight','seenWords','wrongWords','ap','apTotal','block','guardPriceCut','carry','carryOver','carryAll','buff','nextPlus','turn','hand','handDiscounts','deck','used','enemies','selected','commandUsed','shieldPierce','shopStock','shopRemoveIndex','removeOrigin','choiceMode','choiceOffer','eliteArtifactOffer','eventHistory','choiceEvent','choiceSpecialOptions','specialSkillOffer','upgradeFromEvent','upgradeSource','battleWrongQuestions','runWrongQuestions','battleReviewUsed','battleReviewRevived','turnDamage','turnGuardGained','lastBattleArtifact','sealed','growUses','discardedTurn','recoveredTurn','correctFormats','turnUsedNames','replayUsed','freeReplayCard','chainApGained','momentumActive','momentumAttackCount','reserveAp','reserveUsed','encourageHeal','encourageCount','nextGuardBlock','attackGuardCap','nextAttackApCut','marginCallUsed','attackSkillCount','artifactAttacks','artifactCardUses','artifactDraws','artifactCorrectStreak','artifactUniqueCards','artifactNextGuard','artifactCompound','artifactDiscountUsed','artifactFreeShopUsed','artifactActUpgrades','artifactMapUsedActs','delayedRetryCard','finalSettlementUsed','battleFormatCorrect','battleFormatsSeen','battleMistakes'];
+    const keys=['battleStartHp','missionOwner','missionRecorded','rewardRunId','rewardOwner','phase','examGrade','dungeon','act','actFight','stage','route','routeEdges','routePath','currentEncounter','encounterWordRange','wordQueue','loadout','companionId','selectedCarrySkills','type','hp','maxHp','owned','coins','artifacts','basicAttack','basicGuard','typeBoost','specialBoosts','questions','correct','fight','seenWords','wrongWords','ap','apTotal','block','guardPriceCut','carry','carryOver','carryAll','buff','nextPlus','turn','hand','handDiscounts','deck','used','enemies','selected','commandUsed','shieldPierce','shopStock','shopRemoveIndex','removeOrigin','choiceMode','choiceOffer','eliteArtifactOffer','eventHistory','choiceEvent','choiceSpecialOptions','specialSkillOffer','upgradeFromEvent','upgradeSource','battleWrongQuestions','runWrongQuestions','battleReviewUsed','battleReviewRevived','turnDamage','turnGuardGained','lastBattleArtifact','sealed','growUses','discardedTurn','recoveredTurn','correctFormats','turnUsedNames','replayUsed','freeReplayCard','chainApGained','momentumActive','momentumAttackCount','reserveAp','reserveUsed','encourageHeal','encourageCount','nextGuardBlock','attackGuardCap','nextAttackApCut','marginCallUsed','attackSkillCount','artifactAttacks','artifactCardUses','artifactDraws','artifactCorrectStreak','artifactUniqueCards','artifactNextGuard','artifactCompound','artifactDiscountUsed','artifactFreeShopUsed','artifactActUpgrades','artifactMapUsedActs','delayedRetryCard','finalSettlementUsed','battleFormatCorrect','battleFormatsSeen','battleMistakes'];
     const data=Object.fromEntries(keys.map(k=>[k,state[k]]));
     for(const key of ['artifactTurnUses','artifactBattleUses','typeTurnUses','typeBattleUses','typeCorrectNames'])data[key]=[...state[key]];
     data.version=2;
@@ -539,6 +588,7 @@
     if(data.version!==2){const keys=['act','loadout','type','hp','maxHp','owned','coins','artifacts','basicAttack','basicGuard','typeBoost','specialBoosts','questions','correct','fight','seenWords','wrongWords'];
       for(const key of keys)if(data[key]!==undefined)state[key]=data[key];startAct();return;}
     for(const [key,value] of Object.entries(data)){if(key==='version'||key==='phase')continue;state[key]=value;}
+    state.rewardRunId ||= newRunRewardId();state.rewardOwner ||= GoimonDungeonMission.owner();
     for(const group of [state.enemies,state.currentEncounter?.enemies]){
       if(Array.isArray(group))group.forEach(enemy=>{if(LEGACY_ENEMY_NAMES[enemy.name])enemy.name=LEGACY_ENEMY_NAMES[enemy.name];});
     }
@@ -1369,7 +1419,7 @@
     if(state.dungeon===1&&kind==='boss'&&state.act===3)showFinalBossOmen();
   }
   function startAct(){state.stage=0;state.actFight=0;state.mapEditMode=false;const map=makeRoute();state.route=map.route;state.routeEdges=map.edges;state.routePath=[];showRoute();}
-  function start(){syncDepartureGrade();refreshCarryInventory();renderLoadouts();refreshCompanions();renderSelectedCompanion();if(!selectedCompanion())return;if(state.dungeon===2&&!stage2Unlocked())return;playSfx('confirm');clearCheckpoint();state.missionOwner=GoimonDungeonMission.owner();state.missionRecorded=false;state.hp=START_HP;state.maxHp=START_HP;state.act=1;state.type=selectedCompanion().type;state.typeBoost=false;state.specialBoosts=[];
+  function start(){syncDepartureGrade();refreshCarryInventory();renderLoadouts();refreshCompanions();renderSelectedCompanion();if(!selectedCompanion())return;if(state.dungeon===2&&!stage2Unlocked())return;playSfx('confirm');clearCheckpoint();state.missionOwner=GoimonDungeonMission.owner();state.missionRecorded=false;state.rewardRunId=newRunRewardId();state.rewardOwner=GoimonDungeonMission.owner();state.hp=START_HP;state.maxHp=START_HP;state.act=1;state.type=selectedCompanion().type;state.typeBoost=false;state.specialBoosts=[];
     state.owned=[...carryNames()];state.specialSkillOffer=null;state.choiceSpecialOptions=null;state.questions=0;state.correct=0;state.fight=0;state.coins=0;state.artifacts=[];state.artifactActUpgrades=[];state.artifactMapUsedActs=[];state.mapEditMode=false;state.delayedRetryCard=null;state.finalSettlementUsed=false;
     state.eventHistory=[];state.choiceEvent=null;state.battleFormatCorrect={};state.battleFormatsSeen=[];state.battleMistakes={};
     recordRun('start');
@@ -2181,7 +2231,7 @@
       awardBadge(state.dungeon===2?'stage2Boss':'stage1Boss');
       if(state.dungeon===2)recordRun('boss'+state.act);
       else if(state.act===2)recordRun('boss2');
-      if(state.act===3){awardBadge(state.dungeon===2?'secondClear':'firstClear');recordRun('clear');clearCheckpoint();showChoice('complete');if(state.dungeon===1)showDawnSequence();else showStationDawnSequence();}
+      if(state.act===3){awardBadge(state.dungeon===2?'secondClear':'firstClear');queueClearReward();recordRun('clear');clearCheckpoint();showChoice('complete');syncClearRewards();if(state.dungeon===1)showDawnSequence();else showStationDawnSequence();}
       else {showChoice('special');if(state.dungeon===1)showActInterlude(state.act);else showStationActInterlude(state.act);}
       return;
     }
@@ -2604,7 +2654,8 @@
     } else if(mode==='complete'){
       $('choiceEyebrow').textContent='DUNGEON CLEAR';$('choiceTitle').textContent=state.dungeon===1?'夜明けの百貨店':`${DUNGEONS[state.dungeon].title} 制覇！`;
       $('choiceDescription').textContent=`ACT 3 / 3 踏破 · ${state.fight}戦 · ${state.correct}/${state.questions}問正解`;
-      $('choiceCards').innerHTML=`${state.dungeon===1?'<div class="clear-sunrise-art" role="img" aria-label="真夜中の百貨店に朝が訪れる"></div>':''}<div class="clear-stats"><div><small>冒険の記録</small><strong>${state.correct} / ${state.questions}</strong><span>正解 / 出題</span></div><div><small>残りHP</small><strong>${state.hp} / ${state.maxHp}</strong><span>3 ACT CLEAR</span></div><div><small>クリア報酬</small><strong>✦ 50</strong><span>星のかけら（試遊版・未付与）</span></div></div><p class="clear-word-record">学んだ単語 ${new Set(state.seenWords).size}語 · 誤答 ${new Set(state.wrongWords).size}語</p>`;
+      $('choiceCards').innerHTML=`${state.dungeon===1?'<div class="clear-sunrise-art" role="img" aria-label="真夜中の百貨店に朝が訪れる"></div>':''}<div class="clear-stats"><div><small>冒険の記録</small><strong>${state.correct} / ${state.questions}</strong><span>正解 / 出題</span></div><div><small>残りHP</small><strong>${state.hp} / ${state.maxHp}</strong><span>3 ACT CLEAR</span></div><div><small>クリア報酬</small><strong>✦ 50</strong><span id="clearRewardStatus" role="status">共通残高へ反映中…</span><button type="button" id="clearRewardRetry" hidden>報酬の受取を再試行</button></div></div><p class="clear-word-record">学んだ単語 ${new Set(state.seenWords).size}語 · 誤答 ${new Set(state.wrongWords).size}語</p>`;
+      $('clearRewardRetry').onclick=syncClearRewards;
       $('skipChoice').textContent=state.dungeon===1&&statsFor(1).clears===1?'もう一度、百貨店へ（出撃準備）':'ダンジョンホームへ';
     }
     const reviewAvailable=['reward','eliteReward','special','defeat','complete'].includes(mode)&&!state.battleReviewUsed&&(state.battleWrongQuestions||[]).length>0;
@@ -2829,6 +2880,9 @@
   renderSelectedCompanion();renderBestiarySummary();
   renderLoadouts();renderDungeonPicker();renderBadgeSummary();$('resumeBtn').hidden=!readCheckpoint();
   syncBadgeRewards();
+  syncClearRewards();
   window.addEventListener('focus',syncBadgeRewards);
+  window.addEventListener('focus',syncClearRewards);
   window.addEventListener('goimon-storage-ready',syncBadgeRewards);
+  window.addEventListener('goimon-storage-ready',syncClearRewards);
 })();

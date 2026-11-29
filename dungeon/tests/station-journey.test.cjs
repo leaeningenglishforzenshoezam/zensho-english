@@ -12,7 +12,7 @@ function section(from,to){
 }
 
 test('ACT 1–3: every step is reachable, rewards advance, interludes and final reveal trigger',()=>{
-  const logs={battles:[],choices:[],omen:[],interludes:[],dawns:0,clears:0};
+  const logs={battles:[],choices:[],omen:[],interludes:[],dawns:0,clears:0,rewardReceipts:0,rewardSyncs:0};
   const elements=new Map();
   const $=id=>{
     if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',querySelectorAll:()=>[]});
@@ -28,6 +28,7 @@ test('ACT 1–3: every step is reachable, rewards advance, interludes and final 
     hasArtifact:()=>false,actWordLabel:()=>'(テスト)',
     setScreen:screen=>{state.phase=screen;},saveCheckpoint:()=>true,
     playSfx:()=>{},recordRun:()=>{},awardBadge:()=>{},
+    queueClearReward:()=>{logs.rewardReceipts++;return true;},syncClearRewards:()=>{logs.rewardSyncs++;},
     wordRangeForFight:()=>[0,30],stationMonsters:monsters,stationElites:[{name:'Elite',hp:100,attack:8}],
     stationForbiddenPairs:new Set(),bossForAct:()=>({name:`Boss ${state.act}`,hp:300,attack:12}),
     startBattle:()=>{state.phase='battle';logs.battles.push({act:state.act,stage:state.stage,kind:state.currentEncounter.nodeType});},
@@ -74,6 +75,8 @@ test('ACT 1–3: every step is reachable, rewards advance, interludes and final 
   assert.deepEqual(logs.interludes,[1,2]);
   assert.equal(logs.dawns,1);
   assert.equal(logs.clears,1);
+  assert.equal(logs.rewardReceipts,1,'ACT3 clear creates exactly one reward receipt');
+  assert.equal(logs.rewardSyncs,1,'ACT3 clear tries to credit the shared wallet');
   assert.equal(state.act,3);
   assert.equal(state.maxHp,115);
   assert.equal(state.typeBoost,true);
