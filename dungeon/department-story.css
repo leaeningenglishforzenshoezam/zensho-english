@@ -81,6 +81,9 @@
 .clear-stats small{font-size:clamp(10px,.9vw,12px);color:#826a50;font-weight:800}
 .clear-stats strong{font-size:clamp(18px,2.45vw,30px);color:#224956;line-height:1.1;font-weight:1000}
 .clear-stats span{font-size:clamp(9px,.8vw,12px);line-height:1.2;color:#657977;text-align:center}
+.clear-stats #clearRewardStatus{font-size:clamp(11px,1.15vw,14px);line-height:1.25}
+#clearRewardRetry{margin-top:3px;min-height:30px;border:1px solid #b88e57;border-radius:8px;padding:5px 9px;background:#e7ba76;color:#244651;font-size:12px;font-weight:900;cursor:pointer}
+#clearRewardRetry[hidden]{display:none!important}
 .clear-word-record{margin:0;color:#587474;font-size:clamp(10px,1vw,13px);font-weight:800}
 #choiceScreen.complete-scene #skipChoice{margin-top:6px}
 

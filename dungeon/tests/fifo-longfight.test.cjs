@@ -10,7 +10,7 @@ function section(start, end) {
   return source.slice(a, b);
 }
 
-const state = {artifacts: ['FIFOBox'], used: [], hand: [], recoveredTurn: 0, replayUsed: false, freeReplayCard: null, enemies: [], block: 0, turn: 1};
+const state = {artifacts: ['FIFOBox'], used: [], hand: [], handDiscounts: [], handBoosts: [], recoveredTurn: 0, replayUsed: false, freeReplayCard: null, enemies: [], block: 0, turn: 1};
 let lastQuestionIndex = null;
 const context = vm.createContext({
   state,
@@ -76,6 +76,31 @@ assert.equal(run('intent(state.enemies[0], 14).attack'), 18);
 assert.equal(run('intent(state.enemies[0], 25).attack'), 18);
 assert.equal(run('intent(state.enemies[0], 14).label'), '⚔ 攻撃 18');
 assert.equal(run("intent(state.enemies[0], 14).label.includes('長期戦')"), false);
+
+// The harder Dungeon 2 ACTs press longer fights, while ACT1 and Dungeon 1 retain the old curve.
+state.dungeon = 2;
+state.act = 1;
+assert.equal(run('intent(state.enemies[0], 7).attack'), 11);
+state.act = 2;
+assert.equal(run('intent(state.enemies[0], 5).attack'), 10);
+assert.equal(run('intent(state.enemies[0], 6).attack'), 12);
+assert.equal(run('intent(state.enemies[0], 7).attack'), 14);
+assert.equal(run('intent(state.enemies[0], 20).attack'), 22);
+state.act = 3;
+assert.equal(run('intent(state.enemies[0], 4).attack'), 10);
+assert.equal(run('intent(state.enemies[0], 5).attack'), 13);
+assert.equal(run('intent(state.enemies[0], 9).attack'), 25);
+assert.equal(run('intent(state.enemies[0], 9).label'), '⚔ 攻撃 25');
+state.enemies = [{kind: 'd2_slip', attack: 5, hp: 100, maxHp: 100, id: 1}];
+const lateMulti = run('intent(state.enemies[0], 7)');
+assert.deepEqual(Array.from(lateMulti.multiHit), [9,9]);
+assert.match(lateMulti.label, /9×2/);
+state.enemies = [{kind: 'boss', bossId: 'yoshi', attack: 16, hp: 266, maxHp: 266, id: 1}];
+const lateQuiz = run('intent(state.enemies[0], 5)');
+assert.equal(lateQuiz.quizAttack, 33);
+assert.match(lateQuiz.label, /失敗33ダメージ/);
+state.dungeon = 1;
+state.act = 1;
 
 assert.equal(run("intent({kind:'tank',attack:8,hp:10}, 1).label"), '⬡ 防御 +11');
 vm.runInContext(section('  const effects =', '  const basicCount='), context);

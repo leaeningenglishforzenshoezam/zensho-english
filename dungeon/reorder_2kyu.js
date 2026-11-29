@@ -2924,7 +2924,8 @@ window.REORDER_2KYU = [
       "infinitive_expression"
     ],
     "grammarFocus": [
-      "so as to do は「～するために」という目的。so as to をまとめ、避けたいものの前に動詞の原形 avoid を置きます。"
+      "so as to＋動詞の原形 は「～するために」という目的を表す表現。in order to＋動詞の原形 とほぼ同じ意味です。",
+      "この文の so as to avoid the crowd は「人混みを避けるために」。so → as → to → avoid の順に並べ、to の後には動詞の原形を置きます。否定形は so as not to＋動詞の原形（～しないように）です。"
     ],
     "note": "so as to do"
   },

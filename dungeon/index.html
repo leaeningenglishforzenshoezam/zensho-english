@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102532">
   <title>GOIMON DUNGEON | 1級・2級ローグライク</title>
   <link rel="stylesheet" href="rogue_dungeon1.css">
@@ -24,10 +24,13 @@
   <link rel="stylesheet" href="dungeon-hub.css">
   <link rel="stylesheet" href="dungeon-map.css">
   <link rel="stylesheet" href="department-story.css">
+  <link rel="stylesheet" href="station-story.css">
+  <link rel="stylesheet" href="station-skills.css">
   <link rel="stylesheet" href="reward-upgrade.css">
   <link rel="stylesheet" href="bestiary.css">
   <link rel="stylesheet" href="run-menu.css">
   <link rel="stylesheet" href="departure-guide.css">
+  <link rel="stylesheet" href="battle-status-badges.css">
 <style>
 .topbar .brand{position:relative}
 .brand-home-link{position:absolute;inset:0;display:none;border-radius:4px}
@@ -40,7 +43,9 @@
 #guidePanel header{display:flex;justify-content:space-between;padding:4px 10px;gap:8px}
 #guidePanel button{min-height:44px;padding:5px 12px;color:#fff;background:#214754;border:0;border-radius:8px;font-size:16px}
 #guideFrame{width:100%;min-height:0;flex:1;border:0}
-</style><link rel="stylesheet" href="terms.css"></head>
+</style><link rel="stylesheet" href="terms.css">
+  <link rel="stylesheet" href="landscape-final.css">
+</head>
 <body>
   <main class="game-shell" id="app">
     <header class="topbar">
@@ -102,6 +107,7 @@
 
     <section id="routeScreen" class="route-screen" hidden>
       <div class="route-head"><span class="eyebrow" id="routeActLabel">YOUR PATH / ACT 1</span><h2>次の道を選ぼう</h2><p id="routeWordRange">道の種類だけが見えるランダムな迷宮。敵の正体は入るまで不明。</p></div>
+      <div class="route-legend" id="routeLegend" role="list" aria-label="マップのアイコンの意味" hidden></div>
       <div class="route-map" id="routeMap" aria-label="迷宮のルートマップ"></div>
       <div class="route-options" id="routeOptions"></div>
     </section>
@@ -116,12 +122,13 @@
           <div id="bossSpeech" class="boss-speech" role="status" hidden></div>
           <div class="combat-stage" id="combatStage">
             <div class="hero-status" id="heroUnit">
-              <div class="hero-info"><strong>相棒ゴイモン</strong><div class="hp-track"><div id="heroHpFill"></div></div><span id="heroHpText">HP 90 / 90</span><span class="hero-debuff" id="heroDebuff" hidden></span></div>
+              <div class="hero-info"><strong>相棒ゴイモン</strong><div class="hp-track"><div id="heroHpFill"></div></div><div class="hero-hp-line"><span id="heroHpText">HP 90 / 90</span></div><span id="heroStatusBadges" class="battle-status-badges hero-side-status" aria-label="相棒の状態効果"></span><span class="hero-debuff" id="heroDebuff" hidden></span></div>
               <img class="hero-image" id="battleCompanionImage" src="images/goimon/nagomi_growth.png" alt="相棒">
             </div>
             <div class="duel-mark" aria-hidden="true">⚔</div>
             <div class="enemy-line" id="enemyLine"></div>
             <div class="battle-fx" id="battleFx" aria-hidden="true"></div>
+            <div id="battleStatusPopover" class="battle-status-popover" role="dialog" aria-label="状態効果の詳細" hidden><button type="button" id="battleStatusClose" aria-label="閉じる">×</button><strong id="battleStatusTitle"></strong><p id="battleStatusDescription"></p></div>
           </div>
           <div class="battle-notice" id="battleNotice" role="status" aria-live="polite"></div>
         </div>
@@ -130,12 +137,12 @@
           <div class="intent-list" id="intentList"></div>
           <div class="stat-line"><span>DRAW PILE</span><b id="drawCount">0</b></div>
           <div class="stat-line"><span>USED</span><b id="usedCount">0</b></div>
-          <div class="stat-line"><span>正解数</span><b id="correctCount">0</b></div>
-          <div class="stat-line"><span>回答数</span><b id="questionCount">0</b></div>
+          <div class="stat-line" id="correctStatRow"><span>正解数</span><b id="correctCount">0</b></div>
+          <div class="stat-line" id="questionStatRow"><span>回答数</span><b id="questionCount">0</b></div>
         </aside>
       </div>
       <section class="hand-area">
-        <div class="hand-heading"><div class="hand-title-line"><h2>HAND <span id="handCount">5</span></h2><button class="used-pool-open" id="usedPoolOpen" type="button">USED <b id="usedPoolCount">0</b></button></div><div class="hand-actions"><output class="growth-display" id="growthDisplay" aria-label="この戦闘のSEED数" hidden>🌱 SEED 0</output><output class="turn-ap" id="apDisplay" aria-label="残りの行動力">AP 3/3</output><button class="end-turn-btn" id="endTurnBtn" type="button">END TURN</button></div></div>
+        <div class="hand-heading"><div class="hand-title-line"><h2>HAND <span id="handCount">5</span></h2><button class="used-pool-open" id="usedPoolOpen" type="button">USED <b id="usedPoolCount">0</b></button><button class="battle-stats-trigger" id="stationTacticsToggle" type="button" aria-label="この戦闘の正解数・形式の記録を見る" hidden>▤ 記録</button></div><div class="hand-actions"><output class="growth-display" id="growthDisplay" aria-label="この戦闘のSEED数" hidden>🌱 SEED 0</output><output class="turn-ap" id="apDisplay" aria-label="残りの行動力">AP 3/3</output><button class="end-turn-btn" id="endTurnBtn" type="button">END TURN</button></div></div>
         <div class="card-hand" id="hand" aria-label="使用できる手札"></div>
         <div class="hand-card-preview" id="handCardPreview" hidden aria-live="polite">
           <div class="hand-card-preview-copy"><strong id="handPreviewName"></strong><span id="handPreviewEffect"></span></div>
@@ -150,6 +157,7 @@
       <span class="eyebrow" id="choiceEyebrow">BATTLE CLEARED</span>
       <h2 id="choiceTitle">VICTORY</h2>
       <p id="choiceDescription"></p>
+      <img id="stationEventImage" class="station-event-image" src="" alt="" hidden>
       <div class="choice-cards" id="choiceCards"></div>
       <section id="rewardPreview" class="reward-preview" aria-live="polite" hidden>
         <div class="reward-preview-head"><span id="rewardPreviewRank">SELECTED SKILL</span><strong id="rewardPreviewName"></strong><b id="rewardPreviewAp"></b><button id="rewardPreviewClose" type="button" aria-label="効果を閉じて候補に戻る">×</button></div>
@@ -169,6 +177,7 @@
     <section class="story-scene" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
       <div class="story-art" id="storyArt" aria-hidden="true"></div>
       <div class="story-light" aria-hidden="true"></div>
+      <img class="story-character" id="storyCharacter" alt="" hidden>
       <div class="story-content">
         <span class="story-eyebrow" id="storyEyebrow">THE FIRST NIGHT</span>
         <h2 id="storyTitle">真夜中の百貨店</h2>
@@ -181,7 +190,7 @@
   <div class="hub-overlay" id="journalOverlay" hidden>
     <section class="hub-dialog journal-dialog" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
       <div class="hub-dialog-head"><div><span class="eyebrow">THE MIDNIGHT RECORDS</span><h2 id="journalTitle">夜の記録 <span id="journalCount">0 / 4</span></h2></div><button id="journalClose" type="button" aria-label="夜の記録を閉じる">×</button></div>
-      <p class="journal-intro">百貨店で見つかる4つの記録。挑戦と踏破を重ねると、止まった時計の秘密が少しずつ明らかになります。</p>
+      <p class="journal-intro" id="journalIntro">百貨店で見つかる4つの記録。挑戦と踏破を重ねると、止まった時計の秘密が少しずつ明らかになります。</p>
       <div class="journal-list" id="journalEntries"></div>
     </section>
   </div>
@@ -273,6 +282,13 @@
     </section>
   </div>
 
+  <div class="station-record-overlay" id="stationRecordOverlay" hidden>
+    <section class="station-record-panel" role="dialog" aria-modal="true" aria-labelledby="stationRecordTitle">
+      <div class="station-record-head"><h2 id="stationRecordTitle">この戦闘の記録</h2><button id="stationRecordClose" type="button" aria-label="戦闘の記録を閉じる">×</button></div>
+      <p id="stationRecordDescription"></p>
+    </section>
+  </div>
+
   <div class="rotate-hint" aria-live="polite">
     <div class="rotate-symbol" aria-hidden="true">▯ <span>↻</span></div>
     <h2>スマホを横向きにしてください</h2>
@@ -322,11 +338,13 @@
   <script src="../sentence_fixed_1kyu.js"></script>
   <script src="../paraphrase_data_1kyu.js"></script>
   <script src="../reorder_1kyu.js"></script>
+  <script src="../listening_type3_1kyu.js"></script>
   <script src="words_2kyu.js"></script>
   <script src="accent_2kyu.js"></script>
   <script src="sentence_fixed_2kyu.js"></script>
   <script src="g2q11_questions.js"></script>
   <script src="reorder_2kyu.js"></script>
+  <script src="dungeon2-assets.js"></script>
   <script src="enemy-art.js"></script>
   <script src="viewport-overlays.js"></script>
   <script src="dungeon-bgm.js"></script>

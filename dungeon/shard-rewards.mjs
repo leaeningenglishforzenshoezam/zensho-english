@@ -89,3 +89,47 @@ export async function claimEarnedBadges(root,earned){
  root.dispatchEvent(new Event('goimon-wallet-changed'));
  return total;
 }
+
+// Each dungeon's first ACT 3 clear earns 50 shards, later clears earn 10.
+// Freeze the award in the run receipt before incrementing its clear count.
+// Legacy pending receipts without an amount retain their promised 50 shards.
+// Wallet claims are keyed by run, so retries cannot grant the same run twice.
+export const FIRST_CLEAR_SHARDS=50;
+export const REPEAT_CLEAR_SHARDS=10;
+export const CLEAR_REWARD_SHARDS=FIRST_CLEAR_SHARDS;
+const clearClaimKey=({dungeon,runId})=>`dungeon:clear:${dungeon}:${runId}`;
+export async function claimDungeonClears(root,receipts){
+ if(!Array.isArray(receipts))throw Error('クリア報酬の記録を読み取れません。');
+ const P=root.GOIMONProfiles,storage=root.GOIMONStorage,owner=P?.currentAccount()||'guest';
+ if(!P||!storage||!root.GoimonItemStore||!root.navigator?.locks?.request)throw Error('共通ウォレットを読み込めません。');
+ requireAccount(root,owner);
+ const awards=new Map();
+ for(const receipt of receipts){
+  if(!receipt||receipt.owner!==owner||![1,2].includes(receipt.dungeon)||typeof receipt.runId!=='string'||!/^[a-zA-Z0-9_-]{12,96}$/.test(receipt.runId))throw Error('クリア報酬の記録が不正です。');
+  const amount=receipt.shards===undefined?FIRST_CLEAR_SHARDS:receipt.shards;
+  if(amount!==FIRST_CLEAR_SHARDS&&amount!==REPEAT_CLEAR_SHARDS)throw Error('クリア報酬の記録が不正です。');
+  const key=clearClaimKey(receipt);
+  if(awards.has(key)&&awards.get(key)!==amount)throw Error('クリア報酬の受取額が一致しません。');
+  awards.set(key,amount);
+ }
+ if(!awards.size)return {shards:0,processed:0};
+ // A server-backed wallet needs a dedicated idempotent server claim endpoint.
+ // Never credit a disconnected local copy while that wallet is in use.
+ if(storage.getItem('goimon_economy_mode_v1')||owner!=='guest'&&root.GOIMON_CLOUD_CONFIG?.economyServerEnabled===true)throw Error('クラウド共通残高の受取は保留中です。');
+ if(owner!=='guest'&&!P.isWriter())throw Error('別の学習タブを閉じてください。');
+ return root.navigator.locks.request('goimon-item-common-'+owner,()=>{
+  requireAccount(root,owner);
+  if(storage.getItem('goimon_economy_mode_v1'))throw Error('サーバーのウォレットを確認できません。');
+  const S=root.GoimonItemStore,ctx=S.readShared(storage),wallet=ctx.state.shop;
+  const unclaimed=[...awards].filter(([key])=>!wallet.claims[key]);
+  const shards=unclaimed.reduce((total,[,amount])=>total+amount,0);
+  if(wallet.stars+shards>1000000)throw Error('ほしのかけらの所持上限です。');
+  if(unclaimed.length){
+   for(const [key] of unclaimed)wallet.claims[key]=true;
+   wallet.stars+=shards;
+   S.commitShared(storage,ctx,ctx.state);
+   root.dispatchEvent(new Event('goimon-wallet-changed'));
+  }
+  return {shards,processed:awards.size};
+ });
+}

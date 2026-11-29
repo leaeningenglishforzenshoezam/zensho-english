@@ -84,3 +84,14 @@
 #restartConfirm{background:#315d61;color:white}
 @media(max-width:520px){#routeOptions{flex-wrap:wrap}.route-lanes{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.route-map .route-node.available,.route-map .route-node.map-edit-target{animation:none}}
+
+/* Dungeon 2 keeps its map key readable even when the compact header is hidden. */
+.route-legend{display:flex;flex:none;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 14px;min-height:24px;color:#285363}
+.route-legend[hidden]{display:none!important}
+.route-legend-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px;font-weight:800;line-height:1.2}
+.route-legend-icon{display:inline-grid;place-items:center;min-width:19px;font-size:18px;line-height:1}
+@media (orientation:landscape) and (max-height:650px){
+  #routeScreen .route-legend{gap:3px 12px;min-height:20px}
+  #routeScreen .route-legend-item{font-size:12px}
+  #routeScreen .route-legend-icon{min-width:17px;font-size:16px}
+}

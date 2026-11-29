@@ -36,7 +36,7 @@ test('重要な熟語・構文には語順だけでなく日本語の意味も�
     61:['All you have to do','するだけでよい'],
     67:['I wish I were','だったらよいのに'],
     73:['比較級','すればするほど'],
-    76:['so as to','するために'],
+    76:['so as to','するために','in order to','so as not to','動詞の原形'],
     84:['since','経った'],
     87:['cannot thank','感謝してもしきれない'],
     93:['as soon as possible','できるだけ早く'],

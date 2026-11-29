@@ -1,0 +1,154 @@
+/* Phase 12: finish the compact landscape playfield after all component styles. */
+@media (orientation:landscape) and (max-height:650px){
+  /* The route map is also an in-run screen: never strand its choice buttons below the viewport. */
+  .game-shell:has(#routeScreen:not([hidden])){
+    display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;
+    padding:3px max(7px,env(safe-area-inset-right)) 5px max(7px,env(safe-area-inset-left));
+  }
+  .game-shell:has(#routeScreen:not([hidden])) .topbar{
+    flex:none;height:24px;min-height:24px;margin:0 0 3px;
+  }
+  #routeScreen:not([hidden]){
+    flex:1 1 auto;height:auto;min-height:0;max-height:none;
+    gap:clamp(4px,1dvh,7px);padding:clamp(5px,1.5dvh,10px) clamp(8px,2vw,14px);
+    border-width:2px;border-radius:12px;
+  }
+  #routeScreen .route-head{
+    flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);
+    align-items:center;gap:8px;text-align:left;
+  }
+  #routeScreen .route-head .eyebrow{display:none}
+  #routeScreen .route-head h2{font-size:clamp(15px,4dvh,21px);line-height:1.15;margin:0;white-space:nowrap}
+  #routeScreen .route-head p{min-width:0;font-size:10px;line-height:1.3;text-align:right}
+  #routeScreen .route-map{flex:1 1 auto;min-height:0;border-radius:10px}
+  #routeScreen .route-options{flex:none;min-height:40px;padding:4px 8px;gap:8px}
+  #routeScreen .route-lanes button{min-height:40px;padding:5px 10px}
+
+  /* Long story and character lines must remain readable above a reachable CTA. */
+  #storyOverlay{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+  #storyOverlay .story-scene{height:calc(100dvh - 16px);max-height:100%;min-width:0}
+  #storyOverlay .story-content{
+    top:clamp(8px,2dvh,16px);bottom:61px;height:auto;max-height:none;
+    transform:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:0 8px 5px 0;scrollbar-width:thin;
+  }
+  #storyOverlay .story-text{line-height:1.4}
+  #storyOverlay .story-continue{min-height:44px;bottom:10px}
+
+  /* Modal actions stay outside the scrolling question, also after an explanation. */
+  #questionModal .question-panel,#reviewModal .question-panel{height:auto;max-height:100%}
+  #questionModal .question-scroll,#reviewModal .question-scroll{scroll-padding-bottom:12px}
+  #questionModal #continueQuestion,#reviewModal #reviewNext{min-height:44px}
+  #questionModal .answer-btn,#reviewModal .answer-btn{min-height:42px}
+  .order-choices .answer-btn{min-height:42px}
+
+  /* A lengthy station event never pushes the selectable outcomes off-screen. */
+  #choiceScreen.station-event-scene{max-height:calc(100dvh - 36px);overflow:hidden}
+  #choiceScreen.station-event-scene .station-event-image{
+    height:clamp(64px,20dvh,122px);max-height:25%;flex:0 1 auto;
+  }
+  #choiceScreen.station-event-scene .choice-cards{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    align-content:flex-start;padding:5px 4px 7px;
+  }
+  #choiceScreen.station-event-scene .station-event-option{min-height:70px}
+  #choiceScreen.station-event-scene .choice-footer{flex:none}
+  #choiceScreen.station-event-scene .choice-footer button{min-height:40px}
+
+  /* The path's selectable nodes have a reliable finger-sized hit area. */
+  #routeScreen .route-map .route-node.available,
+  #routeScreen .route-map .route-node.map-edit-target{width:42px;height:42px;min-width:42px;min-height:42px}
+}
+
+@media (orientation:landscape) and (max-height:360px){
+  #routeScreen .route-head p{display:none}
+}
+
+@media (orientation:landscape) and (max-height:650px) and (pointer:coarse){
+  /* D2 counters are now an on-demand dialog; give the released row to the hand. */
+  #battle .hand-heading .used-pool-open{min-height:34px}
+  .game-shell:has(#battle:not([hidden])) .topbar .menu-toggle{
+    min-height:30px;height:30px;padding:4px 9px;
+  }
+  #choiceScreen.reward-scene #choiceCards{overflow:hidden}
+  #choiceScreen.reward-scene #choiceCards>:is(.skill-card,.artifact-choice,.special-choice,.innovation-reward){
+    min-height:0;min-width:0;
+  }
+}
+
+@media (orientation:landscape) and (max-height:360px) and (pointer:coarse){
+  #storyOverlay .story-content{bottom:54px}
+  #storyOverlay .story-continue{min-height:40px}
+  #choiceScreen.station-event-scene .station-event-image{height:68px}
+  #choiceScreen.station-event-scene .station-event-option{min-height:60px}
+}
+
+/* The record toggle is unobtrusive and only appears in Dungeon 2. */
+#battle .battle-stats-trigger{
+  flex:none;padding:5px 9px;margin:0;border:1px solid #88aab0;border-radius:8px;
+  background:#254b5b;color:#d2eee8;font-family:inherit;font-size:clamp(10px,1vw,13px);
+  font-weight:900;white-space:nowrap;cursor:pointer;
+}
+#battle .battle-stats-trigger[hidden],#battle .tactics-pane .stat-line[hidden]{display:none!important}
+#battle .battle-stats-trigger:focus-visible{outline:2px solid #f9c880;outline-offset:2px}
+.station-record-overlay{
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+  box-sizing:border-box;padding:clamp(12px,4dvh,32px) max(16px,env(safe-area-inset-right)) clamp(12px,4dvh,32px) max(16px,env(safe-area-inset-left));
+  background:#071e2bbd;
+}
+.station-record-overlay[hidden]{display:none!important}
+.station-record-panel{
+  box-sizing:border-box;width:min(590px,100%);max-height:100%;overflow-y:auto;
+  border:2px solid #e9c992;border-radius:14px;padding:14px 17px;
+  background:#102d3b;color:#fff8e9;box-shadow:0 12px 36px #031925cf;
+}
+.station-record-head{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.station-record-head h2{font-size:clamp(16px,2vw,20px);margin:0}
+.station-record-head button{flex:none;min-width:35px;min-height:35px;border:1px solid #c7d8d1;border-radius:8px;background:#214654;color:white;font-size:20px;cursor:pointer}
+.station-record-panel p{font-size:clamp(12px,1.4vw,15px);line-height:1.55;white-space:pre-wrap;margin:8px 0 0}
+@media (orientation:landscape) and (max-height:650px) and (pointer:coarse){
+  #battle .battle-stats-trigger{padding:4px 7px;font-size:11px;min-height:30px}
+}
+
+/* On phone landscape, a vertical stack of HP + intent + art gives the enemy
+   only a few dozen pixels. Keep the text in a side rail so the illustrated
+   enemy can use nearly the entire height of the battlefield. */
+@media (orientation:landscape) and (max-height:650px) and (pointer:coarse){
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-1 .enemy,
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(0,.92fr);
+    grid-template-rows:minmax(0,1fr);
+    align-items:stretch;
+    column-gap:clamp(3px,.8vw,9px);
+    height:100%;padding:0 2px 1%;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-1 .enemy-vitals,
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy-vitals{
+    grid-area:1 / 2;align-self:start;justify-self:stretch;
+    width:100%;max-width:none;min-width:0;margin:3px 0 0;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-1 .enemy-portrait,
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy-portrait,
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy:has(.enemy-future-intent) .enemy-portrait{
+    grid-area:1 / 1;align-self:end;justify-self:center;
+    width:100%;height:100%;max-width:none;max-height:100%;
+    min-height:0;margin:0;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-vitals .enemy-title{
+    overflow-wrap:anywhere;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy{
+    grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);
+    margin-inline:0;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy-vitals .enemy-title{
+    font-size:10px;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .enemy-intent{
+    font-size:9px;padding:2px;
+  }
+  #battle .arena.station-dungeon:not(.boss-encounter) .combat-stage .enemy-line.enemy-count-2 .intent-kicker{
+    display:none;
+  }
+}
