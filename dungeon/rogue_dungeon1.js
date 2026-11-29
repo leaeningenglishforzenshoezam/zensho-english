@@ -321,7 +321,7 @@
     ,KnowledgeFlow:{label:'Knowledge Flow',ap:2,format:'q12',heal:10,healPerUnique:2,d2Family:'complete',icon:'✚',type:'heal',rank:'R',plus:{ap:1}}
     ,FullSpectrum:{label:'Full Spectrum',ap:2,format:'q9',block:8,blockPerUnique:3,draw:1,d2Family:'complete',icon:'▣',type:'guard',rank:'SR',plus:{ap:1}}
     ,GrandMastery:{label:'Grand Mastery',ap:3,format:'q12',dmg:18,dmgPerUnique:5,range:3,d2Family:'complete',icon:'♛',type:'attack',rank:'SR',plus:{ap:2}}
-    // Spellboost grows while the specific card is held; B0/B1/B2 are independent of mistakes.
+    // Kotodama Boost grows while the specific card is held; levels are independent of mistakes.
     ,ArcaneShot:{label:'Arcane Shot',ap:1,format:'jaen',dmg:8,boostStages:[{dmg:3},{dmg:6}],d2Family:'spellboost',icon:'✧',type:'attack',rank:'N',plus:{dmg:10}}
     ,MagicShield:{label:'Magic Shield',ap:1,format:'audio',block:6,boostStages:[{block:3},{block:6}],d2Family:'spellboost',icon:'⬡',type:'guard',rank:'N',plus:{block:8}}
     ,HealingChant:{label:'Healing Chant',ap:1,format:'q9',heal:5,boostStages:[{heal:2},{heal:4}],d2Family:'spellboost',icon:'✚',type:'heal',rank:'N',plus:{heal:7}}
@@ -351,7 +351,7 @@
     ,ADVERSITY:['BloodEdge','PainBarrier','BloodMend','FuryGlimpse','SurvivalInstinct','BloodContract','CrimsonBreak','CrimsonDrain','BloodMoon']
     ,ACCUMULATE:['WordStrike','TranslationGuard','AccentFocus','ContextStrike','ContextWall','ParaphraseSlash','RephraseRelief','SyntaxCannon','SyntaxNova']
     ,COMPLETE:['Survey','RainbowGuard','PrismSpark','VersatileStrike','BalanceShield','AllRounder','KnowledgeFlow','FullSpectrum','GrandMastery']
-    ,SPELLBOOST:['ArcaneShot','MagicShield','HealingChant','QuickNote','ArcaneBlade','AetherWall','HexBreak','SpellCure','GrandArcanum']
+    ,'ことだまブースト':['ArcaneShot','MagicShield','HealingChant','QuickNote','ArcaneBlade','AetherWall','HexBreak','SpellCure','GrandArcanum']
   };
   const buildFamily=name=>Object.entries(BUILD_FAMILIES).find(([,list])=>list.includes(baseName(name)))?.[0]||'';
   const rewardWeight=name=>{
@@ -688,7 +688,7 @@
         if(values.weaken)parts.push(`敵の攻撃−${values.weaken}`);
         return `${values.ap}AP ${parts.join('・')}`;
       };
-      return `【スペルブースト】手札にある間、別のSKILLに正解するたびBOOST＋1（最大2） · B0：${stageSummary(s)} · B1：${stageSummary(d2SkillValues(s,1))} · B2：${stageSummary(d2SkillValues(s,2))} · 手札を離れるとリセット`;
+      return `【ことだまブースト】手札にある間、ほかのSKILLの問題に正解するたびこのカードが1段階強化（最大Lv.2） · Lv.0：${stageSummary(s)} · Lv.1：${stageSummary(d2SkillValues(s,1))} · Lv.2：${stageSummary(d2SkillValues(s,2))} · 手札を離れるとLv.0に戻る`;
     }
     const labels={adversity:'逆境',accumulate:'正解蓄積',complete:'形式コンプリート'};
     const parts=[`【${labels[s.d2Family]}】`];
@@ -854,8 +854,8 @@
       <span class="reward-card-heading"><span class="reward-card-icon" aria-hidden="true">${escapeHtml(s.icon)}</span><strong>${escapeHtml(s.label)}</strong></span>
       <span class="effect" title="${escapeHtml(effects(s))}">${escapeHtml(rewardShortEffect(s))}</span>
       <span class="format">✦ ${escapeHtml(buildFamily(name)?buildFamily(name)+' · ':'')}${escapeHtml(state.dungeon===2&&s.format==='word'?'日→英 / 音声':FMT[s.format])}</span></button>`;
-    return `<button type="button" class="skill-card ${s.type} ${s.rank==='R'||s.rank==='SR'?'rare':''} ${!canPlay?'unplayable':''} ${idx===selectedHandIndex?'hand-selected':''} ${s.d2Family==='spellboost'?'spellboost-card':''}" data-card="${idx}" data-playable="${canPlay}" aria-pressed="${idx===selectedHandIndex}" aria-label="${escapeHtml(s.label)}、${cost}AP、${s.d2Family==='spellboost'?`BOOST ${boost}、`:''}${escapeHtml(briefEffect(s))}">
-      <span class="cost">${cost}</span><span class="rank">${s.rank}</span>${s.d2Family==='spellboost'?`<span class="spell-boost-level" title="スペルブースト ${boost}/2">✦${boost}</span>`:''}<span class="glyph">${s.icon}</span><strong>${escapeHtml(s.label)}</strong>
+    return `<button type="button" class="skill-card ${s.type} ${s.rank==='R'||s.rank==='SR'?'rare':''} ${!canPlay?'unplayable':''} ${idx===selectedHandIndex?'hand-selected':''} ${s.d2Family==='spellboost'?'spellboost-card':''}" data-card="${idx}" data-playable="${canPlay}" aria-pressed="${idx===selectedHandIndex}" aria-label="${escapeHtml(s.label)}、${cost}AP、${s.d2Family==='spellboost'?`ことだまブースト Lv.${boost}、`:''}${escapeHtml(briefEffect(s))}">
+      <span class="cost">${cost}</span><span class="rank">${s.rank}</span>${s.d2Family==='spellboost'?`<span class="spell-boost-level" title="ことだまブースト Lv.${boost}/2">✦${boost}</span>`:''}<span class="glyph">${s.icon}</span><strong>${escapeHtml(s.label)}</strong>
       <span class="effect" title="${escapeHtml(briefEffect(s))}">${escapeHtml(briefEffect(s))}</span><span class="format">✦ ${state.dungeon===2&&s.format==='word'?'日→英 / 音声':FMT[s.format]}</span></button>`;};
   function renderDungeonPicker(){
     $('examGrade').value=String(state.examGrade);
@@ -1712,7 +1712,7 @@
     if(!name){preview.hidden=true;return;}
     const boost=state.handBoosts[selectedHandIndex]||0,raw=getSkill(name),skill=raw.d2Family==='spellboost'?d2SkillValues(raw,boost):raw,cost=state.freeReplayCard===name?0:cardCost(name,skill,selectedHandIndex);
     const usable=cost<=state.ap&&(!skill.hpCost||state.hp>skill.hpCost)&&!(baseName(name)==='Command'&&state.commandUsed)&&!(skill.replay&&state.replayUsed)&&!(skill.reserveAp&&state.reserveUsed)&&!(skill.exchangeBlockAp&&state.marginCallUsed);
-    $('handPreviewName').textContent=`${skill.label} · ${cost}AP${skill.d2Family==='spellboost'?` · BOOST ${boost}/2`:''}`;
+    $('handPreviewName').textContent=`${skill.label} · ${cost}AP${skill.d2Family==='spellboost'?` · ことだまLv.${boost}/2`:''}`;
     $('handPreviewEffect').textContent=`${skill.d2Family==='spellboost'?briefEffect(skill):effects(skill)} · ${FMT[skill.format]||''}`;
     $('handPreviewUse').disabled=!usable;
     $('handPreviewUse').textContent=usable?'USE':skill.hpCost&&state.hp<=skill.hpCost?'HP不足・使用不可':'AP不足・使用不可';
@@ -1799,8 +1799,8 @@
           `◈ 正解した形式：${formats.length}/7`,
           formats.map(x=>`${FMT[x]} ${state.battleFormatCorrect[x]||0}回`).join('・')||'まだなし',
           '',
-          '✦ スペルブースト：手札にある対象SKILLが、ほかのSKILLの正解ごとにBOOST＋1（最大2）。',
-          'BOOSTの値はカードごとに保持し、手札を離れると0に戻ります。'
+          '✦ ことだまブースト：ほかのSKILLに正解するたび、手札の対象カードが1段階強化（最大Lv.2）。',
+          '強化段階はカードごとに保持。手札を離れるとLv.0に戻ります。'
         ].join('\n');
         $('stationRecordOverlay').hidden=false;
         $('stationRecordClose').focus();
@@ -1912,7 +1912,7 @@
     if(cost>state.ap||(s.hpCost&&state.hp<=s.hpCost)||(baseName(name)==='Command'&&state.commandUsed)||(s.replay&&state.replayUsed)||(s.reserveAp&&state.reserveUsed)||(s.exchangeBlockAp&&state.marginCallUsed))return;
     const format=s.format;
     state.pending={name,index,boost,targetId:chosenTarget()?.id,cost,usesAttackDiscount:s.type==='attack'&&state.nextAttackApCut>0};state.freeReplayCard=null;state.question=makeQuestion(format);
-    const q=state.question;$('bossQuizSpeech').hidden=true;$('questionModal').hidden=false;$('questionModal').classList.remove('answered','answered-correct','answered-wrong');$('closeQuestion').hidden=false;$('questionTitle').textContent='英語でSKILLを発動';$('questionType').textContent=state.examGrade+'級 · '+FMT[format];$('questionSkill').textContent=`${s.label} · ${cost}AP${s.d2Family==='spellboost'?` · BOOST ${boost}/2`:''} · ${s.d2Family==='spellboost'?briefEffect(s):effects(s)}`;
+    const q=state.question;$('bossQuizSpeech').hidden=true;$('questionModal').hidden=false;$('questionModal').classList.remove('answered','answered-correct','answered-wrong');$('closeQuestion').hidden=false;$('questionTitle').textContent='英語でSKILLを発動';$('questionType').textContent=state.examGrade+'級 · '+FMT[format];$('questionSkill').textContent=`${s.label} · ${cost}AP${s.d2Family==='spellboost'?` · ことだまLv.${boost}/2`:''} · ${s.d2Family==='spellboost'?briefEffect(s):effects(s)}`;
     $('questionStem').textContent=q.stem;$('questionResult').textContent='';$('questionResult').className='question-result';$('questionExplanation').hidden=true;$('questionExplanation').textContent='';$('continueQuestion').hidden=true;
     $('listenBtn').hidden=format!=='audio';$('answers').innerHTML='';
     $('answers').classList.remove('order-grid');

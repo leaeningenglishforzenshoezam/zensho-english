@@ -19,15 +19,15 @@
   #battle .station-tactics .station-chip small{display:none}
 }
 
-/* Spellboost status is a small corner badge, independent of long card descriptions. */
+/* Kotodama Boost status is a small corner badge, independent of long card descriptions. */
 #battle .card-hand .skill-card.spellboost-card{position:relative}
 #battle .card-hand .skill-card .spell-boost-level{
   position:absolute;top:4px;right:4px;z-index:2;
   min-width:24px;padding:4px 5px;border:1px solid #9abcc8;border-radius:7px;
   background:#27566b;color:#ffedd0;font-size:12px;font-weight:900;line-height:1;text-align:center;
 }
-#battle .card-hand .skill-card:has(.spell-boost-level[title="スペルブースト 2/2"]){border-color:#c9933b}
-#battle .card-hand .skill-card .spell-boost-level[title="スペルブースト 2/2"]{background:#a7651e;color:#fff9da}
+#battle .card-hand .skill-card:has(.spell-boost-level[title="ことだまブースト Lv.2/2"]){border-color:#c9933b}
+#battle .card-hand .skill-card .spell-boost-level[title="ことだまブースト Lv.2/2"]{background:#a7651e;color:#fff9da}
 @media (max-width:650px){
   #battle .card-hand .skill-card .spell-boost-level{top:3px;right:3px;padding:3px 4px;font-size:11px}
 }

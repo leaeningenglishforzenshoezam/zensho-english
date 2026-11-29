@@ -48,6 +48,16 @@ test('old Dungeon 2 checkpoint cards migrate to spellboost, preserving + and rew
   assert.deepEqual(Array.from(migrated.choiceOffer),['HexBreak','SpellCure']);
 });
 
+test('player-facing vocabulary consistently uses GOIMON ことだまブースト',()=>{
+  assert.match(code,/【ことだまブースト】/);
+  assert.match(code,/'ことだまブースト':\['ArcaneShot'/);
+  assert.match(code,/ことだまブースト Lv\.\$\{boost\}/);
+  assert.match(code,/ことだまLv\.\$\{boost\}\/2/);
+  assert.doesNotMatch(code,/スペルブースト/);
+  const css=fs.readFileSync(path.join(root,'station-skills.css'),'utf8');
+  assert.match(css,/ことだまブースト Lv\.2\/2/);
+});
+
 test('five event-only rewards keep their powerful, distinct one-AP effects',()=>{
   const verse=setup({hp:40});
   verse.run("applyCard(getSkill('LastVerse'),'LastVerse',0)");
@@ -219,7 +229,7 @@ test('spellboost: all nine have their agreed B0/B1/B2 effects and AP discounts',
       const plus=t.run(`d2SkillValues(getSkill('${name}+'),${boost})`);
       assert(plus.ap<=s.ap,`${name}+ B${boost} never costs more AP`);
     }
-    assert.match(t.run(`d2SkillDescription(getSkill('${name}'))`),/B0：.*B1：.*B2：/);
+    assert.match(t.run(`d2SkillDescription(getSkill('${name}'))`),/Lv\.0：.*Lv\.1：.*Lv\.2：/);
   }
   assert.equal(t.run("d2SkillValues(getSkill('ArcaneShot+'),2).dmg"),16);
   assert.equal(t.run("d2SkillValues(getSkill('MagicShield+'),2).block"),14);
