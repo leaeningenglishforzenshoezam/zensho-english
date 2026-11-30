@@ -1476,8 +1476,8 @@
       state.currentEncounter.wordRange=wordRangeForFight(state.act,state.actFight,kind==='boss');
       state.currentEncounter.enemies=template.map((e,i)=>{
         // ACT1 remains introductory; ACT2/3 require more of the growing deck.
-        const hpScale=state.act===1?1:state.act===2?1.18:1.30;
-        const attackBonus=state.act===1?0:state.act===2?2:3;
+        const hpScale=state.act===1?1:state.act===2?1.35:1.55;
+        const attackBonus=state.act===1?0:state.act===2?4:5;
         const hp=Math.round((e.hp+state.stage*2+(state.act-1)*9)*(mixed?(i===0?.78:.85):normalPair&&kind==='battle'?.82:1)*hpScale);
         const attack=Math.max(1,Math.round((e.attack+(state.stage>=5?1:0)+(state.act-1)+attackBonus)*(mixed?(i===0?.82:.78):normalPair&&kind==='battle'?.80:1)));
         return {...e,hp,attack};
@@ -1674,10 +1674,10 @@
       if(e.drunkNextMove==='stumble')return {selfDamage:8,label:'🍶 転倒：自身HP−8・攻撃なし'};
       return {attack:a+8,label:`🍶 強打 ${a+8}`};
     }
-    if(e.kind==='d2_interest')return cycle===0?{interest:1,label:'⌛ 延滞利息＋1'}:cycle===1?{attack:a+2*(e.interest||0),label:`⌛ 利息攻撃 ${a+2*(e.interest||0)}`}:{shield:10,interest:1,label:'⌛ 防御＋10・延滞利息＋1'};
-    if(e.kind==='d2_guillotine')return cycle===0?{attack:a,label:`✂ 攻撃 ${a}`}:cycle===1?{shield:14,label:'✂ 切断準備：防御＋14'}:{attack:a+12,pierceBlock:5,label:`✂ 切符断裁 ${a+12}・防御−5`};
+    if(e.kind==='d2_interest'){const factor=state.act===3?3:2;return cycle===0?{interest:1,label:'⌛ 延滞利息＋1'}:cycle===1?{attack:a+factor*(e.interest||0),label:`⌛ 利息攻撃 ${a+factor*(e.interest||0)}`}:{shield:10,interest:1,label:'⌛ 防御＋10・延滞利息＋1'};}
+    if(e.kind==='d2_guillotine')return cycle===0?{attack:a,label:`✂ 攻撃 ${a}`}:cycle===1?{shield:14,label:'✂ 切断準備：防御＋14'}:{attack:a+12,pierceBlock:7,label:`✂ 切符断裁 ${a+12}・防御−7`};
     if(e.kind==='d2_auction')return cycle===0?{allyBoost:2,label:'⚖ 味方攻撃＋2'}:cycle===1?{guardAlly:12,label:'⚖ 味方に防御＋12'}:{attack:a,label:`⚔ 攻撃 ${a}`};
-    if(e.kind==='d2_kiosk')return cycle===0?{shield:16,label:'▣ 防御＋16'}:cycle===1?{junk:1,attack:a-2,label:`▣ 不良在庫＋1・攻撃 ${a-2}`}:{junk:1,attack:a+5,label:`▣ 不良在庫＋1・攻撃 ${a+5}`};
+    if(e.kind==='d2_kiosk'){const junk=state.act===3?2:1;return cycle===0?{shield:16,label:'▣ 防御＋16'}:cycle===1?{junk,attack:a-2,label:`▣ 不良在庫＋${junk}・攻撃 ${a-2}`}:{junk,attack:a+5,label:`▣ 不良在庫＋${junk}・攻撃 ${a+5}`};}
     if(e.kind==='d2_bump')return cycle===0?{shield:10,thorns:2,label:'💥 防御＋10・反射2（次ターンまで）'}:cycle===1?{attack:a+5,label:`💥 突進 ${a+5}`}: {attack:a,shield:6,label:`⚔ 攻撃 ${a}・防御＋6`};
     if(e.kind==='support'){
       if(t%2){
@@ -1720,20 +1720,20 @@
       }
       if(e.bossId==='rei'){
         const cycle=(t-1)%5;
-        if(cycle===0){const hit=8+(stationPhase2?2:0);return {multiHit:[hit,hit],label:`🎫 切符拝見！ ${hit}×2`};}
-        if(cycle===1){const hit=7+(stationPhase2?2:0);return {multiHit:[hit,hit,hit],label:`⚡ 急行検札 ${hit}×3`};}
+        if(cycle===0){const hit=8+(stationPhase2?3:0);return {multiHit:[hit,hit],label:`🎫 切符拝見！ ${hit}×2`};}
+        if(cycle===1){const hit=7+(stationPhase2?3:0);return {multiHit:[hit,hit,hit],label:`⚡ 急行検札 ${hit}×3`};}
         if(cycle===2)return {shield:9,label:'⇧ 加速準備：防御＋9（次ターン大問11で回避）'};
-        if(cycle===3){const damage=a+11+(stationPhase2?3:0);return {quizFormats:['q11','q11'],quizAttack:damage,label:`🚆 ノンストップ特急：大問11を2問正解で回避／失敗${damage}ダメージ`};}
+        if(cycle===3){const damage=a+11+(stationPhase2?5:0);return {quizFormats:['q11','q11'],quizAttack:damage,label:`🚆 ノンストップ特急：大問11を2問正解で回避／失敗${damage}ダメージ`};}
         return {attack:a-4,shield:6,label:`⬡ 姿勢を立て直す：攻撃${a-4}・防御＋6`};
       }
       if(e.bossId==='yoshi'){
         const cycle=(t-1)%6;
-        if(cycle===0)return stationPhase2?{multiHit:[a-6,a-6],label:`🚂 急停車 ${a-6}×2`}:{shield:16,label:'☕ お席へどうぞ：防御＋16'};
+        if(cycle===0)return stationPhase2?{multiHit:[a-5,a-5],label:`🚂 急停車 ${a-5}×2`}:{shield:16,label:'☕ お席へどうぞ：防御＋16'};
         if(cycle===1)return {attack:a+(stationPhase2?3:-2),label:`🍱 車内販売 ${a+(stationPhase2?3:-2)}`};
-        if(cycle===2)return stationPhase2?{heal:6,shield:6,label:'🍶 おもてなし：HP＋6・防御＋6'}:{heal:12,label:'🍶 おもてなし：HP＋12'};
+        if(cycle===2)return stationPhase2?{heal:6,shield:8,label:'🍶 おもてなし：HP＋6・防御＋8'}:{heal:12,label:'🍶 おもてなし：HP＋12'};
         if(cycle===3)return {shield:stationPhase2?4:9,label:stationPhase2?'🔔 最終案内：防御＋4（次ターン大技）':'🔔 発車ベル：防御＋9（次ターン大技）'};
-        if(cycle===4){const damage=a+(stationPhase2?19:14);return {quizFormats:['q9','q11','q12'],quizAttack:damage,label:`🚂 ${stationPhase2?'終着なき列車':'定刻出発'}：大問9・11・12を各1問正解で回避／失敗${damage}ダメージ`};}
-        return stationPhase2?{multiHit:[a-3,a-3],label:`🚂 急停車 ${a-3}×2`}:{attack:a+3,label:`🚃 車両点検 ${a+3}`};
+        if(cycle===4){const damage=a+(stationPhase2?22:14);return {quizFormats:['q9','q11','q12'],quizAttack:damage,label:`🚂 ${stationPhase2?'終着なき列車':'定刻出発'}：大問9・11・12を各1問正解で回避／失敗${damage}ダメージ`};}
+        return stationPhase2?{multiHit:[a-2,a-2],label:`🚂 急停車 ${a-2}×2`}:{attack:a+3,label:`🚃 車両点検 ${a+3}`};
       }
       const phase2=t>=BOSS_SERIOUS_TURN,phaseText=phase2?'【本気】':'';
       const cycle=(t-1)%4;
