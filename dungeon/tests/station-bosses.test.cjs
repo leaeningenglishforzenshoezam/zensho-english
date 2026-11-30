@@ -63,7 +63,9 @@ assert.deepEqual(Array.from(move(rei, 2).multiHit), [7, 7, 7]);
 assert.match(move(rei, 3).label, /次ターン大問11で回避/);
 assert.deepEqual(Array.from(move(rei, 4).quizFormats), ['q11','q11']);
 assert.equal(move(rei, 4).quizAttack, rei.attack + 11);
-assert.equal(move(enemy(2, 0.49), 4).quizAttack, rei.attack + 14);
+assert.deepEqual(Array.from(move(enemy(2, 0.49), 1).multiHit), [11,11]);
+assert.deepEqual(Array.from(move(enemy(2, 0.49), 2).multiHit), [10,10,10]);
+assert.equal(move(enemy(2, 0.49), 4).quizAttack, rei.attack + 16);
 
 const yoshi = enemy(3);
 assert.equal(move(yoshi, 1).shield, 16);
@@ -71,9 +73,11 @@ assert.equal(move(yoshi, 3).heal, 12);
 assert.match(move(yoshi, 4).label, /次ターン大技/);
 assert.deepEqual(Array.from(move(yoshi, 5).quizFormats), ['q9','q11','q12']);
 assert.equal(move(yoshi, 5).quizAttack, yoshi.attack + 14);
-assert.deepEqual(Array.from(move(enemy(3, 0.49), 1).multiHit), [10, 10]);
+assert.deepEqual(Array.from(move(enemy(3, 0.49), 1).multiHit), [11, 11]);
 assert.equal(move(enemy(3, 0.49), 3).heal, 6);
-assert.equal(move(enemy(3, 0.49), 5).quizAttack, yoshi.attack + 19);
+assert.equal(move(enemy(3, 0.49), 3).shield, 8);
+assert.equal(move(enemy(3, 0.49), 5).quizAttack, yoshi.attack + 22);
+assert.deepEqual(Array.from(move(enemy(3, 0.49), 6).multiHit), [14,14]);
 
 // Lore, guide and dialogue are separate for the two dungeon rosters.
 assert.match(source, /const BOSS_GUIDE=\{/);
