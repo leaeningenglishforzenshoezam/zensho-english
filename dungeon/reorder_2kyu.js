@@ -2199,24 +2199,24 @@ window.REORDER_2KYU = [
   },
   {
     "id": "R2_PASTLIKE_058",
-    "stemBefore": "I'm sorry to have",
-    "stemAfter": "yesterday.",
+    "stemBefore": "I'm sorry",
+    "stemAfter": "for the meeting yesterday.",
     "chunks": [
       {
         "id": "c1",
-        "text": "given"
+        "text": "to"
       },
       {
         "id": "c2",
-        "text": "you"
+        "text": "have"
       },
       {
         "id": "c3",
-        "text": "the wrong"
+        "text": "arrived"
       },
       {
         "id": "c4",
-        "text": "address"
+        "text": "late"
       }
     ],
     "answer": [
@@ -2225,15 +2225,15 @@ window.REORDER_2KYU = [
       "c3",
       "c4"
     ],
-    "completed": "I'm sorry to have given you the wrong address yesterday.",
-    "ja": "昨日、間違った住所をお伝えしてすみません。",
+    "completed": "I'm sorry to have arrived late for the meeting yesterday.",
+    "ja": "昨日の会議に遅れて到着してしまい、申し訳ありません。",
     "grammarTags": [
       "perfect_inf"
     ],
     "grammarFocus": [
-      "given you the wrong address は「あなたに間違った住所を伝えた」。伝えたのは昨日なので to have given とします。"
+      "to have＋過去分詞 は完了不定詞で、主節より前の出来事を表します。ここでは、昨日遅れて到着したことについて今謝っています。arrive は自動詞なので、have arrived で完了不定詞を作ります。"
     ],
-    "note": "be sorry to have＋過去分詞"
+    "note": "be sorry＋to have＋過去分詞"
   },
   {
     "id": "R2_PASTLIKE_059",
