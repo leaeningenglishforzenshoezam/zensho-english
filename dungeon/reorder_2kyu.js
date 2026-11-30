@@ -695,7 +695,7 @@ window.REORDER_2KYU = [
   {
     "id": "R2_PASTLIKE_019",
     "stemBefore": "The guide",
-    "stemAfter": "the eggs in the nest.",
+    "stemAfter": "touch the eggs in the nest.",
     "chunks": [
       {
         "id": "c1",
@@ -711,7 +711,7 @@ window.REORDER_2KYU = [
       },
       {
         "id": "c4",
-        "text": "to touch"
+        "text": "to"
       }
     ],
     "answer": [
@@ -726,7 +726,7 @@ window.REORDER_2KYU = [
       "negative_to_infinitive"
     ],
     "grammarFocus": [
-      "tell＋人＋not to do は「人に～しないように言う」。注意された相手 us の後ろに、禁止された行為を not to touch の順で置きます。"
+      "tell＋人＋not to do は「人に～しないように言う」。注意された相手 us の後ろに、not → to の順で置き、その後ろに動詞の原形 touch を続けます。"
     ],
     "note": "tell＋人＋not to do"
   },
