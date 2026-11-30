@@ -64,7 +64,7 @@ test('agreed base and plus values are reflected in skill definitions', () => {
   check('Remind', {ap:1}, {ap:0});
   check('Whisper', {dmg:8,draw:1}, {dmg:12,draw:1});
   check('Repair', {ap:2,heal:8,block:8}, {ap:1,heal:8,block:8});
-  check('Surround', {ap:2,dmg:14}, {ap:1,dmg:14});
+  check('Surround', {ap:2,dmg:22,range:3}, {ap:1,dmg:22,range:3});
   check('Disturb', {ap:2,cancel:true}, {ap:1,cancel:true});
   check('Extend', {retrieve:2}, {retrieve:2,gainAp:1});
   check('Absolute', {block:18,carry:5}, {block:18,carryAll:true});

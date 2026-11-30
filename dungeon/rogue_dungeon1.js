@@ -213,7 +213,7 @@
     Shock:{label:'Shock',ap:2,format:'q9',dmg:16,nextAttackApCut:1,icon:'ϟ',type:'attack',rank:'R',plus:{ap:1}},
     Cure:{label:'Cure',ap:2,format:'q11',heal:9,block:5,icon:'✚',type:'heal',rank:'R',plus:{heal:12,block:8}},
     Command:{label:'Command',ap:0,format:'q9',buff:2,icon:'✷',type:'tactic',rank:'R',plus:{block:5}},
-    Surround:{label:'Surround',ap:2,format:'q9',dmg:14,range:2,icon:'☄',type:'attack',rank:'R',plus:{ap:1}},
+    Surround:{label:'Surround',ap:2,format:'q9',dmg:22,range:3,icon:'☄',type:'attack',rank:'R',plus:{ap:1}},
     Disturb:{label:'Disturb',ap:2,format:'q9',cancel:true,icon:'⊘',type:'tactic',rank:'R',plus:{ap:1}},
     Pretend:{label:'Pretend',ap:1,format:'q11',draw:2,discard:1,icon:'↝',type:'tactic',rank:'N',plus:{draw:3}},
     Protect:{label:'Protect',ap:2,format:'q11',block:22,icon:'⬡',type:'guard',rank:'R',plus:{block:30}},
