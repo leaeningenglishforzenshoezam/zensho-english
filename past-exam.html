@@ -14,7 +14,17 @@
     <label>受験級<select id="level"><option value="1">1級</option><option value="2">2級</option></select></label>
   </header>
   <p id="exam-countdown" hidden></p>
-  <section class="record-card"><h2>大問の点数を記録</h2>
+  <section class="record-card round-overview" aria-labelledby="overview-title">
+    <h2 id="overview-title" tabindex="-1">回ごとの進み具合</h2>
+    <div class="round-next">
+      <div><strong id="next-title"></strong><p id="next-detail"></p></div>
+      <button type="button" id="next-round" class="primary"></button>
+    </div>
+    <p id="round-counts" class="muted"></p>
+    <div id="round-list" role="group" aria-label="回を選んで記録を開く"></div>
+  </section>
+  <section class="record-card">
+    <div class="editor-heading"><h2 id="editor-title" tabindex="-1">大問の点数を記録</h2><a href="#overview-title">一覧に戻る</a></div>
     <div class="exam-entry-switch" role="group" aria-label="入力方法">
       <button type="button" id="entry-single" aria-pressed="true">大問別に入力</button>
       <button type="button" id="entry-bulk" aria-pressed="false">1回分をまとめて入力</button>
