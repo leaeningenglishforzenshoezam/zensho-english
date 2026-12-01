@@ -21,3 +21,13 @@
 #scores,#averages {font-variant-numeric:tabular-nums}
 #message:empty,#paper-message:empty {display:none}
 @media(max-width:640px){.exam-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.exam-wrap .record-card{padding:16px}.exam-wrap{padding-left:14px;padding-right:14px}.exam-row{font-size:.93rem}}
+
+.exam-entry-switch {display:flex;gap:.25rem;padding:.25rem;border:1px solid #557662;border-radius:.85rem;margin:0 0 1.15rem;width:fit-content;max-width:100%}
+.exam-entry-switch button {border:0;min-height:44px;border-radius:.6rem;padding:.45rem .75rem;background:transparent;color:inherit}
+.exam-entry-switch button[aria-pressed=true] {background:#e6efdf;color:#173c2b;font-weight:750}
+#bulk-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem 1rem}
+#bulk-grid label {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4rem;align-items:center}
+#bulk-grid select {font-variant-numeric:tabular-nums;min-height:44px}
+#bulk-total {font-weight:700;margin:.85rem 0 0}
+@media(max-width:700px){#bulk-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){#bulk-grid label {grid-template-columns:1fr;gap:.15rem}}

@@ -15,14 +15,24 @@
   </header>
   <p id="exam-countdown" hidden></p>
   <section class="record-card"><h2>大問の点数を記録</h2>
+    <div class="exam-entry-switch" role="group" aria-label="入力方法">
+      <button type="button" id="entry-single" aria-pressed="true">大問別に入力</button>
+      <button type="button" id="entry-bulk" aria-pressed="false">1回分をまとめて入力</button>
+    </div>
     <form id="score-form">
       <div class="exam-fields">
-        <label>実施回<select id="round"></select></label><label>大問<select id="section"></select></label>
+        <label>実施回<select id="round"></select></label><label id="section-field">大問<select id="section"></select></label>
         <label>取り組み<select id="mode"><option value="first">初回</option><option value="retry">解き直し</option></select></label>
         <label>解いた日<input id="day" type="date" required></label>
       </div>
-      <fieldset><legend>得点</legend><div id="scores"></div></fieldset>
-      <button class="primary" type="submit">記録する</button> <button type="button" id="clear-score" hidden>この記録を消す</button>
+      <fieldset id="single-points"><legend>得点</legend><div id="scores"></div></fieldset>
+      <fieldset id="bulk-points" hidden disabled>
+        <legend>大問1〜12の得点</legend>
+        <p class="muted">解いた大問だけでも保存できます。変更した得点に「解いた日」が適用されます。</p>
+        <div id="bulk-grid"></div>
+        <p id="bulk-total" role="status"></p>
+      </fieldset>
+      <button id="save-score" class="primary" type="submit">記録する</button> <button type="button" id="clear-score" hidden>この記録を消す</button>
     </form>
     <p id="message" role="status"></p>
     <details id="round-detail"><summary id="round-label"></summary><div id="round-history"></div></details>
