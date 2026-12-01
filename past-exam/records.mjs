@@ -73,3 +73,20 @@ export function putScore(records, round, section, mode, score, day, order = Date
   if (mode === 'first' && entry.retry && day > entry.retry.day) throw Error('初回は解き直し以前の日付を選んでください。');
   entry[mode] = { day, order: entry[mode]?.day === day ? entry[mode].order : order, score };
 }
+
+export function roundProgress(rounds, numbers) {
+  const rows = numbers.map(number => {
+    const parts = rounds[number] || {};
+    const missing = sections.filter(n => !parts[n]?.first);
+    const count = sections.length - missing.length;
+    const lastDay = sections.reduce((day, n) => {
+      const date = parts[n]?.first?.day;
+      return date && date > day ? date : day;
+    }, '');
+    return { number, missing, count, lastDay };
+  });
+  const partial = rows.filter(r => r.count && r.missing.length);
+  partial.sort((a, b) => b.lastDay.localeCompare(a.lastDay) || b.number - a.number);
+  const next = partial[0] || rows.find(r => !r.count);
+  return { rows, next };
+}
