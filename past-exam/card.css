@@ -1,0 +1,13 @@
+dialog.goimon-exam-card {box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(26rem,calc(100% - 2rem));max-height:90dvh;overflow:auto;padding:1.55rem;border:1px solid #62816f;border-radius:1.15rem;background:#183c2e;color:#f2f6ed;box-shadow:0 1.2rem 4rem #07181066;text-align:left;font:1rem/1.55 system-ui,sans-serif}
+dialog.goimon-exam-card::backdrop {background:rgb(7 23 16 / .64)}
+dialog.goimon-exam-card .exam-date {margin:0;color:#e8d69b;font-weight:700;font-size:.9rem}
+dialog.goimon-exam-card h2 {font:750 clamp(1.3rem,5vw,1.7rem)/1.45 system-ui,sans-serif;color:#fff;margin:.45rem 0 1rem}
+dialog.goimon-exam-card p {color:#e5eddf;margin:.4rem 0}
+dialog.goimon-exam-card progress {width:100%;accent-color:#bbdfa8;height:.65rem}
+dialog.goimon-exam-card .exam-actions {display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}
+dialog.goimon-exam-card .exam-actions :is(a,button) {display:inline-flex;align-items:center;justify-content:center;width:auto;padding:.65rem 1rem;min-height:44px;border-radius:.7rem;text-decoration:none;cursor:pointer;font:650 1rem/1.3 system-ui,sans-serif}
+dialog.goimon-exam-card a {background:#eee0a5;color:#183728;border:1px solid #eee0a5}
+dialog.goimon-exam-card button {color:#fff;background:#254836;border:1px solid #789481}
+dialog.goimon-exam-card :focus-visible {outline:3px solid white;outline-offset:2px}
+dialog.goimon-exam-card .exam-hide {display:flex;align-items:center;gap:.6rem;min-height:44px;margin-top:.6rem;color:#e5eddf;font:500 1rem/1.4 system-ui,sans-serif;cursor:pointer}
+dialog.goimon-exam-card .exam-hide input {appearance:auto;position:static;width:1.2rem;height:1.2rem;margin:0;accent-color:#c8deac}

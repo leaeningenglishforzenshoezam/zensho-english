@@ -1,0 +1,33 @@
+.exam-wrap {max-width:800px}
+.exam-wrap header label {min-width:6rem}
+.exam-wrap label,.exam-wrap .muted {font-size:.94rem}
+.exam-fields {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+.exam-wrap fieldset {border:0;padding:0;margin:1rem 0}
+.exam-wrap legend {margin-bottom:.4rem}
+#scores {display:flex;flex-wrap:wrap;gap:.4rem}
+#scores label {position:relative}
+#scores input {position:absolute;opacity:0;width:1px}
+#scores span {border:1px solid #6e8e79;border-radius:.6rem;background:#244633;color:#fff;padding:.5rem .65rem;min-width:2.8rem;text-align:center;cursor:pointer}
+#scores input:checked + span {background:#eee0a5;color:#183728;font-weight:750}
+#scores input:focus-visible + span {outline:3px solid white;outline-offset:2px}
+.exam-wrap details {margin-top:1rem}
+.exam-wrap summary {cursor:pointer;padding:.4rem 0}
+.exam-wrap progress {accent-color:#bbdfa8;width:100%;height:.7rem;display:block}
+#estimate {font-size:clamp(1.55rem,5vw,2.2rem)}
+#paper-form {display:flex;align-items:end;gap:.6rem;flex-wrap:wrap}
+.exam-row {display:grid;grid-template-columns:6em minmax(0,1fr) auto;align-items:center;gap:.65rem;padding:.5rem 0;border-bottom:1px solid #456250}
+.exam-row small {color:#cadbcf}
+#round-history .exam-row {grid-template-columns:5.5em 1fr}
+#scores,#averages {font-variant-numeric:tabular-nums}
+#message:empty,#paper-message:empty {display:none}
+@media(max-width:640px){.exam-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.exam-wrap .record-card{padding:16px}.exam-wrap{padding-left:14px;padding-right:14px}.exam-row{font-size:.93rem}}
+
+.exam-entry-switch {display:flex;gap:.25rem;padding:.25rem;border:1px solid #557662;border-radius:.85rem;margin:0 0 1.15rem;width:fit-content;max-width:100%}
+.exam-entry-switch button {border:0;min-height:44px;border-radius:.6rem;padding:.45rem .75rem;background:transparent;color:inherit}
+.exam-entry-switch button[aria-pressed=true] {background:#e6efdf;color:#173c2b;font-weight:750}
+#bulk-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem 1rem}
+#bulk-grid label {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4rem;align-items:center}
+#bulk-grid select {font-variant-numeric:tabular-nums;min-height:44px}
+#bulk-total {font-weight:700;margin:.85rem 0 0}
+@media(max-width:700px){#bulk-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){#bulk-grid label {grid-template-columns:1fr;gap:.15rem}}
