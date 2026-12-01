@@ -4,7 +4,8 @@
 <script src="goimon_dialogues.js"></script><script src="goimon_dex.js"></script><script src="goimon_rules.js"></script><script src="goimon.js"></script>
 <script src="battle-prototype/catalog.js"></script><script src="goimon-items/store.js"></script><script src="goimon-items/runtime-entry.js"></script>
 <link rel="stylesheet" href="q7.css"><link rel="stylesheet" href="daily-missions/mission_play.css"><script src="daily-missions/daily_mission_rules.js"></script><link rel="stylesheet" href="learning-theme.css">
-<link rel="stylesheet" href="daily-missions/mission_bonus.css"></head>
+<link rel="stylesheet" href="daily-missions/mission_bonus.css"><script type="module" src="past-exam/daily-card.mjs"></script>
+</head>
 <body class="mission-page"><header class="mission-header"><a href="index.html">← ホーム</a><span>DAILY MISSION</span><a href="quest_home.html">クエスト</a></header>
 <section class="mission-hero"><p class="eyebrow">今日の一歩を、相棒の力に。</p><h1>今日のミッション</h1><p>好きな学習から挑戦しよう。</p><p id="balance" class="wallet" aria-live="polite"></p></section>
 <section id="dashboard" aria-labelledby="dashboardTitle"><div class="dashboard-heading"><h2 id="dashboardTitle">今日のチャレンジ</h2><label>受験級<select id="missionLevel"><option value="1">1級</option><option value="2">2級</option></select></label><button id="refreshMissions" type="button" class="secondary" disabled>更新</button></div><p id="dailySummary" role="status">達成状況を確認しています…</p><progress id="dailyProgress" value="0" max="6" aria-label="今日のミッション達成数" hidden></progress><div id="missionCards" class="mission-grid"></div><p class="mission-footnote">報酬は各ミッション1日1回。形式を変えても同じ枠の報酬です（日本時間）。</p><p id="basicBonus" class="mission-footnote" hidden></p></section>

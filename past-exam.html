@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>過去問の記録｜ゴイモン</title>
+  <link rel="stylesheet" href="learning-records.css"><link rel="stylesheet" href="cloud_auto.css">
+  <link rel="stylesheet" href="cloud_navigation.css"><link rel="stylesheet" href="past-exam/page.css">
+  <script src="cloud_schema.js"></script><script src="cloud_storage.js"></script><script src="cloud_config.js"></script>
+  <script defer src="cloud_autosave.js"></script><script defer src="cloud_auto.js"></script><script defer src="cloud_navigation.js"></script>
+  <script type="module" src="past-exam/page.mjs"></script>
+</head>
+<body><main class="records-wrap exam-wrap">
+  <header class="section-top"><h1>過去問の記録</h1>
+    <label>受験級<select id="level"><option value="1">1級</option><option value="2">2級</option></select></label>
+  </header>
+  <section class="record-card"><h2>大問の点数を記録</h2>
+    <form id="score-form">
+      <div class="exam-fields">
+        <label>実施回<select id="round"></select></label><label>大問<select id="section"></select></label>
+        <label>取り組み<select id="mode"><option value="first">初回</option><option value="retry">解き直し</option></select></label>
+        <label>解いた日<input id="day" type="date" required></label>
+      </div>
+      <fieldset><legend>得点</legend><div id="scores"></div></fieldset>
+      <button class="primary" type="submit">記録する</button> <button type="button" id="clear-score" hidden>この記録を消す</button>
+    </form>
+    <p id="message" role="status"></p>
+    <details id="round-detail"><summary id="round-label"></summary><div id="round-history"></div></details>
+  </section>
+  <section class="record-card"><h2>現在の目安得点</h2><strong id="estimate"></strong><p id="gap"></p>
+    <p class="muted">各大問で直近3回分までの初回得点を平均し、12大問分を合計します。</p>
+    <p id="weak"></p><a class="button" id="practice" hidden></a>
+    <details><summary>大問ごとの平均を見る</summary><div id="averages"></div></details>
+  </section>
+  <section class="record-card"><h2>今日の学習量</h2>
+    <strong id="study-time"></strong><progress id="time-bar" aria-label="今日の学習時間"></progress><p id="answers"></p>
+    <form id="paper-form"><label>紙で学習した時間（今日の合計・分）<input id="paper" type="number" min="0" max="1440" step="1" required inputmode="numeric"></label><button>時間を保存</button></form>
+    <p id="paper-message" role="status"></p>
+  </section>
+</main></body></html>
