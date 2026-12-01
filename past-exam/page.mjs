@@ -141,7 +141,7 @@ function renderOverview(records) {
       status.textContent = r.count ? '途中 ' + r.count + '/12' : '未着手';
     } else {
       const total = sections.reduce((sum, n) => sum + records.rounds[r.number][n].first.score, 0);
-      status.textContent = total + ' / 100点';
+      status.textContent = total + '点';
     }
     item.append(title, status);
     return item;
