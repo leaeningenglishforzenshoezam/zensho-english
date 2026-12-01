@@ -1,1 +1,0 @@
-# zensho-english
