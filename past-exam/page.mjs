@@ -1,4 +1,4 @@
-import { sections, today, maximum, target, minutesGoal, displayNumber, currentLevel,
+import { countdown, sections, today, maximum, target, minutesGoal, displayNumber, currentLevel,
   readRecords, updateRecords, summarize, studyToday, putScore } from './records.mjs';
 
 const $ = id => document.getElementById(id);
@@ -145,4 +145,12 @@ $('paper-form').addEventListener('submit', async event => {
   } catch (error) { showError(error, 'paper-message'); }
 });
 window.addEventListener('pageshow', event => { if (event.persisted) render(); });
+function refreshCountdown() {
+  const headline = countdown(today());
+  $('exam-countdown').hidden = !headline;
+  $('exam-countdown').textContent = headline || '';
+}
+refreshCountdown();
+window.addEventListener('pageshow', refreshCountdown);
+document.addEventListener('visibilitychange', refreshCountdown);
 try { render(); } catch (error) { showError(error); }

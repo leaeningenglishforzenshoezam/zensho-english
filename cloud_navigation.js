@@ -7,7 +7,6 @@
  const button=document.createElement('button');button.id='goimon-menu-toggle';button.type='button';button.setAttribute('aria-label','メニューを開く');button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','goimon-navigation');button.innerHTML=icon('menu');bar.prepend(button);
  // A single wordmark in the sticky save bar, including non-home learning pages.
  const navScriptUrl=document.currentScript.src;
- import(new URL('past-exam/daily-card.mjs', navScriptUrl).href).catch(() => {});
  const homeLogo=document.querySelector('body.homePage .homeHeroLogo');
  const logo=homeLogo||document.createElement('img');
  if(!homeLogo){

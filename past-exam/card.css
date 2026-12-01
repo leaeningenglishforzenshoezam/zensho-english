@@ -9,3 +9,5 @@ dialog.goimon-exam-card .exam-actions :is(a,button) {display:inline-flex;align-i
 dialog.goimon-exam-card a {background:#eee0a5;color:#183728;border:1px solid #eee0a5}
 dialog.goimon-exam-card button {color:#fff;background:#254836;border:1px solid #789481}
 dialog.goimon-exam-card :focus-visible {outline:3px solid white;outline-offset:2px}
+dialog.goimon-exam-card .exam-hide {display:flex;align-items:center;gap:.6rem;min-height:44px;margin-top:.6rem;color:#e5eddf;font:500 1rem/1.4 system-ui,sans-serif;cursor:pointer}
+dialog.goimon-exam-card .exam-hide input {appearance:auto;position:static;width:1.2rem;height:1.2rem;margin:0;accent-color:#c8deac}
