@@ -1,5 +1,5 @@
 import { countdown, sections, today, maximum, target, minutesGoal, displayNumber, currentLevel,
-  readRecords, updateRecords, summarize, studyToday, putScore } from './records.mjs';
+  readRecords, updateRecords, summarize, studyToday, putScore, roundProgress } from './records.mjs';
 
 const $ = id => document.getElementById(id);
 const level = $('level'), round = $('round'), section = $('section'), mode = $('mode'), day = $('day');
@@ -11,7 +11,8 @@ const practiceByLevel = {
 };
 level.value = currentLevel();
 const lastRound = today() >= '2026-12-20' ? 77 : 76;
-for (let n = lastRound; n >= 55; n--) round.add(new Option('第' + n + '回', n));
+const roundNumbers = Array.from({ length: lastRound - 54 }, (_, i) => lastRound - i);
+for (const n of roundNumbers) round.add(new Option('第' + n + '回', n));
 for (const n of sections) section.add(new Option('大問' + n, n));
 
 function row(label, ...values) {
@@ -26,6 +27,13 @@ function row(label, ...values) {
 let bulk = false;
 let baseline;
 let context;
+let singleInitial;
+
+function hasDraft() {
+  if (bulk) return bulkEdits().length > 0;
+  const points = $('scores').querySelector('input:checked')?.value;
+  return points !== undefined && (points !== singleInitial?.points || day.value !== singleInitial?.day);
+}
 
 function bulkEdits() {
   if (!bulk) return [];
@@ -60,6 +68,7 @@ function renderBulkForm(records) {
       input.add(new Option(score + '点', score));
     }
     input.value = saved ? String(saved.score) : '';
+    label.dataset.saved = String(Boolean(saved));
     label.append(input);
     return label;
   });
@@ -70,11 +79,12 @@ function renderBulkForm(records) {
 $('bulk-grid').addEventListener('change', updateBulkTotal);
 
 function renderForm(records) {
-  context = { level: level.value, round: round.value, mode: mode.value };
+  context = { level: level.value, round: round.value, mode: mode.value, section: section.value };
   for (const [id, active] of [['single-points', !bulk], ['bulk-points', bulk]]) {
     $(id).hidden = !active;
     $(id).disabled = !active;
   }
+  $('editor-title').textContent = '第' + round.value + '回の得点';
   $('section-field').hidden = bulk;
   $('entry-single').setAttribute('aria-pressed', String(!bulk));
   $('entry-bulk').setAttribute('aria-pressed', String(bulk));
@@ -91,6 +101,7 @@ function renderForm(records) {
   const saved = entry?.[mode.value];
   day.max = today();
   day.value = saved?.day || today();
+  singleInitial = { points: saved ? String(saved.score) : undefined, day: day.value };
   $('clear-score').hidden = !saved;
   $('scores').replaceChildren();
   for (let points = 0; points <= maximum(n); points += maximum(n) / 5) {
@@ -103,6 +114,55 @@ function renderForm(records) {
     $('scores').append(label);
   }
 }
+
+function renderOverview(records) {
+  const { rows, next } = roundProgress(records.rounds, roundNumbers);
+  const done = rows.filter(r => !r.missing.length).length;
+  const partial = rows.filter(r => r.count && r.missing.length).length;
+  $('round-counts').textContent = '完了 ' + done + '回　途中 ' + partial + '回　未着手 ' + (rows.length - done - partial) + '回';
+  $('next-title').textContent = next ? '次に解く回　 第' + next.number + '回' : 'すべての回を解き終えました';
+  $('next-detail').textContent = !next ? '各回を選ぶと、得点の確認・修正ができます。' :
+    next.count ? '続きは大問' + next.missing[0] + 'から · 残り' + next.missing.length + '大問' : '未着手の中でいちばん新しい回です。';
+  const button = $('next-round');
+  button.hidden = !next;
+  if (next) {
+    button.dataset.round = next.number;
+    button.textContent = next.count ? '続きを記録する' : 'この回を始める';
+  }
+  $('round-list').replaceChildren(...rows.map(r => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.dataset.round = r.number;
+    item.dataset.state = !r.count ? 'new' : r.missing.length ? 'partial' : 'done';
+    const title = document.createElement('strong');
+    title.textContent = '第' + r.number + '回';
+    const status = document.createElement('span');
+    if (r.missing.length) {
+      status.textContent = r.count ? '途中 ' + r.count + '/12' : '未着手';
+    } else {
+      const total = sections.reduce((sum, n) => sum + records.rounds[r.number][n].first.score, 0);
+      status.textContent = total + '点';
+    }
+    item.append(title, status);
+    return item;
+  }));
+}
+
+function openRound(number) {
+  if (!discardDraft()) return;
+  round.value = number;
+  mode.value = 'first';
+  bulk = true;
+  $('message').textContent = '';
+  render();
+  $('editor-title').focus();
+  $('editor-title').scrollIntoView({ block: 'start' });
+}
+$('next-round').addEventListener('click', event => openRound(event.currentTarget.dataset.round));
+$('round-list').addEventListener('click', event => {
+  const button = event.target.closest('button[data-round]');
+  if (button) openRound(button.dataset.round);
+});
 
 function renderHistory(records) {
   const entries = records.rounds[round.value] || {};
@@ -146,6 +206,7 @@ function renderAnalysis(records) {
 function render(refreshForm = true) {
   const records = readRecords(level.value);
   if (refreshForm) renderForm(records);
+  renderOverview(records);
   renderHistory(records);
   renderAnalysis(records);
   const date = today();
@@ -163,7 +224,7 @@ function showError(error, where = 'message') {
   $(where).textContent = '保存内容を確認できませんでした。' + (error.message || '端末の保存設定を確認してください。');
 }
 function discardDraft() {
-  return !bulkEdits().length || confirm('保存前の入力があります。入力を取り消して切り替えますか？');
+  return !hasDraft() || confirm('保存前の入力があります。入力を取り消して切り替えますか？');
 }
 for (const [id, next] of [['entry-single', false], ['entry-bulk', true]]) {
   $(id).addEventListener('click', () => {
@@ -238,7 +299,7 @@ $('paper-form').addEventListener('submit', async event => {
     $('paper-message').textContent = '今日の紙での学習時間を保存しました。';
   } catch (error) { showError(error, 'paper-message'); }
 });
-window.addEventListener('pageshow', event => { if (event.persisted) render(!bulkEdits().length); });
+window.addEventListener('pageshow', event => { if (event.persisted) render(!hasDraft()); });
 function refreshCountdown() {
   const headline = countdown(today());
   $('exam-countdown').hidden = !headline;
