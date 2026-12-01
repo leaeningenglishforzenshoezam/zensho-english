@@ -137,7 +137,12 @@ function renderOverview(records) {
     const title = document.createElement('strong');
     title.textContent = '第' + r.number + '回';
     const status = document.createElement('span');
-    status.textContent = !r.count ? '未着手' : r.missing.length ? '途中 ' + r.count + '/12' : '✓ 完了';
+    if (r.missing.length) {
+      status.textContent = r.count ? '途中 ' + r.count + '/12' : '未着手';
+    } else {
+      const total = sections.reduce((sum, n) => sum + records.rounds[r.number][n].first.score, 0);
+      status.textContent = total + ' / 100点';
+    }
     item.append(title, status);
     return item;
   }));
