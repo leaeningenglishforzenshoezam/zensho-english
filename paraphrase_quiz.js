@@ -446,7 +446,18 @@ function getTargetNoteIdsFromIdiomRange() {
   );
 }
 
+const difficultySelect = document.getElementById('q11Difficulty');
+const fixedPractice = ['reviewIds', 'dailyMission', 'goimonAbility'].some(key => URL_PARAMS.has(key));
+function difficulty() { return fixedPractice ? '' : difficultySelect.value; }
+function matchesDifficulty(q) { return !difficulty() || q.difficulty === difficulty(); }
+
 function getRangedData() {
+  const items = getRangeBeforeDifficulty();
+  if (!difficulty()) return items;
+  return items.filter(matchesDifficulty).map((q,i) => ({...q, _index:i, _rangeIndex:i}));
+}
+
+function getRangeBeforeDifficulty() {
   const review = URL_PARAMS.get('reviewIds');
   if(review){const ids=new Set(review.split(','));return DATA.map((q,i)=>({...q,_index:i})).filter(q=>ids.has(String(q.id)));}
 
@@ -607,6 +618,7 @@ function updateIdiomRangeInfo() {
 }
 
 function getCursorRangeKey() {
+  const prefix = difficulty() ? difficulty() + '/' : '';
 
   const rangeType =
     getRangeType();
@@ -618,7 +630,7 @@ function getCursorRangeKey() {
       getIdiomRangeValues();
 
     return (
-      `expression250:` +
+      prefix + `expression250:` +
       `${range.startNo}-` +
       `${range.endNo}`
     );
@@ -629,7 +641,7 @@ function getCursorRangeKey() {
     getRangeValues();
 
   return (
-    `paraphrase250:` +
+    prefix + `paraphrase250:` +
     `${range.startNo}-` +
     `${range.endNo}`
   );
@@ -1008,6 +1020,7 @@ function setCursor(value) {
   }
 
 
+  document.getElementById('q11Count').textContent = '対象 ' + rangedData.length + '問';
   el.poolInfo.textContent =
     `出題基準：${rangeLabel} / ` +
     `出題可能：${rangedData.length}問 / ` +
@@ -1146,7 +1159,7 @@ function setCursor(value) {
     state.answered = false;
 
     el.stats.textContent =
-      `第${state.currentIndex + 1}問 / ${state.sessionItems.length}問 ・ 正解 ${state.score}問 ・ 出題順：${modeLabel(state.mode)}`;
+      `第${state.currentIndex + 1}問 / ${state.sessionItems.length}問 ・ 正解 ${state.score}問 ・ ${question.difficulty} ・ 出題順：${modeLabel(state.mode)}`;
 
     el.questionNo.textContent = `第${state.currentIndex + 1}問 / ${state.sessionItems.length}問`;
     el.sentenceA.textContent = question.a;
@@ -1528,7 +1541,8 @@ if (typeof window.zenshoLogAdd === "function") {
   function renderProblemList() {
     el.problemList.innerHTML = "";
 
-    if (!DATA.length) {
+    const visibleItems = DATA.filter(matchesDifficulty);
+    if (!visibleItems.length) {
       el.problemListEmpty.classList.remove("hidden");
       return;
     }
@@ -1538,7 +1552,7 @@ if (typeof window.zenshoLogAdd === "function") {
     const weakMap = readWeakAutoMap();
     const manualMap = readManualWeakMap();
 
-    DATA.forEach(function (item, index) {
+    visibleItems.forEach(function (item, index) {
       const autoWeakCount = weakMap[item.id] || 0;
       const manualWeak = !!manualMap[item.id];
       const noteIds = getQuestionNoteIds(item);
@@ -1550,7 +1564,7 @@ if (typeof window.zenshoLogAdd === "function") {
       const div = document.createElement("div");
       div.className = "listItem";
       div.innerHTML = `
-        <div class="listTitle">第${index + 1}問</div>
+        <div class="listTitle">第${item.displayNo}問　${item.difficulty}</div>
         ${badges.length ? `<div>${badges.join("")}</div>` : ""}
         <div class="listMeta">関連表現：${escapeHtml(labelFor(noteIds) || "なし")}</div>
         <div class="listMeta">上の文：${escapeHtml(item.a)}</div>
@@ -1558,7 +1572,7 @@ if (typeof window.zenshoLogAdd === "function") {
         <div class="listMeta">正解：${escapeHtml(item.answer)}</div>
         <div class="listMeta">正解語の意味：${escapeHtml(item.answerJa || "")}</div>
         <div class="listMeta">日本語：${escapeHtml(item.ja || "")}</div>
-        <div class="listMeta">解説：${escapeHtml(item.note || "")}</div>
+        <div class="listMeta">解説：${escapeHtml(item.pointNote || item.note || [item.pointA,item.pointB].filter(Boolean).join(" → "))}</div>
         <div class="listBtnRow">
           <button type="button" data-action="toggle-manual-weak" data-item-id="${item.id}" class="${manualWeak ? "weakBtnActive" : ""}">
             ${manualWeak ? "苦手解除" : "苦手に追加"}
@@ -1575,7 +1589,7 @@ if (typeof window.zenshoLogAdd === "function") {
   function renderWeakList() {
     el.weakList.innerHTML = "";
 
-    const list = getWeakListItems();
+    const list = getWeakListItems().filter(matchesDifficulty);
 
     if (!list.length) {
       el.weakListEmpty.classList.remove("hidden");
@@ -1594,7 +1608,7 @@ if (typeof window.zenshoLogAdd === "function") {
       const div = document.createElement("div");
       div.className = "listItem";
       div.innerHTML = `
-        <div class="listTitle">苦手 ${index + 1}</div>
+        <div class="listTitle">第${item.displayNo}問　${item.difficulty}</div>
         <div>${badges.join("")}</div>
         <div class="listMeta">関連表現：${escapeHtml(labelFor(noteIds) || "なし")}</div>
         <div class="listMeta">上の文：${escapeHtml(item.a)}</div>
@@ -1602,7 +1616,7 @@ if (typeof window.zenshoLogAdd === "function") {
         <div class="listMeta">正解：${escapeHtml(item.answer)}</div>
         <div class="listMeta">正解語の意味：${escapeHtml(item.answerJa || "")}</div>
         <div class="listMeta">日本語：${escapeHtml(item.ja || "")}</div>
-        <div class="listMeta">解説：${escapeHtml(item.note || "")}</div>
+        <div class="listMeta">解説：${escapeHtml(item.pointNote || item.note || [item.pointA,item.pointB].filter(Boolean).join(" → "))}</div>
         <div class="listBtnRow">
           <button type="button" data-action="toggle-manual-weak" data-item-id="${item.id}" class="${item.manualWeak ? "weakBtnActive" : ""}">
             ${item.manualWeak ? "苦手解除" : "苦手に追加"}
@@ -1669,7 +1683,7 @@ if (typeof window.zenshoLogAdd === "function") {
 
       <details class="paraSummaryDetails">
         <summary>解説を見る</summary>
-        <div class="paraSummaryDetailsBody">${escapeHtml(item.note || "")}</div>
+        <div class="paraSummaryDetailsBody">${escapeHtml(item.pointNote || item.note || [item.pointA,item.pointB].filter(Boolean).join(" → "))}</div>
       </details>
     </div>
   `;
@@ -1734,7 +1748,10 @@ if (typeof window.zenshoLogAdd === "function") {
   const rangedData = getRangedData();
 
   if (!rangedData.length) {
-    const range = getRangeValues();
+    if (difficulty()) {
+      alert('この範囲には「' + difficulty() + '」の問題がありません。範囲か難易度を変更してください。');
+      return;
+    }
    if (!rangedData.length) {
 
   if (
@@ -2005,6 +2022,8 @@ function handleKeyboardShortcut(event) {
   function init() {
     updateLevelBadge();
     restoreSettingsToForm();
+    difficultySelect.closest('.q11-level').hidden = fixedPractice;
+    difficultySelect.addEventListener('change', updatePoolInfo);
     updatePoolInfo();
     renderProblemList();
     renderWeakList();
