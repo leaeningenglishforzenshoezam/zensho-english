@@ -66,7 +66,7 @@ function goimonDailyStamped(payload){ return {...payload,missionAccount:GOIMON_D
     const ids = links[item.id] || [];
     return {
       ...item, displayNo: Number(item.displayNo) || index + 1,
-      pointB: item.id === 'P1_049' ? 'use every opportunity' : item.pointB,
+
       noteId: ids[0] || '', noteIds: ids
     };
   });
@@ -618,7 +618,7 @@ function getCursorRangeKey() {
       getIdiomRangeValues();
 
     return (
-      `expression:` +
+      `expression250:` +
       `${range.startNo}-` +
       `${range.endNo}`
     );
@@ -629,7 +629,7 @@ function getCursorRangeKey() {
     getRangeValues();
 
   return (
-    `paraphrase:` +
+    `paraphrase250:` +
     `${range.startNo}-` +
     `${range.endNo}`
   );
@@ -751,7 +751,7 @@ function setCursor(value) {
       DEFAULT_SETTINGS.rangeStart,
 
     rangeEnd:
-      saved.rangeEnd ||
+      (saved.bankVersion !== 2 && Number(saved.rangeEnd) === 198 ? "250" : saved.rangeEnd) ||
       DEFAULT_SETTINGS.rangeEnd,
 
     idiomRangeStart:
@@ -781,7 +781,7 @@ function setCursor(value) {
   function saveCurrentSettings() {
 
   const settings = {
-    catalogVersion: 1,
+    catalogVersion: 1, bankVersion: 2,
     rangeType:
       getRangeType(),
 
