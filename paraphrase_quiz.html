@@ -908,7 +908,22 @@
 <link rel="stylesheet" href="study_focus.css">
 <script src="study-time.js" defer></script>
 <link rel="stylesheet" href="goimon-reward-badge.css">
-</head>
+<style>
+#playBox{padding-bottom:100px}#choicesBox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:9px}
+#choicesBox button{margin:0;width:100%;min-width:0;overflow-wrap:anywhere;border-radius:12px;line-height:1.45}
+#choicesBox .correct{background:#e0f1e6;border-color:#378563;color:#174f36;opacity:1}
+#choicesBox .wrong{background:#fbe9e5;border-color:#ba685d;opacity:1}
+#playBox button,#summaryBox button{min-height:42px}#playBox .row{gap:6px}
+#playBox .questionNo{display:none}#actionBar button{flex:1;width:100%;margin:0;min-height:46px;font-size:1.05rem}
+#actionBar button[hidden],#summaryBox [hidden],button[data-note-ids=""]{display:none!important}
+#actionBar .stickyActionInner{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+#checkBtn{background:#e6eae8;color:#354c42}#feedbackBox{margin:14px 0;overflow-wrap:anywhere}
+#feedbackBox .answer11{font-weight:800;color:#15613e}
+.expr11{display:block;margin:8px 0;padding:10px;border-radius:10px;border:1px solid #cad8ce;background:white;color:#205d46;text-decoration:none}
+.expr11 strong,.expr11 span{display:block}.expr11 span{color:#314a40;font-size:.95rem}
+#feedbackBox .expr11 small{font-size:.88rem;text-decoration:underline}#summaryBox details{margin-top:8px}
+@media(max-width:620px){#choicesBox.long{grid-template-columns:1fr;grid-auto-rows:auto}#choicesBox button{font-size:1rem;padding:9px}}
+</style></head>
 <body>
   <div class="wrap">
 
@@ -934,7 +949,7 @@
         <a href="quiz.html">英→日</a>
         <a href="quiz_jaen.html">日→英</a>
         <a href="audio_quiz.html">音声→意味</a>
-        <a href="idiom_quiz.html">イディオム</a>
+        <a href="expression_study.html">英語表現集</a>
         <a href="accent.html">大問1</a>
         <a href="listening.html">リスニング</a>
         <a href="dialogue.html">大問8</a>
@@ -979,13 +994,24 @@
   </div>
 </div>
 
+    <div class="card hidden" id="relatedParaphraseBox">
+  <div style="font-size:18px; font-weight:700;">関連言い換え問題</div>
+  <div class="muted" id="relatedParaphraseLine" style="margin-top:6px;"></div>
+
+  <div class="row" style="justify-content:flex-start; margin-top:12px;">
+    <button id="startRelatedParaphraseBtn" class="primary" type="button">この関連問題を解く</button>
+    <button id="relatedParaphraseToIdiomBtn" type="button">元の英語表現集へ</button>
+    <button id="clearRelatedParaphraseBtn" type="button">解除</button>
+  </div>
+</div>
+
     <div class="card" id="setupBox">
       <div class="row">
         <div>
          <div style="font-size:20px; font-weight:900;">大問11 言い換え演習</div>
           <div class="muted" style="margin-top:4px;">
             上の文と同じ意味になるように、下の文の空所に入る表現を4択で選びます。<br>
-            イディオムページ寄りの設定・結果・ニガテ管理つき版です。
+            同じ意味になるように、下の文の空所に入る表現を選びましょう。
           </div>
         </div>
       </div>
@@ -1052,7 +1078,7 @@
     </div>
 
 
-    <!-- イディオムから選ぶ -->
+    <!-- 英語表現集から選ぶ -->
     <div class="rangeTypeCard">
 
       <label class="rangeTypeCardHead">
@@ -1065,11 +1091,11 @@
 
         <div class="rangeTypeCardHeadText">
           <div class="rangeTypeBadge rangeTypeBadgeReview">復習</div>
-          <div class="rangeTypeCardTitle">イディオムから復習</div>
+          <div class="rangeTypeCardTitle">英語表現集から復習</div>
           <div class="rangeTypeCardDesc">
-  覚えたイディオムに関連する大問11を解きます。<br>
+  表現集の番号を指定して、関連する言い換え問題を解きます。<br>
   <span class="rangeTypeNote">
-    ※すべての大問11をカバーするわけではありません。
+    全198問中135問が対応。全問を解く場合は大問11の番号を選択してください。
   </span>
 </div>
         </div>
@@ -1079,7 +1105,7 @@
         id="idiomRangeBox"
         class="rangeInputBox rangeCardInput hidden"
       >
-        <div class="rangeCardLabel">イディオム No.</div>
+        <div class="rangeCardLabel">英語表現集 No.</div>
 
         <div class="rangeInputRow">
           <input
@@ -1095,7 +1121,7 @@
             id="idiomRangeEnd"
             type="number"
             min="1"
-            value="287"
+            value="376"
           >
         </div>
 
@@ -1105,7 +1131,7 @@
         ></div>
 
         <div class="rangeCardHint">
-  イディオム学習後の復習におすすめ
+  英語表現集学習後の復習におすすめ
 </div>
       </div>
 
@@ -1170,17 +1196,6 @@
       </div>
     </div>
 
-    <div class="card hidden" id="relatedParaphraseBox">
-  <div style="font-size:18px; font-weight:700;">関連言い換え問題</div>
-  <div class="muted" id="relatedParaphraseLine" style="margin-top:6px;"></div>
-
-  <div class="row" style="justify-content:flex-start; margin-top:12px;">
-    <button id="startRelatedParaphraseBtn" class="primary" type="button">この関連問題を解く</button>
-    <button id="relatedParaphraseToIdiomBtn" type="button">元のイディオムへ</button>
-    <button id="clearRelatedParaphraseBtn" type="button">解除</button>
-  </div>
-</div>
-
     <div class="card hidden" id="problemListBox">
       <div class="row">
         <div>
@@ -1206,7 +1221,7 @@
           <div style="font-size:18px; font-weight:700;">ニガテ一覧</div>
           <div class="muted" style="margin-top:4px;">
             自動でミスが記録された問題、または手動で苦手登録した問題を確認できます。<br>
-            ここで間違えた問題は、対応するイディオムの苦手にも連動します。
+            対応する表現は、英語表現集の「大問11の苦手」から復習できます。
           </div>
         </div>
         <div>
@@ -1225,7 +1240,7 @@
         <div id="stats" class="muted"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="readBtn" type="button">上の文を読む</button>
-          <button id="jumpIdiomBtn" type="button">この表現のイディオムクイズへ</button>
+
           <button id="manualWeakBtn" type="button">苦手に追加</button>
           <button id="backBtn" type="button">設定へ戻る</button>
         </div>
@@ -1243,9 +1258,10 @@
       <div class="sentenceLabel">下の文</div>
 <div class="sentenceB" id="sentenceB">Many students ( ) the volunteer program last summer.</div>
 
-<div id="feedbackBox" class="feedbackBox hidden"></div>
+
 
 <div id="choicesBox" class="choiceGrid"></div>
+<div id="feedbackBox" class="feedbackBox hidden" role="status"></div>
     </div>
 
     <div class="card hidden" id="summaryBox">
@@ -1255,7 +1271,7 @@
           <div class="muted" id="summarySub">正答率：80%</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="retryBtn" type="button">同じ問題セットで解き直す</button>
+          <button id="retryWrong" class="primary" type="button" hidden>復習する</button><button id="retryBtn" type="button">同じ問題セットで解き直す</button>
           <button id="continueBtn" class="primary" type="button">次の問題セットへ</button>
           <button id="backToSetupBtn" type="button">設定へ戻る</button>
         </div>
@@ -1264,7 +1280,7 @@
       <div class="hr"></div>
 
       <div>
-        <div class="muted" style="font-weight:700; margin-bottom:8px;">間違えた問題一覧</div>
+        <div class="muted" style="font-weight:700; margin-bottom:8px;">不正解・わからない</div>
         <div id="wrongList"></div>
         <div id="wrongEmpty" class="muted hidden">全問正解です！</div>
       </div>
@@ -1280,7 +1296,7 @@
 
   <div class="stickyActionBar hidden" id="actionBar">
     <div class="stickyActionInner">
-      <button id="checkBtn" class="primary" type="button" disabled>答え合わせ</button>
+      <button id="checkBtn" type="button">わからない</button>
       <button id="nextBtn" class="primary" type="button" disabled>次へ</button>
     </div>
   </div>
@@ -1289,7 +1305,7 @@
     window.ACTIVE_LEVEL = GOIMONStorage.getItem("zensho_level_v1") || "1";
   </script>
   <script src="paraphrase_data_1kyu.js"></script>
-  <script src="idiom_data_1kyu.js"></script>
+  <script src="expression_catalog.js"></script>
   <script src="learning_categories.js"></script>
 <script src="learning_log.js"></script>
   <script src="goimon_dialogues.js"></script>
@@ -1322,7 +1338,7 @@
 <script src="daily-missions/daily_mission_results.js"></script>
 <script src="paraphrase_quiz.js"></script>
 <script src="battle-prototype/return_to_quest.js"></script>
-<script src="study_focus.js"></script>
+
 </body>
 </html>
 
@@ -1573,7 +1589,7 @@
 
 
 /* ========================================
-   関連イディオム
+   関連英語表現集
 ======================================== */
 
 .relatedIdiomExplanation {
@@ -1948,7 +1964,7 @@
 
 
 /* ========================================
-   関連イディオム
+   関連英語表現集
 ======================================== */
 
 .relatedIdiomExplanation {
