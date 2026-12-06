@@ -923,6 +923,11 @@
 .expr11 strong,.expr11 span{display:block}.expr11 span{color:#314a40;font-size:.95rem}
 #feedbackBox .expr11 small{font-size:.88rem;text-decoration:underline}#summaryBox details{margin-top:8px}
 @media(max-width:620px){#choicesBox.long{grid-template-columns:1fr;grid-auto-rows:auto}#choicesBox button{font-size:1rem;padding:9px}}
+</style><style>
+.q11-level{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;background:#eef6f1;border-radius:12px;color:#204b39;font-weight:700}
+.q11-level select{flex:1;min-width:114px;min-height:42px;font-size:16px;background:white;border:1px solid #b0cbbd;border-radius:8px;padding:5px 8px;color:inherit}
+#q11Count{font-size:14px;font-variant-numeric:tabular-nums}
+.q11-level[hidden]{display:none}
 </style></head>
 <body>
   <div class="wrap">
@@ -1140,6 +1145,17 @@
   </div>
 
 
+  <div class="q11-level">
+    <label for="q11Difficulty">難易度</label>
+    <select id="q11Difficulty">
+      <option value="">すべて</option>
+      <option>基礎</option>
+      <option>本番標準</option>
+      <option>本番やや難</option>
+      <option>発展</option>
+    </select>
+    <span id="q11Count" aria-live="polite"></span>
+  </div>
   <div class="paraphraseSetupBottom">
 
     <div class="paraphraseSetupControl">
@@ -1232,7 +1248,7 @@
       <div class="hr"></div>
 
       <div id="weakList"></div>
-      <div id="weakListEmpty" class="muted hidden">まだニガテ登録された問題はありません。</div>
+      <div id="weakListEmpty" class="muted hidden">選択した難易度に該当する苦手問題はありません。</div>
     </div>
 
     <div class="card hidden" id="playBox">
