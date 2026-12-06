@@ -13,8 +13,7 @@ function goimonDailyStamped(payload){ return {...payload,missionAccount:GOIMON_D
     manualWeak: `zensho_paraphrase_quiz_manual_weak_v1_lv${DATA_LEVEL}`,
     cursor: `zensho_paraphrase_quiz_cursor_v1_lv${DATA_LEVEL}`,
     settings: `zensho_paraphrase_quiz_settings_v2_lv${DATA_LEVEL}`,
-    idiomWeakMeaning: `zensho_idiom_quiz_weak_meaning_v1_lv${DATA_LEVEL}`,
-    idiomWeakSynonym: `zensho_idiom_quiz_weak_synonym_v1_lv${DATA_LEVEL}`
+
   };
 
   const DEFAULT_SETTINGS = {
@@ -56,29 +55,33 @@ function goimonDailyStamped(payload){ return {...payload,missionAccount:GOIMON_D
     ? window.PARAPHRASE_DATA_1KYU.slice()
     : [];
 
-  const IDIOM_DATA = Array.isArray(window.IDIOM_DATA_1KYU)
-    ? window.IDIOM_DATA_1KYU.slice()
-    : [];
-
-  const DATA = RAW_DATA.map(function (item, index) {
-    const ids = normalizeStringArray(item.noteIds || item.noteId)
-      .map(normalizeNoteId)
-      .filter(Boolean);
-
+  const catalog = window.GoimonExpressionCatalog;
+  const links = catalog.links['1'];
+  const groupNumbers = new Map(catalog.data.groups.map(g => [g.id, g.order]));
+  const IDIOM_DATA = catalog.data.expressions.map(e => ({
+    ...e, displayNo: groupNumbers.get(e.groupId), noteIds: [e.id]
+  }));
+  const byExpression = new Map(IDIOM_DATA.map(e => [e.id, e]));
+  const DATA = RAW_DATA.map((item, index) => {
+    const ids = links[item.id] || [];
     return {
-      ...item,
-      displayNo: Number(item.displayNo) || (index + 1),
-      noteId: ids[0] || "",
-      noteIds: ids
+      ...item, displayNo: Number(item.displayNo) || index + 1,
+      pointB: item.id === 'P1_049' ? 'use every opportunity' : item.pointB,
+      noteId: ids[0] || '', noteIds: ids
     };
   });
 
+  function labelFor(ids) {
+    return ids.map(id => byExpression.get(id)).filter(Boolean)
+      .map(e => 'No.' + e.displayNo + ' ' + e.displayExpression).join(' ／ ');
+  }
+
   function getQueryNoteIds() {
-    const raw = URL_PARAMS.get("noteIds") || URL_PARAMS.get("noteId") || "";
-    return raw
-      .split(",")
-      .map(normalizeNoteId)
-      .filter(Boolean);
+    const direct = URL_PARAMS.get('expressions');
+    if (direct) return direct.split(',').filter(id => byExpression.has(id));
+    const legacy = (URL_PARAMS.get('noteIds') || URL_PARAMS.get('noteId') || '').split(',').map(normalizeNoteId);
+    return [...new Set(RAW_DATA.filter(q => q.noteIds?.some(id => legacy.includes(id)))
+      .flatMap(q => links[q.id] || []))];
   }
 
   const el = {
@@ -498,7 +501,7 @@ function getRangedData() {
 
   /*
    * ============================
-   * イディオム番号で指定
+   * 表現集番号で指定
    * ============================
    */
 
@@ -598,7 +601,7 @@ function updateIdiomRangeInfo() {
 
 
   el.idiomRangeInfo.textContent =
-    `イディオムNo.${range.startNo}〜` +
+    `表現集No.${range.startNo}〜` +
     `${range.endNo}に対応する` +
     `大問11問題：${count}問`;
 }
@@ -615,7 +618,7 @@ function getCursorRangeKey() {
       getIdiomRangeValues();
 
     return (
-      `idiom:` +
+      `expression:` +
       `${range.startNo}-` +
       `${range.endNo}`
     );
@@ -690,40 +693,6 @@ function getCursorRangeKey() {
       .filter(Boolean);
   }
 
-  function getIdiomIdsByNoteIds(noteIds) {
-    const targets = Array.isArray(noteIds) ? noteIds : [];
-    if (!targets.length || !IDIOM_DATA.length) return [];
-
-    const found = IDIOM_DATA.filter(function (item) {
-      const ids = normalizeStringArray(item.noteIds || item.noteId)
-        .map(normalizeNoteId)
-        .filter(Boolean);
-
-      return ids.some(function (id) {
-        return targets.indexOf(id) !== -1;
-      });
-    }).map(function (item) {
-      return item.id;
-    });
-
-    return Array.from(new Set(found));
-  }
-
-  function incrementIdiomWeakLinks(noteIds) {
-    const idiomIds = getIdiomIdsByNoteIds(noteIds);
-    if (!idiomIds.length) return;
-
-    const meaningMap = readJSON(STORAGE_KEYS.idiomWeakMeaning, {}) || {};
-    const synonymMap = readJSON(STORAGE_KEYS.idiomWeakSynonym, {}) || {};
-
-    idiomIds.forEach(function (id) {
-      meaningMap[id] = (meaningMap[id] || 0) + 1;
-      synonymMap[id] = (synonymMap[id] || 0) + 1;
-    });
-
-    writeJSON(STORAGE_KEYS.idiomWeakMeaning, meaningMap);
-    writeJSON(STORAGE_KEYS.idiomWeakSynonym, synonymMap);
-  }
 
   function getCursor() {
   const key = getCursorRangeKey();
@@ -774,7 +743,7 @@ function setCursor(value) {
   return {
 
     rangeType:
-      saved.rangeType ||
+      saved.catalogVersion === 1 && saved.rangeType ||
       DEFAULT_SETTINGS.rangeType,
 
     rangeStart:
@@ -786,11 +755,11 @@ function setCursor(value) {
       DEFAULT_SETTINGS.rangeEnd,
 
     idiomRangeStart:
-      saved.idiomRangeStart ||
+      saved.catalogVersion === 1 && saved.idiomRangeStart ||
       DEFAULT_SETTINGS.idiomRangeStart,
 
     idiomRangeEnd:
-      saved.idiomRangeEnd ||
+      saved.catalogVersion === 1 && saved.idiomRangeEnd ||
       DEFAULT_SETTINGS.idiomRangeEnd,
 
     questionCount:
@@ -812,7 +781,7 @@ function setCursor(value) {
   function saveCurrentSettings() {
 
   const settings = {
-
+    catalogVersion: 1,
     rangeType:
       getRangeType(),
 
@@ -862,6 +831,7 @@ function setCursor(value) {
     if (mode === "order_continue") return "続きから";
     if (mode === "random") return "ランダム";
     if (mode === "weak") return "ニガテ順";
+    if (mode === "review") return "解き直し";
     if (mode === "linked") return "関連問題";
     return mode;
   }
@@ -903,7 +873,7 @@ function setCursor(value) {
 
     if (!relatedItems.length) {
       el.relatedParaphraseLine.textContent =
-        `対応する言い換え問題が見つかりませんでした。（${state.relatedNoteIds.join(", ")}）`;
+        `対応する言い換え問題が見つかりませんでした。（${labelFor(state.relatedNoteIds)}）`;
       el.startRelatedParaphraseBtn.disabled = true;
       el.relatedParaphraseToIdiomBtn.disabled = false;
       el.relatedParaphraseBox.classList.remove("hidden");
@@ -911,7 +881,7 @@ function setCursor(value) {
     }
 
     el.relatedParaphraseLine.textContent =
-      `${state.relatedNoteIds.join(", ")} に対応する言い換え問題が ${relatedItems.length} 件あります。`;
+      `${labelFor(state.relatedNoteIds)} に対応する言い換え問題が ${relatedItems.length} 件あります。`;
     el.startRelatedParaphraseBtn.disabled = false;
     el.relatedParaphraseToIdiomBtn.disabled = false;
     el.relatedParaphraseBox.classList.remove("hidden");
@@ -930,6 +900,7 @@ function setCursor(value) {
   }
 
   function showBox(name) {
+    window.scrollTo(0, 0);
     hideAllBoxes();
 
     if (name === "setup") {
@@ -1021,7 +992,7 @@ function setCursor(value) {
       getIdiomRangeValues();
 
     rangeLabel =
-      `イディオムNo.` +
+      `表現集No.` +
       `${range.startNo}〜` +
       `${range.endNo}`;
 
@@ -1142,7 +1113,9 @@ function setCursor(value) {
   }
 
   function resetActionButtons() {
-    el.checkBtn.disabled = true;
+    el.checkBtn.hidden = false;
+    el.checkBtn.disabled = false;
+    el.nextBtn.hidden = true;
     el.nextBtn.disabled = true;
     el.nextBtn.textContent =
       state.currentIndex === state.sessionItems.length - 1 ? "結果を見る" : "次へ";
@@ -1153,16 +1126,8 @@ function setCursor(value) {
     el.feedbackBox.innerHTML = "";
   }
 
-  function openIdiomForNoteIds(noteIds) {
-    const ids = Array.isArray(noteIds) ? noteIds : [];
-    if (!ids.length) return;
-
-    if (ids.length === 1) {
-      window.location.href = `idiom_quiz.html?noteId=${encodeURIComponent(ids[0])}`;
-      return;
-    }
-
-    window.location.href = `idiom_quiz.html?noteIds=${encodeURIComponent(ids.join(","))}`;
+  function openIdiomForNoteIds(ids) {
+    if (ids.length) window.location.href = 'expression_study.html?expressions=' + encodeURIComponent(ids.join(','));
   }
 
   function updateJumpIdiomButton(question) {
@@ -1193,7 +1158,9 @@ function setCursor(value) {
     updateJumpIdiomButton(question);
 
     const choices = getChoices(question);
-
+    question.shownChoices = choices;
+    el.choicesBox.classList.toggle('long', choices.some(c => c.length > 22));
+    window.scrollTo(0, 0);
     choices.forEach(function (choiceText, index) {
   const btn = document.createElement("button");
   btn.type = "button";
@@ -1208,13 +1175,7 @@ function setCursor(value) {
     if (state.answered) return;
 
     state.selectedChoice = choiceText;
-    el.checkBtn.disabled = false;
-
-    Array.from(el.choicesBox.querySelectorAll("button")).forEach(function (otherBtn) {
-      otherBtn.classList.remove("selected");
-    });
-
-    btn.classList.add("selected");
+    checkAnswer();
   });
 
   el.choicesBox.appendChild(btn);
@@ -1224,202 +1185,6 @@ function setCursor(value) {
       speak(question.a);
     }
   }
-
-function getRelatedIdioms(question) {
-  if (!question) return [];
-
-  const noteIds = getQuestionNoteIds(question);
-  if (!noteIds.length) return [];
-
-  const result = IDIOM_DATA.filter(function (idiom) {
-    const idiomNoteIds = normalizeStringArray(
-      idiom.noteIds || idiom.noteId
-    )
-      .map(normalizeNoteId)
-      .filter(Boolean);
-
-    return idiomNoteIds.some(function (noteId) {
-      return noteIds.includes(noteId);
-    });
-  });
-
-  // 同じ表現が重複していた場合に備えて除去
-  const seen = new Set();
-
-  return result.filter(function (idiom) {
-    const key =
-      String(idiom.expression || "")
-        .trim()
-        .toLowerCase();
-
-    if (!key || seen.has(key)) {
-      return false;
-    }
-
-    seen.add(key);
-    return true;
-  });
-}
-
-
-function normalizePhraseForMatch(text) {
-  return String(text || "")
-    .toLowerCase()
-    .replace(/[’‘]/g, "'")
-    .replace(/[“”"]/g, "")
-    .replace(/[.,!?;:()[\]{}]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-
-function getIdiomMatchScore(idiom, question) {
-  if (!idiom || !question) return 0;
-
-  const expression =
-    normalizePhraseForMatch(idiom.expression);
-
-  const pointA =
-    normalizePhraseForMatch(question.pointA);
-
-  const pointB =
-    normalizePhraseForMatch(question.pointB);
-
-  if (!expression) return 0;
-
-  // 完全に含まれている場合は最優先
-  if (
-    pointA.includes(expression) ||
-    pointB.includes(expression)
-  ) {
-    return 100;
-  }
-
-  /*
-    too ... to do
-    have difficulty doing
-    ask A for B
-    のような抽象表現にもある程度対応する。
-  */
-  const ignoreWords = new Set([
-    "a",
-    "b",
-    "s",
-    "do",
-    "doing",
-    "one",
-    "ones",
-    "one's",
-    "someone",
-    "something",
-    "the",
-    "to"
-  ]);
-
-  const tokens = expression
-    .replace(/\.\.\./g, " ")
-    .split(/\s+/)
-    .map(function (token) {
-      return token.replace(/[^a-z']/g, "");
-    })
-    .filter(function (token) {
-      return (
-        token &&
-        token.length >= 2 &&
-        !ignoreWords.has(token)
-      );
-    });
-
-  if (!tokens.length) return 0;
-
-  const target = `${pointA} ${pointB}`;
-
-  let hit = 0;
-
-  tokens.forEach(function (token) {
-    if (target.includes(token)) {
-      hit += 1;
-    }
-  });
-
-  return hit / tokens.length;
-}
-
-
-function splitRelatedIdioms(question) {
-  const relatedIdioms =
-    getRelatedIdioms(question);
-
-  if (!relatedIdioms.length) {
-    return {
-      primary: [],
-      secondary: []
-    };
-  }
-
-  const scored = relatedIdioms
-    .map(function (idiom, index) {
-      return {
-        idiom: idiom,
-        score: getIdiomMatchScore(
-          idiom,
-          question
-        ),
-        index: index
-      };
-    })
-    .sort(function (a, b) {
-      if (b.score !== a.score) {
-        return b.score - a.score;
-      }
-
-      return a.index - b.index;
-    });
-
-  /*
-    問題文の pointA / pointB と
-    実際に対応している表現を主表現とする。
-  */
-  let primary = scored
-    .filter(function (entry) {
-      return entry.score >= 0.6;
-    })
-    .slice(0, 2)
-    .map(function (entry) {
-      return entry.idiom;
-    });
-
-  /*
-    自動判定できなかった場合でも、
-    noteId が一致している先頭2件を詳しく表示。
-  */
-  if (!primary.length) {
-    primary = scored
-      .slice(0, 2)
-      .map(function (entry) {
-        return entry.idiom;
-      });
-  }
-
-  const primaryIds = new Set(
-    primary.map(function (idiom) {
-      return idiom.id;
-    })
-  );
-
-  const secondary = scored
-    .map(function (entry) {
-      return entry.idiom;
-    })
-    .filter(function (idiom) {
-      return !primaryIds.has(idiom.id);
-    });
-
-  return {
-    primary: primary,
-    secondary: secondary
-  };
-}
 
 
 function buildParaphrasePointHtml(question) {
@@ -1500,163 +1265,21 @@ function buildParaphrasePointHtml(question) {
 }
 
 
-function buildPrimaryIdiomCard(idiom) {
-  if (!idiom) return "";
-
-  const paraphraseText =
-    Array.isArray(idiom.paraphraseTo) &&
-    idiom.paraphraseTo.length
-      ? idiom.paraphraseTo.join(" / ")
-      : "";
-
-  const antonymText =
-    Array.isArray(idiom.antonyms) &&
-    idiom.antonyms.length
-      ? idiom.antonyms.join(" / ")
-      : "";
-
-  return `
-    <div class="relatedIdiomCard">
-
-      <div class="relatedIdiomExpression">
-        ${escapeHtml(idiom.expression || "")}
-      </div>
-
-      ${
-        idiom.ja
-          ? `
-            <div class="relatedIdiomJa">
-              ${escapeHtml(idiom.ja)}
-            </div>
-          `
-          : ""
-      }
-
-      ${
-        paraphraseText
-          ? `
-            <div class="relatedIdiomSub">
-              <span>同義表現</span>
-              ${escapeHtml(paraphraseText)}
-            </div>
-          `
-          : ""
-      }
-
-      ${
-        antonymText
-          ? `
-            <div class="relatedIdiomSub">
-              <span>反意表現</span>
-              ${escapeHtml(antonymText)}
-            </div>
-          `
-          : ""
-      }
-
-      ${
-        idiom.note
-          ? `
-            <div class="relatedIdiomNote">
-              ${escapeHtml(idiom.note)}
-            </div>
-          `
-          : ""
-      }
-
-    </div>
-  `;
-}
-
-
-function buildSecondaryIdiomHtml(idioms) {
-  if (!Array.isArray(idioms) || !idioms.length) {
-    return "";
+  function buildRelatedIdiomsHtml(question) {
+    const ids = getQuestionNoteIds(question);
+    if (!ids.length) return '';
+    return '<div class="feedbackLabel">関連表現</div>' + ids.map(id => {
+      const e = byExpression.get(id);
+      return `<a class="expr11" href="expression_study.html?expressions=${encodeURIComponent(id)}" target="_blank" rel="noopener">
+        <strong>No.${e.displayNo}　${escapeHtml(e.displayExpression)}</strong>
+        <span>${escapeHtml(e.displayMeaning)}</span><small>表現集で確認 ↗</small></a>`;
+    }).join('');
   }
-
-  return `
-    <div class="relatedIdiomSecondary">
-
-      <div class="relatedIdiomSecondaryTitle">
-        その他の関連表現
-      </div>
-
-      <div class="relatedIdiomChips">
-
-        ${idioms.map(function (idiom) {
-          return `
-            <div class="relatedIdiomChip">
-              <span class="relatedIdiomChipEn">
-                ${escapeHtml(
-                  idiom.expression || ""
-                )}
-              </span>
-
-              ${
-                idiom.ja
-                  ? `
-                    <span class="relatedIdiomChipJa">
-                      ${escapeHtml(idiom.ja)}
-                    </span>
-                  `
-                  : ""
-              }
-            </div>
-          `;
-        }).join("")}
-
-      </div>
-
-    </div>
-  `;
-}
-
-
-function buildRelatedIdiomsHtml(question) {
-  const groups =
-    splitRelatedIdioms(question);
-
-  if (
-    !groups.primary.length &&
-    !groups.secondary.length
-  ) {
-    return "";
-  }
-
-  return `
-    <div class="relatedIdiomExplanation">
-
-      <div class="feedbackLabel relatedIdiomHeading">
-        関連する重要表現
-      </div>
-
-      ${
-        groups.primary.length
-          ? `
-            <div class="relatedIdiomList">
-              ${groups.primary
-                .map(buildPrimaryIdiomCard)
-                .join("")}
-            </div>
-          `
-          : ""
-      }
-
-      ${buildSecondaryIdiomHtml(
-        groups.secondary
-      )}
-
-    </div>
-  `;
-}
-
 
 function buildWrongChoiceMeaningsHtml(question) {
   if (!question) return "";
 
-  const choices = Array.isArray(question.choices)
-    ? question.choices
-    : [];
+  const choices = question.shownChoices || question.choices;
 
   const choiceJa = Array.isArray(question.choiceJa)
     ? question.choiceJa
@@ -1670,7 +1293,7 @@ function buildWrongChoiceMeaningsHtml(question) {
     .map(function (choice, index) {
       return {
         choice: choice,
-        ja: choiceJa[index] || "",
+        ja: choiceJa[question.choices.indexOf(choice)] || "",
         selected:
           choice === state.selectedChoice
       };
@@ -1732,11 +1355,8 @@ function buildWrongChoiceMeaningsHtml(question) {
 }
 
   function buildFeedbackHtml(question, isCorrect) {
-  const completedB =
-    question.b.replace(
-      "( )",
-      question.answer
-    );
+  const completedB = escapeHtml(question.b).replace("( )",
+    '<strong class="answer11">' + escapeHtml(question.answer) + '</strong>');
 
   const pointHtml =
     buildParaphrasePointHtml(question);
@@ -1749,7 +1369,7 @@ function buildWrongChoiceMeaningsHtml(question) {
 
   return `
     <div class="feedbackStatus">
-      ${isCorrect ? "正解" : "不正解"}
+      ${isCorrect ? "正解" : state.selectedChoice === "わからない" ? "わからない" : "不正解"}
     </div>
 
     ${
@@ -1768,7 +1388,7 @@ function buildWrongChoiceMeaningsHtml(question) {
         : ""
     }
 
-    ${pointHtml}
+
 
     <div class="feedbackSentenceSection">
 
@@ -1777,7 +1397,7 @@ function buildWrongChoiceMeaningsHtml(question) {
       </div>
 
       <div class="feedbackText">
-        ${escapeHtml(completedB)}
+        ${completedB}
       </div>
 
       <div class="feedbackLabel">
@@ -1789,7 +1409,7 @@ function buildWrongChoiceMeaningsHtml(question) {
       </div>
 
     </div>
-
+    ${pointHtml}
     ${wrongChoiceHtml}
 
     ${idiomHtml}
@@ -1830,7 +1450,7 @@ function buildWrongChoiceMeaningsHtml(question) {
 
     const question = state.sessionItems[state.currentIndex];
     const isCorrect = state.selectedChoice === question.answer;
-    const noteIds = getQuestionNoteIds(question);
+
 
     state.answered = true;
     if (isCorrect) {
@@ -1845,8 +1465,7 @@ function buildWrongChoiceMeaningsHtml(question) {
   // 大問11の自動ニガテを1増やす
   incrementParaphraseWeak(question.id);
 
-  // 関連するイディオムにも弱点を連携
-  incrementIdiomWeakLinks(noteIds);
+
 }
 
 // 共通学習ログへ記録
@@ -1859,11 +1478,11 @@ if (typeof window.zenshoLogAdd === "function") {
       btn.disabled = true;
       btn.classList.remove("selected");
 
-      if (btn.textContent === question.answer) {
+      if (btn.dataset.choiceText === question.answer) {
         btn.classList.add("correct");
       }
 
-      if (!isCorrect && btn.textContent === state.selectedChoice) {
+      if (!isCorrect && btn.dataset.choiceText === state.selectedChoice) {
         btn.classList.add("wrong");
       }
     });
@@ -1874,6 +1493,7 @@ if (typeof window.zenshoLogAdd === "function") {
 
    state.results.push({
   id: question.id,
+  noteIds: question.noteIds,
   displayNo: question.displayNo,
   sourceId: question.sourceId || "",
   a: question.a,
@@ -1893,8 +1513,12 @@ if (typeof window.zenshoLogAdd === "function") {
   setCursor(nextCursor);
 }
 
-    el.checkBtn.disabled = true;
-    el.nextBtn.disabled = false;
+    el.checkBtn.hidden = true;
+    el.nextBtn.hidden = false;
+    setTimeout(() => { if (state.answered) el.nextBtn.disabled = false; }, 350);
+    if (el.feedbackBox.getBoundingClientRect().top > window.innerHeight - 180) {
+      el.feedbackBox.scrollIntoView({block: 'start'});
+    }
     el.nextBtn.textContent =
       state.currentIndex === state.sessionItems.length - 1 ? "結果を見る" : "次へ";
 
@@ -1928,7 +1552,7 @@ if (typeof window.zenshoLogAdd === "function") {
       div.innerHTML = `
         <div class="listTitle">第${index + 1}問</div>
         ${badges.length ? `<div>${badges.join("")}</div>` : ""}
-        <div class="listMeta">対応番号：${escapeHtml(noteIds.join(", ") || "なし")}</div>
+        <div class="listMeta">関連表現：${escapeHtml(labelFor(noteIds) || "なし")}</div>
         <div class="listMeta">上の文：${escapeHtml(item.a)}</div>
         <div class="listMeta">下の文：${escapeHtml(item.b)}</div>
         <div class="listMeta">正解：${escapeHtml(item.answer)}</div>
@@ -1940,7 +1564,7 @@ if (typeof window.zenshoLogAdd === "function") {
             ${manualWeak ? "苦手解除" : "苦手に追加"}
           </button>
           <button type="button" data-action="go-idiom" data-note-ids="${escapeHtml(noteIds.join(","))}">
-            イディオム問題へ
+            表現集で確認
           </button>
         </div>
       `;
@@ -1972,7 +1596,7 @@ if (typeof window.zenshoLogAdd === "function") {
       div.innerHTML = `
         <div class="listTitle">苦手 ${index + 1}</div>
         <div>${badges.join("")}</div>
-        <div class="listMeta">対応番号：${escapeHtml(noteIds.join(", ") || "なし")}</div>
+        <div class="listMeta">関連表現：${escapeHtml(labelFor(noteIds) || "なし")}</div>
         <div class="listMeta">上の文：${escapeHtml(item.a)}</div>
         <div class="listMeta">下の文：${escapeHtml(item.b)}</div>
         <div class="listMeta">正解：${escapeHtml(item.answer)}</div>
@@ -1984,7 +1608,7 @@ if (typeof window.zenshoLogAdd === "function") {
             ${item.manualWeak ? "苦手解除" : "苦手に追加"}
           </button>
           <button type="button" data-action="go-idiom" data-note-ids="${escapeHtml(noteIds.join(","))}">
-            イディオム問題へ
+            表現集で確認
           </button>
         </div>
       `;
@@ -2002,7 +1626,7 @@ if (typeof window.zenshoLogAdd === "function") {
         <div class="paraSummaryTitleWrap">
           <div class="paraSummaryNo">第${item.displayNo}問</div>
           <div class="paraSummaryStatus ${item.correct ? "ok" : "ng"}">
-            ${item.correct ? "○ 正解" : "× 不正解"}
+            ${item.correct ? "○ 正解" : item.selectedChoice === "わからない" ? "わからない" : "× 不正解"}
           </div>
         </div>
       </div>
@@ -2040,6 +1664,8 @@ if (typeof window.zenshoLogAdd === "function") {
           <div class="paraSummaryValue">${escapeHtml(item.ja || "")}</div>
         </div>
       </div>
+      ${buildRelatedIdiomsHtml(item)}
+
 
       <details class="paraSummaryDetails">
         <summary>解説を見る</summary>
@@ -2057,7 +1683,11 @@ if (typeof window.zenshoLogAdd === "function") {
   const rate = total ? Math.round((state.score / total) * 100) : 0;
 
   el.summaryLine.textContent = `${state.score} / ${total} 問正解`;
-  el.summarySub.textContent = `出題順：${modeLabel(state.mode)} / 正答率：${rate}%`;
+  const unknown = wrongItems.filter(item => item.selectedChoice === 'わからない').length;
+  el.summarySub.textContent = `正答率 ${rate}% ／ 不正解 ${wrongItems.length - unknown}問 ／ わからない ${unknown}問`;
+  const retry = document.getElementById('retryWrong');
+  retry.hidden = !wrongItems.length;
+  retry.textContent = '不正解・わからないを解き直す（' + wrongItems.length + '問）';
 
   el.wrongList.innerHTML = "";
   el.askedList.innerHTML = "";
@@ -2116,7 +1746,7 @@ if (typeof window.zenshoLogAdd === "function") {
       getIdiomRangeValues();
 
     alert(
-      `イディオムNo.${range.startNo}〜` +
+      `表現集No.${range.startNo}〜` +
       `${range.endNo}に対応する` +
       `大問11問題がありません。`
     );
@@ -2353,7 +1983,9 @@ function handleKeyboardShortcut(event) {
     state.relatedNoteIds = [];
     const url = new URL(window.location.href);
     url.searchParams.delete("noteId");
+    url.searchParams.delete("expressions");
     url.searchParams.delete("noteIds");
+
     window.history.replaceState({}, "", url.toString());
     refreshRelatedParaphraseBox();
   }
@@ -2465,7 +2097,21 @@ function handleKeyboardShortcut(event) {
       renderWeakList();
     });
 
-    el.checkBtn.addEventListener("click", checkAnswer);
+    el.checkBtn.addEventListener('click', () => {
+      if (state.answered) return;
+      state.selectedChoice = 'わからない';
+      checkAnswer();
+    });
+    document.getElementById('retryWrong').addEventListener('click', () => {
+      const retry = state.sessionItems.filter((q, i) => !state.results[i].correct);
+      if (!retry.length) return;
+      resetSessionState();
+      state.mode = 'review';
+      state.sessionItems = retry;
+      state.lastSessionItems = retry.slice();
+      showBox('play');
+      renderQuestion();
+    });
     el.nextBtn.addEventListener("click", goNext);
 
     el.retryBtn.addEventListener("click", function () {
