@@ -1,6 +1,6 @@
 // Active learning-page time, stored locally in batches. No network timer.
 (()=>{'use strict';if(window.GoimonStudyTime||!window.ZenshoLearningLog)return;
-const L=ZenshoLearningLog,account=window.GOIMONProfiles?.account||'guest',page=location.pathname.split('/').pop(),map={'quiz.html':'quiz_enja','quiz_jaen.html':'quiz_jaen','audio_quiz.html':'audio_quiz','study.html':'study','accent.html':'accent','idiom_quiz.html':'idiom_quiz','sentence.html':'sentence','paraphrase_quiz.html':'paraphrase_quiz','reorder.html':'reorder','g2q11.html':'q11_grammar','listening.html':'listening','q7.html':'q7','q10.html':'q10','dialogue.html':'dialogue8'};
+const L=ZenshoLearningLog,account=window.GOIMONProfiles?.account||'guest',page=location.pathname.split('/').pop(),map={'quiz.html':'quiz_enja','quiz_jaen.html':'quiz_jaen','audio_quiz.html':'audio_quiz','study.html':'study','accent.html':'accent','idiom_quiz.html':'idiom_quiz','expression_study.html':'idiom_quiz','sentence.html':'sentence','paraphrase_quiz.html':'paraphrase_quiz','reorder.html':'reorder','g2q11.html':'q11_grammar','listening.html':'listening','q7.html':'q7','q10.html':'q10','dialogue.html':'dialogue8'};
 let category=map[page],level=L.getLevel(),active=false,last=Date.now(),touched=0,visible=!document.hidden;
 const batches=new Map(),dayOf=ms=>new Date(ms+9*3600000).toISOString().slice(0,10);
 function writable(){return (window.GOIMONProfiles?.account||'guest')===account&&(GOIMONProfiles.currentAccount()||'guest')===account&&(account==='guest'||window.GOIMONProfiles?.isWriter?.()!==false);}
