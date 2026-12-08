@@ -48,6 +48,12 @@
     meta.className='news-meta';date.dateTime=x.updatedAt;date.textContent=new Date(x.updatedAt).toLocaleDateString('ja-JP')+(x.updatedAt!==x.publishedAt?' 更新':'');label.className='news-new';label.textContent='未読';title.textContent=x.title;body.textContent=x.body;meta.append(date,label);summary.append(meta,title);detail.append(summary,body);if(x.id==='dungeon-open-20261123'){
      const entry=document.createElement('a');entry.href='dungeon/';entry.textContent='ダンジョンで遊ぶ';detail.append(entry);
     }
+    if(x.id==='expression-q11-20261208'){
+     for(const [href,text] of [['expression_study.html','まとまりで覚える英語表現集を開く'],['paraphrase_quiz.html','1級の大問11を解く']]){
+      const row=document.createElement('div'),entry=document.createElement('a');
+      entry.href=href;entry.textContent=text;row.append(entry);detail.append(row);
+     }
+    }
     if(x.id===firstAidNewsId)giftControls(detail);detail.addEventListener('toggle',()=>{if(detail.open)mark(x.id);});list.append(detail);
    }
   }paint();
