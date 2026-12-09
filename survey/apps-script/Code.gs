@@ -420,7 +420,7 @@ function sheet(){const id=PropertiesService.getScriptProperties().getProperty('S
 function letter(n){let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;}
 function setupSurvey(){
  const props=PropertiesService.getScriptProperties();
- let ss;if(props.getProperty('SURVEY_SHEET_ID'))ss=sheet();else{ss=SpreadsheetApp.create('GOIMON 2026年12月 利用者アンケート');props.setProperty('SURVEY_SHEET_ID',ss.getId());}
+ let ss;if(props.getProperty('SURVEY_SHEET_ID'))ss=sheet();else{ss=SpreadsheetApp.getActiveSpreadsheet();if(!ss)throw Error('本番用のスプレッドシートから拡張機能→Apps Scriptを開いて実行してください。');if(!ss.getName().includes('本番用')||ss.getName().includes('架空'))throw Error('本番用シートから実行してください。');const raw=ss.getSheetByName(NAMES[1]);if(!raw||raw.getLastRow()!==1)throw Error('初回接続は空の本番用シートに限ります。');props.setProperty('SURVEY_SHEET_ID',ss.getId());}
  return buildSurveySpreadsheet(ss);
 }
 function buildSurveySpreadsheet(ss){
@@ -451,7 +451,7 @@ function buildSurveySpreadsheet(ss){
  controls.forEach(([id,c,label],i)=>{const n=i*2+1,opts=['すべて',...SURVEY.questions.find(x=>x.id===id).options];dash.getRange(3,n,1,2).merge().setValue(label).setFontWeight('bold').setFontColor(dark);dash.getRange(4,n,1,2).merge().setValue(opts.includes(oldFilters[i])?oldFilters[i]:'すべて').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(opts,true).setAllowInvalid(false).build()).setBackground('#dcece1').setFontColor(dark);});
  dash.setRowHeight(4,36);
  const pref=range(col('pref')),prefectures='IFERROR(COUNTUNIQUE(FILTER('+pref+','+[range(2)+'<>""',pref+'<>""',pref+'<>"回答しない"',pref+'<>"その他・海外"',...filterTests].join(',')+')),0)';
- const kpis=[['対象回答数','='+total,'0'],['回答都道府県数','='+prefectures,'0'],['週4日以上の利用','=IF('+total+'=0,"—",('+hits('frequency',['6〜7日','4〜5日'])+')/'+total+')','0.0%'],['学習量が増えた','=IF('+total+'=0,"—",('+hits('change',['かなり増えた','少し増えた'])+')/'+total+')','0.0%'],['自校回答数（学校条件以外）','='+own,'0'],['他校回答数（学校条件以外）','='+other,'0'],['推奨度 NPS','=IF(('+validNps+')=0,"—",ROUND(100*(('+hits('recommend',['9','10'])+')-('+hits('recommend',['0','1','2','3','4','5','6'])+'))/('+validNps+'),1))','+0.0;-0.0;0.0'],['NPS 有効回答数','='+validNps,'0']];
+ const kpis=[['対象回答数','='+total,'0'],['回答都道府県数','=IF('+total+'=0,0,'+prefectures+')','0'],['週4日以上の利用','=IF('+total+'=0,"—",('+hits('frequency',['6〜7日','4〜5日'])+')/'+total+')','0.0%'],['学習量が増えた','=IF('+total+'=0,"—",('+hits('change',['かなり増えた','少し増えた'])+')/'+total+')','0.0%'],['自校回答数（学校条件以外）','='+own,'0'],['他校回答数（学校条件以外）','='+other,'0'],['推奨度 NPS','=IF(('+validNps+')=0,"—",ROUND(100*(('+hits('recommend',['9','10'])+')-('+hits('recommend',['0','1','2','3','4','5','6'])+'))/('+validNps+'),1))','+0.0;-0.0;0.0'],['NPS 有効回答数','='+validNps,'0']];
  kpis.forEach(([label,formula,fmt],i)=>{const r=i<4?6:9,c=(i%4)*2+1;dash.getRange(r,c,1,2).merge().setValue(label).setBackground(pale).setFontColor(dark).setFontSize(10).setFontWeight('bold').setWrap(true);dash.getRange(r+1,c,1,2).merge().setFormula(formula).setBackground(pale).setFontColor(dark).setFontWeight('bold').setFontSize(23).setNumberFormat(fmt);});
  dash.setRowHeight(7,42);dash.setRowHeight(10,42);
  dash.getRange('A11:H11').merge().setValue('NPS＝9–10点の割合 − 0–6点の割合。「わからない」は除外。少数回答の解釈には注意。').setFontColor(muted).setFontSize(10);
