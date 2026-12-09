@@ -434,7 +434,7 @@ function setupSurvey(){
  const dash=tabs[0],dref="'"+NAMES[0]+"'!",controls=[['school','A','在籍校'],['grade','C','学年'],['level','E','目標級'],['pref','G','都道府県']];
  const oldFilters=controls.map(([,c])=>dash.getRange(c+'4').getDisplayValue());
  const selection=c=>dref+'$'+c+'$4';
- function reset(tab){tab.getCharts().forEach(c=>tab.removeChart(c));if(tab.getFilter())tab.getFilter().remove();tab.getBandings().forEach(b=>b.remove());tab.getRange(1,1,tab.getMaxRows(),tab.getMaxColumns()).breakApart();tab.clear();tab.setConditionalFormatRules([]);tab.setHiddenGridlines(true);}
+ function reset(tab){tab.getCharts().forEach(c=>tab.removeChart(c));if(tab.getFilter())tab.getFilter().remove();tab.getBandings().forEach(b=>b.remove());tab.getRange(1,1,tab.getMaxRows(),tab.getMaxColumns()).breakApart();tab.clear();tab.setFrozenRows(0);tab.setFrozenColumns(0);tab.setConditionalFormatRules([]);tab.setHiddenGridlines(true);}
  function title(tab,a,t){tab.getRange(a).merge().setValue(t).setBackground(dark).setFontColor('white').setFontWeight('bold').setFontSize(13).setVerticalAlignment('middle');}
  function header(tab,a){tab.getRange(a).setBackground(green).setFontColor('white').setFontWeight('bold').setWrap(true).setVerticalAlignment('middle');}
  function count(extra=[],skipSchool=false){const args=[range(2),'"<>"'];for(const [id,c] of controls){if(skipSchool&&id==='school')continue;args.push(range(col(id)),'IF('+selection(c)+'="すべて","<>",'+selection(c)+')');}for(const [r,v] of extra)args.push(r,v);return 'COUNTIFS('+args.join(',')+')';}
@@ -467,11 +467,11 @@ function setupSurvey(){
    index[q.id]={tab:NAMES[Number(idx)],first,last:rows.length+2};blocks.push([first,rows.length+2]);
   }
   if(tab.getMaxRows()<rows.length+2)tab.insertRowsAfter(tab.getMaxRows(),rows.length+2-tab.getMaxRows());
-  tab.getRange(3,1,rows.length,8).setValues(rows);header(tab,'A3:H3');tab.setRowHeight(3,35);tab.setFrozenRows(3);tab.setFrozenColumns(2);tab.setColumnWidth(1,320);tab.setColumnWidth(2,260);tab.setColumnWidths(3,6,100);tab.getRange(4,1,rows.length-1,8).setWrap(true).setVerticalAlignment('middle');tab.setRowHeights(4,rows.length-1,43);
+  tab.getRange(3,1,rows.length,8).setValues(rows);header(tab,'A3:H3');tab.setRowHeight(3,35);tab.setFrozenRows(3);tab.setColumnWidth(1,320);tab.setColumnWidth(2,260);tab.setColumnWidths(3,6,100);tab.getRange(4,1,rows.length-1,8).setWrap(true).setVerticalAlignment('middle');tab.setRowHeights(4,rows.length-1,43);
   for(const [i,[first,last]] of blocks.entries())tab.getRange(first,1,last-first+1,8).setBackground(i%2?pale:'#ffffff');
   for(const c of [4,6,8])tab.getRange(4,c,rows.length-1,1).setNumberFormat('0.0%');
   tab.getRange(3,1,rows.length,8).createFilter();
-  tab.setConditionalFormatRules([4,6,8].map(c=>SpreadsheetApp.newConditionalFormatRule().setGradientMinpoint('#ffffff').setGradientMaxpoint('#92c3a7').setRanges([tab.getRange(4,c,rows.length-1,1)]).build()));
+  tab.setConditionalFormatRules([4,6,8].map(c=>SpreadsheetApp.newConditionalFormatRule().setGradientMinpointWithValue('#ffffff',SpreadsheetApp.InterpolationType.NUMBER,'0').setGradientMaxpointWithValue('#92c3a7',SpreadsheetApp.InterpolationType.NUMBER,'1').setRanges([tab.getRange(4,c,rows.length-1,1)]).build()));
  }
  function rank(id,r,c,label,limit,excluded=[]){
   const x=index[id],tab="'"+x.tab+"'!",labels=tab+'B'+x.first+':B'+x.last,nums=tab+'C'+x.first+':C'+x.last,pcts=tab+'D'+x.first+':D'+x.last;
