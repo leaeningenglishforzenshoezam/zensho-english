@@ -14,7 +14,7 @@ export async function addNotice(dialog,day){await config();if(!active()||complet
  section.style.cssText='padding:12px;margin:0 0 14px;border:1px solid #b4cbb4;border-radius:12px;background:#eff6e9;color:#234333;text-align:center';
  const title=document.createElement('strong');title.textContent='期間限定｜ゴイモン改善アンケート';
  const p=document.createElement('p');p.style.cssText='margin:6px 0;color:#234333';p.textContent='12/18まで・約5分・回答は任意';
- const reward=document.createElement('p');reward.style.cssText='margin:6px 0;font-weight:bold;color:#805700';reward.textContent='回答後にほしのかけら10個プレゼント！';
+ const reward=document.createElement('p');reward.style.cssText='margin:6px 0;font-weight:bold;color:#805700';reward.append('回答後に',document.createElement('wbr'));const rewardText=document.createElement('span');rewardText.style.display='inline-block';rewardText.textContent='ほしのかけら10個プレゼント！';reward.append(rewardText);
  const link=document.createElement('a');link.href=surveyURL;link.textContent='アンケートに回答する';link.style.cssText='display:block;padding:10px;border-radius:8px;color:white;background:#286b59;text-decoration:none;font-weight:bold';
  section.append(title,p,reward,link);dialog.prepend(section);
 }
