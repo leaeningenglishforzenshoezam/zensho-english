@@ -421,6 +421,9 @@ function letter(n){let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math
 function setupSurvey(){
  const props=PropertiesService.getScriptProperties();
  let ss;if(props.getProperty('SURVEY_SHEET_ID'))ss=sheet();else{ss=SpreadsheetApp.create('GOIMON 2026年12月 利用者アンケート');props.setProperty('SURVEY_SHEET_ID',ss.getId());}
+ return buildSurveySpreadsheet(ss);
+}
+function buildSurveySpreadsheet(ss){
  ss.setSpreadsheetTimeZone('Asia/Tokyo');
  const tabs=NAMES.map(n=>ss.getSheetByName(n)||ss.insertSheet(n)),raw=tabs[1],cs=columns();
  if(raw.getMaxColumns()<cs.length)raw.insertColumnsAfter(raw.getMaxColumns(),cs.length-raw.getMaxColumns());
@@ -496,5 +499,35 @@ function setupSurvey(){
  comments.getRange('A3').setFormula('=IFERROR(FILTER({'+[col('school'),col('grade'),col('level'),col('comment')].map(range).join(',')+'},'+range(col('comment'))+'<>"",'+filterTests.join(',')+'),"")');comments.setColumnWidths(1,3,130);comments.setColumnWidth(4,550);comments.getRange('D3:D').setWrap(true);comments.setFrozenRows(2);
  ss.setActiveSheet(dash);ss.moveActiveSheet(1);SpreadsheetApp.flush();console.log(ss.getUrl());return ss.getUrl();
 }
+
+// Test data is generated locally and never written to the production sheet.
+function serializeSurveyRow(id,a,at){
+ const safe=s=>typeof s==='string'&&/^[\s]*[=+\-@]/.test(s)?"'"+s:s;
+ return columns().map(c=>c.id==='timestamp'?at:c.id==='id'?id:c.option!==undefined?Number(a[c.id].includes(c.option)):c.row!==undefined?a[c.id][c.row]:safe(a[c.id]));
+}
+function demoAnswers(i){
+ const a={};
+ for(const [n,q] of SURVEY.questions.entries()){
+  const v=i*17+n*13;
+  if(q.type==='text'){a[q.id]=i%4===0?['【架空】苦手な問題の解説がほしい','【架空】通学中に単語を覚えられる','【架空】ダンジョンで何度も挑戦した'][Math.floor(i/4)%3]:'';}
+  else if(q.type==='matrix')a[q.id]=q.rows.map((_,r)=>q.options[(v+r*7+Math.floor(i/5))%q.options.length]);
+  else if(q.type==='multi'){const opts=q.options.filter(o=>o!==q.exclusive);a[q.id]=q.exclusive&&i%13===0?[q.exclusive]:Array.from({length:Math.min(q.max||3,opts.length,1+i%3)},(_,j)=>opts[(v+j)%opts.length]);}
+  else a[q.id]=q.options[(v+Math.floor(i/4))%q.options.length];
+ }
+ a.school=i<24?'はい':i<58?'いいえ':'回答しない';
+ a.pref=i<24?'奈良県':['大阪府','兵庫県','愛知県','東京都','福岡県','奈良県','静岡県','北海道'][i%8];
+ a.grade=['高校1年生','高校2年生','高校3年生'][i%3];
+ a.level=i%3===0?'全商英検1級':'全商英検2級';
+ return validateAnswers(a);
+}
+function setupSurveyDemo(){
+ const ss=SpreadsheetApp.create('【架空データ・確認専用】GOIMON アンケート分析');
+ const url=buildSurveySpreadsheet(ss),raw=ss.getSheetByName(NAMES[1]);
+ const rows=Array.from({length:60},(_,i)=>serializeSurveyRow('demo-'+String(i+1).padStart(3,'0'),demoAnswers(i),new Date(Date.UTC(2026,11,9,0,i))));
+ raw.getRange(2,1,rows.length,columns().length).setValues(rows);
+ ss.getSheetByName(NAMES[0]).getRange('A1').setValue('【架空データ】GOIMON アンケート分析');
+ SpreadsheetApp.flush();console.log('確認専用（本番とは別）: '+url);return url;
+}
+
 function result(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
-function doPost(e){let lock;try{if(!e||!e.postData||e.postData.contents.length>24000)return result({ok:false,error:'invalid'});const p=JSON.parse(e.postData.contents);if(p.survey!==SURVEY.id||p.consent!==true||typeof p.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.id))return result({ok:false,error:'invalid'});const a=validateAnswers(p.answers);lock=LockService.getScriptLock();lock.waitLock(15000);const raw=sheet().getSheetByName(NAMES[1]);const last=raw.getLastRow();if(last>1&&raw.getRange(2,2,last-1,1).createTextFinder(p.id).matchEntireCell(true).findNext())return result({ok:true,survey:SURVEY.id,id:p.id});if(Date.now()<Date.parse(SURVEY.start)||Date.now()>=Date.parse(SURVEY.end))return result({ok:false,error:'closed'});const safe=s=>typeof s==='string'&&/^[\s]*[=+\-@]/.test(s)?"'"+s:s;const values=columns().map(c=>c.id==='timestamp'?new Date():c.id==='id'?p.id:c.option!==undefined?Number(a[c.id].includes(c.option)):c.row!==undefined?a[c.id][c.row]:safe(a[c.id]));raw.appendRow(values);SpreadsheetApp.flush();return result({ok:true,survey:SURVEY.id,id:p.id});}catch(err){return result({ok:false,error:'invalid_or_unavailable'});}finally{if(lock&&lock.hasLock())lock.releaseLock();}}
+function doPost(e){let lock;try{if(!e||!e.postData||e.postData.contents.length>24000)return result({ok:false,error:'invalid'});const p=JSON.parse(e.postData.contents);if(p.survey!==SURVEY.id||p.consent!==true||typeof p.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.id))return result({ok:false,error:'invalid'});const a=validateAnswers(p.answers);lock=LockService.getScriptLock();lock.waitLock(15000);const raw=sheet().getSheetByName(NAMES[1]);const last=raw.getLastRow();if(last>1&&raw.getRange(2,2,last-1,1).createTextFinder(p.id).matchEntireCell(true).findNext())return result({ok:true,survey:SURVEY.id,id:p.id});if(Date.now()<Date.parse(SURVEY.start)||Date.now()>=Date.parse(SURVEY.end))return result({ok:false,error:'closed'});const values=serializeSurveyRow(p.id,a,new Date());raw.appendRow(values);SpreadsheetApp.flush();return result({ok:true,survey:SURVEY.id,id:p.id});}catch(err){return result({ok:false,error:'invalid_or_unavailable'});}finally{if(lock&&lock.hasLock())lock.releaseLock();}}
