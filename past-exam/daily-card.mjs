@@ -1,3 +1,4 @@
+import { addNotice } from '../survey/entry.mjs';
 import { countdown, today, currentLevel, readRecords, summarize, displayNumber, studyToday, minutesGoal } from './records.mjs';
 
 const recordURL = new URL('../past-exam.html', import.meta.url);
@@ -59,6 +60,7 @@ function showDailyCard() {
   if (!document.querySelector('link[href="' + css.href + '"]')) document.head.append(css);
   document.body.append(dialog);
   dialog.showModal();
+  addNotice(dialog,day).catch(()=>{});
   activeDialog = dialog;
   presentedDay = day;
 }

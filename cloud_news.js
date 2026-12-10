@@ -54,6 +54,7 @@
       entry.href=href;entry.textContent=text;row.append(entry);detail.append(row);
      }
     }
+    if(x.id==='survey-dec2026')import('./survey/entry.mjs').then(m=>m.newsControl(detail)).catch(()=>{});
     if(x.id===firstAidNewsId)giftControls(detail);detail.addEventListener('toggle',()=>{if(detail.open)mark(x.id);});list.append(detail);
    }
   }paint();

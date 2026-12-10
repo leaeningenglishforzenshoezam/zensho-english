@@ -8,6 +8,8 @@ on:
       - 'goimon-items/runtime.mjs'
       - 'quest_chapter1.html'
       - 'tests/tutorial-gifts*'
+      - 'tests/survey-reward.test.cjs'
+      - 'survey/**'
       - 'cloud-worker/src/economy_gift.js'
       - '.github/workflows/tutorial-gifts-checks.yml'
   workflow_dispatch:
@@ -15,7 +17,7 @@ permissions:
   contents: read
 jobs:
   tutorial:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +25,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --prefix cloud-worker --ignore-scripts --omit=dev
-      - run: node --test tests/tutorial-gifts.test.cjs tests/quest-tutorial.test.cjs cloud-worker/tests/economy-gift.test.js tests/quest-restart-policy.test.cjs tests/quest-companion-setup.test.cjs tests/first-aid-skill.test.cjs tests/first-aid-universal.test.cjs
+      - run: node --test tests/survey-reward.test.cjs tests/tutorial-gifts.test.cjs tests/quest-tutorial.test.cjs cloud-worker/tests/economy-gift.test.js tests/quest-restart-policy.test.cjs tests/quest-companion-setup.test.cjs tests/first-aid-skill.test.cjs tests/first-aid-universal.test.cjs
       - run: npm install --no-save playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/tutorial-gifts-browser.cjs

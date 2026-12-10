@@ -1,0 +1,25 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {webcrypto,createHash}=require('node:crypto');
+test('survey reward accepts the configured digest once and rejects invalid or expired requests',async()=>{
+ const win={},state={shop:{stars:100,claims:{}}};
+ new Function('window',fs.readFileSync('survey/config.js','utf8'))(win);
+ const code='TEST-2026';
+ win.GOIMON_SURVEY_CODE_HASH=createHash('sha256').update(code).digest('hex');
+ win.GOIMON_SURVEY_FORM_URL='https://forms.gle/Test123';
+ let now=Date.parse('2026-12-10T12:00:00+09:00');
+ const clock={now:()=>now,parse:Date.parse};
+ const storage={getItem:()=>null};
+ const store={readShared:()=>({state}),project:s=>s,commitShared:()=>{},readState:()=>state};
+ new Function('window','GOIMONProfiles','localStorage','GOIMONStorage','GoimonItemStore','navigator','Date','crypto','TextEncoder',fs.readFileSync('goimon-items/shop.js','utf8'))(win,{account:'guest'},storage,storage,store,{locks:{request:async(_,fn)=>fn()}},clock,webcrypto,TextEncoder);
+ await assert.rejects(win.GoimonShop.claimSurveyDec2026('WRONG'));
+ assert.equal(state.shop.stars,100);
+ assert.equal(await win.GoimonShop.claimSurveyDec2026(' test-2026 '),10);
+ assert.equal(state.shop.stars,110);
+ assert.equal(await win.GoimonShop.claimSurveyDec2026(code),0);
+ assert.equal(state.shop.stars,110);
+ now=Date.parse('2026-12-19T00:00:00+09:00');
+ await assert.rejects(win.GoimonShop.claimSurveyDec2026(code));
+ assert.equal(state.shop.stars,110);
+});
