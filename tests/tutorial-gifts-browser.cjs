@@ -25,7 +25,7 @@ for(const width of [390,1280]){
  await p.reload();await p.getByRole('button',{name:'この装備を相棒に装着',exact:true}).click();await p.locator('#tutorial-rewards-guide').waitFor({state:'visible'});
  assert((await p.locator('#tutorial-rewards-guide').innerText()).includes('デイリーミッションをクリア'));assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  const inventory=await p.evaluate(()=>GoimonItemStore.readState(GOIMONStorage,'1'));assert.equal(inventory.owned.gear[id],1);assert.equal(inventory.owned.skills.N_first_aid_gift,1);
- assert.equal((await p.evaluate(()=>GoimonChapter1.snapshot())).gear,id);await p.getByRole('button',{name:'冒険へ進む',exact:true}).click();await p.reload();assert.equal((await p.evaluate(()=>GoimonChapter1.snapshot())).tutorial.guideSeen,true);
+ assert.equal((await p.evaluate(()=>GoimonChapter1.snapshot())).gear,id);await p.getByRole('button',{name:'冒険へ進む',exact:true}).click();await p.reload();await p.waitForFunction(()=>window.GoimonChapter1?.snapshot()?.tutorial?.guideSeen===true);assert.equal((await p.evaluate(()=>GoimonChapter1.snapshot())).tutorial.guideSeen,true);
  assert.deepEqual(errors,[]);console.log('PASS '+width+'px: draw/equip/recovery/reload/equipment persistence/guide');await ctx.close();
 }
 }finally{await browser?.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});
