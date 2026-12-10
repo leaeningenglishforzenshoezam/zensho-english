@@ -74,3 +74,53 @@
  .homePage:has(.bottomSheet.open) .journey-nav,.homePage:has(.bottomSheet.show) .journey-nav,.homePage:has(.bottomSheet[aria-hidden="false"]) .journey-nav,.homePage:has(dialog[open]) .journey-nav { visibility:hidden; }
  .journey-adventure-grid svg { width:20px; height:20px; }
 }
+
+/* Compact homepage: concept first, one-row grade switch, learning inside the partner card. */
+.homePage .wrap.homeWrap { padding-top:14px; }
+.homePage .homeWrap .homeLevelCard { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0; margin:0 0 10px; background:transparent; border:0; box-shadow:none; }
+.homePage .homeWrap .homeLevelCard .levelTitle { flex:0 0 auto; margin:0; font-size:13px; color:#365b49; }
+.homePage .homeWrap .homeLevelCard .levelRow { flex:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; padding:3px; border-radius:12px; border:1px solid #c6d5c9; background:#e7eee4; }
+.homePage .homeWrap .homeLevelCard .levelBtn { width:auto; margin:0; min-height:44px; padding:6px 10px; border:0; border-radius:9px; font:inherit; font-size:14px; font-weight:700; color:#365b49; background:transparent; box-shadow:none; }
+.homePage .homeWrap .homeLevelCard .levelBtn.active { color:#fff; background:#245c46; }
+.homePage .homeWrap #currentLevelInfo { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.journey-intro { margin:0 0 12px; }
+.journey-intro h2 { font-weight:800; letter-spacing:.045em; }
+.journey-intro p { margin:3px 0 10px; }
+.journey-steps li { white-space:normal; text-align:center; line-height:1.35; font-size:clamp(11px,2.9vw,14px); }
+.homePage .homeWrap .goimonHomeCard { padding:12px 14px; background:radial-gradient(ellipse at 78% 15%,#fbf6dc 0%,transparent 43%),linear-gradient(150deg,#eff5ec,#d8e8d9); }
+.homePage .homeWrap .goimonHomeSub { display:none; }
+.homePage .homeWrap .goimonHomeHead { margin:0 0 2px; }
+.homePage .homeWrap .goimonHomeTitle { font-size:12px; font-weight:800; letter-spacing:.06em; }
+.homePage .homeWrap .goimonStageBadge { min-width:0; border-radius:999px; padding:4px 9px; }
+.homePage .homeWrap .goimonStageBadgeValue { margin:0; }
+.homePage .homeWrap .goimonHomeMain { gap:8px; }
+.homePage .homeWrap .goimonHomeImageWrap { background:radial-gradient(ellipse at 50% 87%,#a5c0a7 0%,transparent 52%); }
+.homePage .homeWrap .goimonHomeProgressHead { gap:5px; align-items:flex-end; }
+.homePage .homeWrap .goimonHomeProgressText { line-height:1.4; }
+.homePage .homeWrap .journey-start { margin:7px 0 2px; }
+.homePage .homeWrap .journey-primary { min-height:52px; padding:8px 12px; }
+.homePage .homeWrap .journey-primary strong { font-size:16px; }
+.homePage .homeWrap .journey-quick { margin-top:6px; gap:6px; }
+.homePage .homeWrap .journey-quick a { background:#f9fcf7; }
+.homePage .homeWrap .journey-advice { margin:3px 0 0; color:#365b49; }
+.homePage .homeWrap .journey-advice summary { display:flex; align-items:center; gap:6px; min-height:44px; cursor:pointer; font-size:12px; font-weight:700; list-style:none; }
+.homePage .homeWrap .journey-advice summary::-webkit-details-marker { display:none; }
+.homePage .homeWrap .journey-advice summary::before { content:'›'; font-size:18px; line-height:1; }
+.homePage .homeWrap .journey-advice[open] summary::before { transform:rotate(90deg); }
+.homePage .homeWrap .goimonHomeSpeech { grid-template-columns:minmax(0,1fr); margin:0 0 6px; }
+.homePage .homeWrap .goimonHomeActions { margin:0; }
+.homePage .homeWrap .goimonHomeActions #openGoimonSheetBtn { flex:0 1 auto; }
+.homePage .homeWrap .goimonHomeActions #evolutionNoticeBtn:not(.hidden) { flex:1 1 120px; }
+.management-page .management-main .journey-start { display:none; }
+.management-page .management-main .journey-advice summary { cursor:pointer; font-weight:700; }
+.journey-adventure-grid a { min-height:64px; }
+.journey-primary:active,.journey-quick a:active,.journey-adventure a:active,.journey-nav a:active { filter:brightness(.93); }
+@media (min-width:601px) {
+ .homePage .homeWrap .homeLevelCard { max-width:480px; margin:0 auto 12px; }
+}
+@media (max-width:600px) {
+ .homePage .wrap.homeWrap { padding:10px 12px 18px; }
+ .homePage .homeWrap .goimonHomeCard { padding:10px 12px; }
+ .homePage .homeWrap .goimonHomeMain { grid-template-columns:minmax(0,1fr) 96px; }
+ .homePage .homeWrap .goimonHomeImageWrap { width:96px; height:96px; }
+}
