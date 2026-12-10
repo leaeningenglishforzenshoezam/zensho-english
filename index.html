@@ -25,10 +25,10 @@
 <script src="goimon-management.js" defer></script>
 <link rel="stylesheet" href="learning-theme.css"><link rel="stylesheet" href="home-player.css">
 <script src="battle-prototype/quest_audio.js" defer></script>
-<link rel="stylesheet" href="player-readability.css"><script src="study-time.js" defer></script></head>
+<link rel="stylesheet" href="player-readability.css"><script src="study-time.js" defer></script><link rel="stylesheet" href="home-journey.css"></head>
 
 <body class="homePage">
-  <div class="wrap homeWrap">
+  <div class="wrap homeWrap" id="homeJourney">
 
     <header class="homeHero">
       <div class="homeHeroBrand">
@@ -50,7 +50,6 @@
       </div>
     </header>
 
-    <section class="card"><h2>相棒と学びを続けよう</h2><div class="adventure-links"><a class="btn" href="missions.html">ミッション</a><a class="btn" href="quest_home.html">クエスト</a><a class="btn" href="dungeon/">ダンジョン</a></div></section>
     <div class="card levelBox homeLevelCard">
       <div class="levelTitle">学習レベルを選択</div>
 
@@ -68,6 +67,292 @@
     </div>
 
 
+<section class="journey-intro" aria-label="ゴイモンの学習サイクル">
+  <h2>学ぶほど、強くなる。</h2>
+  <p>相棒と一緒に、全商英検合格へ。</p>
+  <ol class="journey-steps">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span>語彙を覚える</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C8 3 4 11 4 15a8 8 0 0 0 16 0c0-4-4-12-8-12ZM5 13l4 3 4-4 5 4"/></svg><span>相棒が育つ</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span>冒険に挑む</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v5m-5 1h10"/></svg><span>合格の力に</span></li>
+  </ol>
+</section>
+    <!-- =====================================
+         MY PARTNER
+    ====================================== -->
+
+    <div class="card goimonHomeCard">
+
+  <div class="goimonHomeHead">
+
+    <div>
+      <div class="goimonHomeTitle">
+        ゴイモン
+      </div>
+
+      <div class="goimonHomeSub">
+        君の英語が、相棒の力になる。
+      </div>
+    </div>
+
+    <div class="goimonStageBadge">
+
+      <div class="goimonStageBadgeLabel">
+        現在の段階
+      </div>
+
+      <div
+        class="goimonStageBadgeValue"
+        id="goimonStageValue"
+      >
+        たまご期
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="goimonHomeMain">
+
+    <div class="goimonHomeImageWrap">
+
+      <img
+        id="goimonMiniImage"
+        src="images/goimon/goimon_egg.png"
+        alt="ゴイモン"
+      />
+
+    </div>
+
+
+    <div class="goimonHomeInfo">
+
+      <div
+        class="goimonHomeName"
+        id="goimonTypeName"
+      >
+        ふしぎなたまご
+      </div>
+
+      <div
+        class="goimonHomeMeta"
+        id="goimonLevelText"
+      >
+        Lv 1　0 pt
+      </div>
+
+
+      <div class="goimonHomeProgress">
+
+        <div class="goimonHomeProgressHead">
+
+          <span
+            class="goimonHomeProgressText"
+            id="goimonMiniSubText"
+          >
+            次の進化まであと 100 pt
+          </span>
+
+          <span
+            class="goimonHomeProgressPercent"
+            id="goimonHomeProgressPercent"
+          >
+            0%
+          </span>
+
+        </div>
+
+
+        <div class="goimonHomeProgressTrack">
+
+          <div
+            class="goimonHomeProgressFill"
+            id="goimonHomeProgressFill"
+          ></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="goimonHomeSpeech">
+
+  <div class="goimonHomeSpeechIcon">
+    💬
+  </div>
+
+  <div class="goimonHomeSpeechContent">
+
+    <div
+      class="goimonSpeechBubble"
+      id="goimonSpeechText"
+    >
+      今日の学習を見て、おすすめを考えるよ。
+    </div>
+
+    <button
+      type="button"
+      class="goimonAdviceActionBtn hidden"
+      id="goimonAdviceActionBtn"
+    >
+      おすすめの学習へ
+    </button>
+
+  </div>
+
+</div>
+
+
+  <div
+    class="goimonBanner nick hidden"
+    id="goimonNicknamePromptCard"
+  >
+
+    <div class="goimonBannerTitle">
+      新しい姿になったよ
+    </div>
+
+    <p class="goimonBannerText">
+      幼体に進化しました。
+      ニックネームをつけると、
+      これからの相棒らしさが増します。
+    </p>
+
+    <div class="nicknameRow">
+
+      <input
+        id="goimonNicknamePromptInput"
+        class="nicknameInput"
+        type="text"
+        maxlength="20"
+        placeholder="ニックネームを入力"
+      />
+
+    </div>
+
+    <button
+      class="btn soft"
+      id="saveGoimonNicknamePromptBtn"
+    >
+      この名前にする
+    </button>
+
+    <button
+      class="btn gray"
+      id="skipGoimonNicknamePromptBtn"
+    >
+      あとで決める
+    </button>
+
+    <div class="miniNote">
+      ※ 幼体以上になれば、
+      あとからいつでも変更できます。
+    </div>
+
+  </div>
+
+
+  <div
+    class="goimonBanner hall hidden"
+    id="goimonHallBanner"
+  >
+
+    <div class="goimonBannerTitle">
+      上級体に到達しました
+    </div>
+
+    <p
+      class="goimonBannerText"
+      id="goimonHallBannerText"
+    >
+      このゴイモンを殿堂入りさせると、
+      保存して次の世代のたまごを
+      育て始められます。
+    </p>
+
+    <button
+      class="btn gold"
+      id="goimonHallOfFameBtn"
+    >
+      🏆 殿堂入りタグをつけて保存し、
+      新しいたまごを始める
+    </button>
+
+  </div>
+
+
+  <div
+    class="goimonBanner nick hidden"
+    id="goimonSpecialRouteBanner"
+  >
+
+    <div class="goimonBannerTitle">
+      ？？？
+    </div>
+
+    <p
+      class="goimonBannerText"
+      id="goimonSpecialRouteText"
+    >
+      特別な分岐は、
+      育成を進めると解放されるかもしれません。
+    </p>
+
+    <button
+      class="btn soft"
+      id="goimonSelectMrUnoBtn"
+    >
+      MR.UNO ルートを選ぶ
+    </button>
+
+    <button
+      class="btn gray"
+      id="goimonClearSpecialRouteBtn"
+    >
+      通常ルートに戻す
+    </button>
+
+  </div>
+
+
+  <div class="goimonHomeActions">
+
+    <button
+      class="btn gold hidden"
+      id="evolutionNoticeBtn"
+    >
+      ✨ 進化する
+    </button>
+
+    <button
+      class="btn goimon"
+      id="openGoimonSheetBtn"
+    >
+      相棒の詳細を見る ›
+    </button>
+
+  </div>
+
+</div>
+
+
+<section class="journey-start" aria-label="すぐに学習する">
+  <a class="journey-primary" href="study.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span><strong>単語を覚える</strong><small>英語を学んで相棒を育てよう</small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
+  <div class="journey-quick"><a href="quiz.html">単語クイズ <span class="journey-arrow" aria-hidden="true">›</span></a><a href="#homeLearningTitle">すべての学習 <span class="journey-arrow" aria-hidden="true">›</span></a></div>
+</section>
+<section class="journey-adventure" id="homeAdventure" aria-labelledby="homeAdventureTitle">
+  <h2 id="homeAdventureTitle">相棒と冒険へ</h2>
+  <div class="journey-adventure-grid">
+    <a href="quest_home.html" class="journey-quest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span><strong>クエスト</strong><small>育てた相棒と物語へ</small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
+    <a href="dungeon/" class="journey-dungeon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l3-3V3h3v4h4V3h3v3l3 3v12ZM9 21v-5a3 3 0 0 1 6 0v5M4 12h16"/></svg><span><strong>ダンジョン</strong><small>覚えた英語で攻略</small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
+  </div>
+  <a class="journey-mission" href="missions.html"><span>今日のミッション</span><span class="journey-arrow" aria-hidden="true">›</span></a>
+</section>
     <!-- =====================================
          学習メニュー
     ====================================== -->
@@ -318,269 +603,6 @@
 
 
     <!-- =====================================
-         ゴイモン
-    ====================================== -->
-
-    <div class="card goimonHomeCard">
-
-  <div class="goimonHomeHead">
-
-    <div>
-      <div class="goimonHomeTitle">
-        ゴイモン
-      </div>
-
-      <div class="goimonHomeSub">
-        学習するほど育つ、あなたの学習パートナー
-      </div>
-    </div>
-
-    <div class="goimonStageBadge">
-
-      <div class="goimonStageBadgeLabel">
-        現在の段階
-      </div>
-
-      <div
-        class="goimonStageBadgeValue"
-        id="goimonStageValue"
-      >
-        たまご期
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <div class="goimonHomeMain">
-
-    <div class="goimonHomeImageWrap">
-
-      <img
-        id="goimonMiniImage"
-        src="images/goimon/goimon_egg.png"
-        alt="ゴイモン"
-      />
-
-    </div>
-
-
-    <div class="goimonHomeInfo">
-
-      <div
-        class="goimonHomeName"
-        id="goimonTypeName"
-      >
-        ふしぎなたまご
-      </div>
-
-      <div
-        class="goimonHomeMeta"
-        id="goimonLevelText"
-      >
-        Lv 1　0 pt
-      </div>
-
-
-      <div class="goimonHomeProgress">
-
-        <div class="goimonHomeProgressHead">
-
-          <span
-            class="goimonHomeProgressText"
-            id="goimonMiniSubText"
-          >
-            次の進化まであと 100 pt
-          </span>
-
-          <span
-            class="goimonHomeProgressPercent"
-            id="goimonHomeProgressPercent"
-          >
-            0%
-          </span>
-
-        </div>
-
-
-        <div class="goimonHomeProgressTrack">
-
-          <div
-            class="goimonHomeProgressFill"
-            id="goimonHomeProgressFill"
-          ></div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <div class="goimonHomeSpeech">
-
-  <div class="goimonHomeSpeechIcon">
-    💬
-  </div>
-
-  <div class="goimonHomeSpeechContent">
-
-    <div
-      class="goimonSpeechBubble"
-      id="goimonSpeechText"
-    >
-      今日の学習を見て、おすすめを考えるよ。
-    </div>
-
-    <button
-      type="button"
-      class="goimonAdviceActionBtn hidden"
-      id="goimonAdviceActionBtn"
-    >
-      おすすめの学習へ
-    </button>
-
-  </div>
-
-</div>
-
-
-  <div
-    class="goimonBanner nick hidden"
-    id="goimonNicknamePromptCard"
-  >
-
-    <div class="goimonBannerTitle">
-      新しい姿になったよ
-    </div>
-
-    <p class="goimonBannerText">
-      幼体に進化しました。
-      ニックネームをつけると、
-      これからの相棒らしさが増します。
-    </p>
-
-    <div class="nicknameRow">
-
-      <input
-        id="goimonNicknamePromptInput"
-        class="nicknameInput"
-        type="text"
-        maxlength="20"
-        placeholder="ニックネームを入力"
-      />
-
-    </div>
-
-    <button
-      class="btn soft"
-      id="saveGoimonNicknamePromptBtn"
-    >
-      この名前にする
-    </button>
-
-    <button
-      class="btn gray"
-      id="skipGoimonNicknamePromptBtn"
-    >
-      あとで決める
-    </button>
-
-    <div class="miniNote">
-      ※ 幼体以上になれば、
-      あとからいつでも変更できます。
-    </div>
-
-  </div>
-
-
-  <div
-    class="goimonBanner hall hidden"
-    id="goimonHallBanner"
-  >
-
-    <div class="goimonBannerTitle">
-      上級体に到達しました
-    </div>
-
-    <p
-      class="goimonBannerText"
-      id="goimonHallBannerText"
-    >
-      このゴイモンを殿堂入りさせると、
-      保存して次の世代のたまごを
-      育て始められます。
-    </p>
-
-    <button
-      class="btn gold"
-      id="goimonHallOfFameBtn"
-    >
-      🏆 殿堂入りタグをつけて保存し、
-      新しいたまごを始める
-    </button>
-
-  </div>
-
-
-  <div
-    class="goimonBanner nick hidden"
-    id="goimonSpecialRouteBanner"
-  >
-
-    <div class="goimonBannerTitle">
-      ？？？
-    </div>
-
-    <p
-      class="goimonBannerText"
-      id="goimonSpecialRouteText"
-    >
-      特別な分岐は、
-      育成を進めると解放されるかもしれません。
-    </p>
-
-    <button
-      class="btn soft"
-      id="goimonSelectMrUnoBtn"
-    >
-      MR.UNO ルートを選ぶ
-    </button>
-
-    <button
-      class="btn gray"
-      id="goimonClearSpecialRouteBtn"
-    >
-      通常ルートに戻す
-    </button>
-
-  </div>
-
-
-  <div class="goimonHomeActions">
-
-    <button
-      class="btn gold hidden"
-      id="evolutionNoticeBtn"
-    >
-      ✨ 進化する
-    </button>
-
-    <button
-      class="btn goimon"
-      id="openGoimonSheetBtn"
-    >
-      🐣 ゴイモンを見る
-    </button>
-
-  </div>
-
-</div>
-
-    <!-- =====================================
          今日の学習
     ====================================== -->
 
@@ -692,6 +714,7 @@
     </section>
 
 
+    <a class="journey-past" href="past-exam.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v5m-5 1h10"/></svg><span><strong>過去問で実力を確認</strong><small>検定に向けた得点を記録しよう</small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
     <div class="card homeFooterCard">
 
       <div class="footer homeFooterText">
@@ -721,6 +744,13 @@
   </div>
 
 
+<nav class="journey-nav" aria-label="ホームのショートカット">
+<a href="#homeJourney" aria-label="ホーム上部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9m-10 12v-7h6v7"/></svg><span>ホーム</span></a>
+<a href="#homeLearningTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span>学習</span></a>
+<button type="button" onclick="document.getElementById('openGoimonSheetBtn').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C8 3 4 11 4 15a8 8 0 0 0 16 0c0-4-4-12-8-12ZM5 13l4 3 4-4 5 4"/></svg><span>相棒</span></button>
+<a href="#homeAdventure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span>冒険</span></a>
+<a href="learning-records.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V6m5 10V9"/></svg><span>記録</span></a>
+</nav>
   <!-- =====================================
        ゴイモン ボトムシート
   ====================================== -->
