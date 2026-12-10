@@ -74,3 +74,41 @@
  .homePage:has(.bottomSheet.open) .journey-nav,.homePage:has(.bottomSheet.show) .journey-nav,.homePage:has(.bottomSheet[aria-hidden="false"]) .journey-nav,.homePage:has(dialog[open]) .journey-nav { visibility:hidden; }
  .journey-adventure-grid svg { width:20px; height:20px; }
 }
+
+/* Phase 2: readable, compact partner dashboard; dungeon is the featured adventure. */
+.homePage .homeWrap .goimonHomeCard { background:#e7efe3; }
+.homePage .homeWrap .goimonHomeMain { min-height:92px; }
+.homePage .homeWrap .goimonHomeImageWrap { position:relative; background:radial-gradient(ellipse at 50% 84%,#b4cbb2 0%,#dce7d7 35%,transparent 69%); }
+.homePage .homeWrap .goimonHomeSpeech { grid-template-columns:minmax(0,1fr); }
+.homePage .homeWrap .goimonHomeSpeechContent { min-width:0; }
+.homePage .homeWrap .goimonHomeActions #openGoimonSheetBtn { flex:0 1 auto; }
+.homePage .homeWrap .goimonHomeActions #evolutionNoticeBtn:not(.hidden) { flex:1 1 120px; }
+.homePage .homeWrap .journey-start { margin:6px 0 8px; }
+.journey-intro { margin:6px 0 10px; }
+.journey-intro p { margin-bottom:8px; }
+.journey-steps { gap:6px; }
+.journey-steps li { gap:3px; }
+.journey-steps svg { width:30px; height:30px; }
+.journey-primary { min-height:52px; }
+.journey-quick a { background:#f9fcf7; }
+.journey-adventure-grid { grid-template-columns:minmax(0,1fr); gap:7px; }
+.journey-adventure-grid .journey-dungeon { min-height:108px; padding:14px 15px; gap:10px; color:#fff; border:1px solid #546c7c; background:#193344; background-image:linear-gradient(90deg,rgba(9,26,40,.97) 0%,rgba(9,26,40,.87) 52%,rgba(9,26,40,.48) 100%),url('dungeon/images/dungeons/night-department-exterior.jpg'); background-size:cover; background-position:center 49%; }
+.journey-adventure-grid .journey-dungeon svg { width:26px; height:26px; color:#efd398; }
+.journey-adventure-grid .journey-dungeon strong { font-size:clamp(19px,4.7vw,25px); line-height:1.2; }
+.journey-adventure-grid .journey-dungeon small { color:#f5f0e3; }
+.journey-adventure-grid .journey-dungeon .journey-dungeon-kicker { font-size:9px; font-weight:800; letter-spacing:.14em; color:#efd398; }
+.journey-adventure-grid .journey-quest { min-height:44px; padding:7px 10px; background:#f9fcf7; }
+.journey-adventure-grid .journey-quest>span:not(.journey-arrow) { display:flex; align-items:center; flex-wrap:wrap; column-gap:8px; }
+.journey-adventure-grid .journey-quest small { color:#4d6356; }
+.journey-mission { background:#f9fcf7; }
+.journey-nav a:nth-child(4) { color:#324e68; font-weight:700; }
+.journey-nav a:nth-child(4) svg { color:#324e68; }
+.journey-primary:active,.journey-adventure a:active,.journey-quick a:active,.journey-nav a:active { filter:brightness(.92); }
+@media (max-width:600px) {
+ .homePage .wrap.homeWrap { padding:10px 12px 18px; }
+ .homePage .homeWrap .goimonHomeCard { padding:10px 12px; }
+ .homePage .homeWrap .goimonHomeMain { grid-template-columns:minmax(0,1fr) 96px; }
+ .homePage .homeWrap .goimonHomeImageWrap { width:96px; height:96px; }
+ .homePage .homeWrap .goimonHomeHead { margin-bottom:2px; }
+ .journey-adventure-grid .journey-dungeon { min-height:96px; padding:11px; }
+}
