@@ -50,33 +50,34 @@
       </div>
     </header>
 
-    <div class="card levelBox homeLevelCard">
-      <div class="levelTitle">学習レベルを選択</div>
-
-      <div class="levelRow">
-        <button id="selectLevel1" class="levelBtn">
-          全商英検 1級
-        </button>
-
-        <button id="selectLevel2" class="levelBtn">
-          全商英検 2級
-        </button>
-      </div>
-
-      <div id="currentLevelInfo"></div>
-    </div>
-
-
 <section class="journey-intro" aria-label="ゴイモンの学習サイクル">
   <h2>学ぶほど、強くなる。</h2>
-  <p>相棒と一緒に、全商英検合格へ。</p>
+  <p>覚えた英語が、相棒と冒険する力になる。</p>
   <ol class="journey-steps">
     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span>語彙を覚える</span></li>
     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C8 3 4 11 4 15a8 8 0 0 0 16 0c0-4-4-12-8-12ZM5 13l4 3 4-4 5 4"/></svg><span>相棒が育つ</span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span>冒険に挑む</span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v5m-5 1h10"/></svg><span>合格の力に</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span>冒険を攻略</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v5m-5 1h10"/></svg><span>英検合格へ</span></li>
   </ol>
 </section>
+    <div class="card levelBox homeLevelCard">
+      <div class="levelTitle" id="journeyGradeLabel">全商英検</div>
+
+      <div class="levelRow" role="group" aria-labelledby="journeyGradeLabel">
+        <button id="selectLevel1" class="levelBtn" aria-pressed="false">
+          1級
+        </button>
+
+        <button id="selectLevel2" class="levelBtn" aria-pressed="false">
+          2級
+        </button>
+      </div>
+
+      <div id="currentLevelInfo" role="status"></div>
+    </div>
+
+
+
     <!-- =====================================
          MY PARTNER
     ====================================== -->
@@ -87,7 +88,7 @@
 
     <div>
       <div class="goimonHomeTitle">
-        ゴイモン
+        君の相棒
       </div>
 
       <div class="goimonHomeSub">
@@ -164,7 +165,7 @@
         </div>
 
 
-        <div class="goimonHomeProgressTrack">
+        <div class="goimonHomeProgressTrack" role="progressbar" aria-label="次の進化までの進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 
           <div
             class="goimonHomeProgressFill"
@@ -180,6 +181,12 @@
   </div>
 
 
+  <section class="journey-start" aria-label="すぐに学習する">
+  <a class="journey-primary" href="study.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span><strong>単語を覚える</strong><small>学習でゴイポイントを獲得</small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
+  <div class="journey-quick"><a href="quiz.html">単語クイズ <span class="journey-arrow" aria-hidden="true">›</span></a><a href="#homeLearningTitle">すべての学習 <span class="journey-arrow" aria-hidden="true">›</span></a></div>
+</section>
+
+  <details class="journey-advice"><summary>相棒からのアドバイス</summary>
   <div class="goimonHomeSpeech">
 
   <div class="goimonHomeSpeechIcon">
@@ -206,6 +213,7 @@
   </div>
 
 </div>
+  </details>
 
 
   <div
@@ -341,10 +349,7 @@
 </div>
 
 
-<section class="journey-start" aria-label="すぐに学習する">
-  <a class="journey-primary" href="study.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span><strong>単語を覚える</strong><small>英語を学んで相棒を育てよう</small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
-  <div class="journey-quick"><a href="quiz.html">単語クイズ <span class="journey-arrow" aria-hidden="true">›</span></a><a href="#homeLearningTitle">すべての学習 <span class="journey-arrow" aria-hidden="true">›</span></a></div>
-</section>
+
 <section class="journey-adventure" id="homeAdventure" aria-labelledby="homeAdventureTitle">
   <h2 id="homeAdventureTitle">相棒と冒険へ</h2>
   <div class="journey-adventure-grid">
@@ -2000,6 +2005,8 @@
 
       info.textContent =
         `現在の設定：全商英検 ${lv}級`;
+      btn1.setAttribute("aria-pressed", String(lv === "1"));
+      btn2.setAttribute("aria-pressed", String(lv === "2"));
 
       btn1.classList.toggle(
         "active",
