@@ -2,12 +2,12 @@ const ID='dec2026', key='goimon.survey.'+ID, end=Date.parse('2026-12-19T00:00:00
 const surveyURL=new URL('../survey.html',import.meta.url);
 const configURL=new URL('./config.js',import.meta.url);
 let loaded;
-function config(){return loaded ||= new Promise(resolve=>{if(window.GOIMON_SURVEY_ENDPOINT!==undefined)return resolve();const s=document.createElement('script');s.src=configURL;s.onload=resolve;s.onerror=resolve;document.head.append(s);});}
-export function configured(){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(window.GOIMON_SURVEY_ENDPOINT||'');}
+function config(){return loaded ||= new Promise(resolve=>{if(window.GOIMON_SURVEY_FORM_URL!==undefined)return resolve();const s=document.createElement('script');s.src=configURL;s.onload=resolve;s.onerror=resolve;document.head.append(s);});}
+export function configured(){return /^https:\/\/(?:forms\.gle\/[A-Za-z0-9_-]+|docs\.google\.com\/forms\/(?:u\/\d+\/)?d\/(?:e\/)?[A-Za-z0-9_-]+\/viewform)(?:[?#][^\s]*)?$/.test(window.GOIMON_SURVEY_FORM_URL||'');}
 export function active(){return configured()&&Date.now()>=start&&Date.now()<end;}
 function get(s){try{return localStorage.getItem(key+s);}catch{return null;}}
 function put(s,v){try{localStorage.setItem(key+s,v);return true;}catch{return false;}}
-export function completed(){return !!get('.receipt');}
+export function completed(){return !!get('.claimed');}
 export async function addNotice(dialog,day){await config();if(!active()||completed()||!dialog.open)return;
  const stage=day>='2026-12-16'?'last':'first';if(get('.notice.'+stage)||!put('.notice.'+stage,'1'))return;
  const section=document.createElement('section');section.className='goimon-survey-notice';
