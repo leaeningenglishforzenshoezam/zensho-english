@@ -1037,9 +1037,31 @@
 <link rel="stylesheet" href="study_focus.css">
 <script src="study-time.js" defer></script>
 <link rel="stylesheet" href="goimon-reward-badge.css">
+<style>
+/* Compact partner control, replacing the original toggle; no extra quiz panel. */
+.quiz-enja-page .goimonToggleBox { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:6px 0 8px; }
+.quiz-enja-page #toggleGoimon { flex:1 1 220px; min-width:0; min-height:54px; margin:0; padding:5px 9px; display:flex; align-items:center; gap:8px; text-align:left; background:#edf4eb; border:1px solid #c4d6c6; border-radius:12px; color:#254d3a; box-shadow:none; }
+.quiz-enja-page #quizPartnerThumb { width:38px; height:38px; flex:0 0 38px; object-fit:contain; }
+.quizPartnerCompact { min-width:0; flex:1; display:grid; gap:3px; }
+.quizPartnerTop { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; }
+.quizPartnerTop strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; line-height:1.3; }
+.quizPartnerTop #quizPartnerPoint { flex:0 0 auto; font-size:11px; font-weight:650; white-space:nowrap; }
+.quizPartnerTrack { display:block; height:5px; background:#fff; border-radius:99px; overflow:hidden; }
+.quizPartnerTrack #quizPartnerFill { display:block; height:100%; width:0; border-radius:inherit; background:#33775b; transition:width .18s ease-out; }
+#quizPartnerProgress { font-size:10px; font-weight:650; line-height:1.3; }
+.quizPartnerChevron { flex:0 0 auto; font-size:18px; }
+#toggleGoimon[aria-expanded="true"] .quizPartnerChevron { transform:rotate(180deg); }
+.quiz-enja-page .miniGoimonCard { margin-bottom:8px; }
+.quiz-enja-page .miniGoimonSub,.quiz-enja-page .goimonPointGuide { display:none; }
+.quizAnswerGain { display:inline-block; margin-left:8px; padding:2px 7px; border-radius:6px; background:#e5f1e5; color:#235c41; font-size:12px; font-weight:750; vertical-align:middle; }
+.quizSessionGrowth { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; margin-top:10px; border-radius:10px; background:#eaf2e8; color:#23523b; font-size:13px; }
+.quizSessionGrowth strong { font-size:16px; font-weight:800; }
+.quizSessionGrowth[hidden] { display:none!important; }
+@media(prefers-reduced-motion:reduce){.quizPartnerTrack #quizPartnerFill{transition:none;}}
+</style>
 </head>
 
-<body>
+<body class="quiz-enja-page">
 <div class="wrap">
 
  <header class="trainingHeader">
@@ -1082,7 +1104,15 @@
 </header>
 
   <div class="goimonToggleBox">
-    <button id="toggleGoimon" type="button" class="goimonToggleBtn">ゴイモンの様子を見る</button>
+    <button id="toggleGoimon" type="button" class="goimonToggleBtn" aria-controls="goimonCard" aria-expanded="false">
+      <img id="quizPartnerThumb" src="images/goimon/goimon_egg.png" alt="" width="38" height="38">
+      <span class="quizPartnerCompact">
+        <span class="quizPartnerTop"><strong id="quizPartnerLabel">相棒</strong><span id="quizPartnerPoint">Lv 1 / 0 pt</span></span>
+        <span class="quizPartnerTrack" aria-hidden="true"><span id="quizPartnerFill"></span></span>
+        <span id="quizPartnerProgress">次の進化まであと 100 pt</span>
+      </span>
+      <span class="quizPartnerChevron" aria-hidden="true">⌄</span>
+    </button>
     <button id="evolutionNoticeBtn" type="button" class="evoNoticeBtn hidden">あれ、ゴイモンの様子が…！？</button>
   </div>
 
@@ -1243,6 +1273,7 @@
       <div style="font-weight:700; margin-bottom:6px;">今回の結果</div>
       <div id="finalScore" style="font-size:18px; margin-bottom:8px;"></div>
       <div id="finalBlockLine" class="muted"></div>
+      <div id="quizSessionGrowth" class="quizSessionGrowth" hidden><span>今回の相棒の成長</span><strong id="quizSessionGain"></strong></div>
     </div>
 
     <div class="summaryBlock">
@@ -1330,37 +1361,15 @@
       const g = window.GoimonUI.loadCurrent();
       if (!g) return;
 
-      const stageMap = {
-        egg: "たまご期",
-        child: "幼体",
-        growth: "成長体",
-        mid: "中級体",
-        final: "上級体"
-      };
-
-      const descMap = {
-        nagomi: "バランスよく育つ、やさしい守護神獣タイプ。",
-        hirameki: "知性とひらめきが伸びる、啓示神獣タイプ。",
-        tsumugi: "ことばと感情があふれる、表現神獣タイプ。",
-        yomitoki: "読む・見抜く力が育つ、解読神獣タイプ。",
-        shirabe: "音・響き・共鳴をまとう、音楽神獣タイプ。",
-        hibiki: "知性と音感が響き合う、共鳴神獣タイプ。",
-        kotonoha: "ことばと文脈を束ねる、言霊神獣タイプ。",
-        mr_uno: "特別に解放された、学びを導く隠しルート。"
-      };
-
-      const stageLabel = stageMap[g.stage] || "たまご期";
-
-      const displayName = (window.GoimonUI && typeof window.GoimonUI.getGoimonPrimaryName === "function")
-        ? window.GoimonUI.getGoimonPrimaryName(g)
-        : (g.nickname || "ゴイモン");
-
+      const ui = window.GoimonUI;
+      const stageLabel = ui.getStageLabel(g.stage);
+      const displayName = ui.getGoimonPrimaryName(g);
       const desc = g.stage === "egg" && g.specialRoute === "mr_uno"
         ? "隠し分岐を選択中です。次の進化から MR.UNO として育ちます。"
-        : (descMap[g.type] || "学習に応じて成長し、進化していきます。");
-
-      const pt = Number(g.totalPoints || 0);
-      const ptText = Number.isInteger(pt) ? String(pt) : pt.toFixed(1);
+        : ui.getDisplayDescription(g);
+      const ptText = ui.formatPoint(g.totalPoints || 0);
+      const progress = ui.getNextEvolutionProgress(g);
+      const percent = Math.round(progress.ratio * 100);
 
       const setText = (id, value) => {
         const el = document.getElementById(id);
@@ -1371,6 +1380,13 @@
       setText("quizGoimonName", displayName);
       setText("quizGoimonMeta", `Lv ${g.level} / ${ptText} pt`);
       setText("quizGoimonDesc", desc);
+      setText("quizPartnerLabel", displayName);
+      setText("quizPartnerPoint", `Lv ${g.level} / ${ptText} pt`);
+      setText("quizPartnerProgress", progress.text);
+      const fill = document.getElementById("quizPartnerFill");
+      if (fill) fill.style.width = `${percent}%`;
+      const thumb = document.getElementById("quizPartnerThumb");
+      if (thumb && thumb.getAttribute("src") !== g.imageKey) thumb.src = g.imageKey;
 
       const img = document.getElementById("quizGoimonImage");
       if (img) {
