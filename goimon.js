@@ -2060,6 +2060,7 @@ function isMrUnoUnlocked() {
     getDisplayName: getBaseDisplayName,
     getDisplayDescription,
     getGoimonPrimaryName,
+    getNextEvolutionProgress,
     getImageFor,
     getAvailableSpecialRoutes,
     selectSpecialRoute,
