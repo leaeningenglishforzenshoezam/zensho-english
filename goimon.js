@@ -1311,9 +1311,15 @@ function addReading10Perfect() {
     }
     if (typeName) typeName.textContent = getGoimonPrimaryName(g);
     if (levelText) levelText.textContent = `Lv ${g.level} / ${formatPoint(g.totalPoints)} pt`;
-    if (subText) {
-      const dex = getDexEntry(g.type, g.stage);
-      subText.textContent = dex?.description || getTypeDescription(g.type);
+    const progress = getNextEvolutionProgress(g);
+    const percent = Math.round(progress.ratio * 100);
+    if (subText) subText.textContent = progress.text;
+    const progressPercent = document.getElementById("goimonHomeProgressPercent");
+    const progressFill = document.getElementById("goimonHomeProgressFill");
+    if (progressPercent) progressPercent.textContent = `${percent}%`;
+    if (progressFill) {
+      progressFill.style.width = `${percent}%`;
+      progressFill.parentElement?.setAttribute("aria-valuenow", String(percent));
     }
 
     if (speech) {
