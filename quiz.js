@@ -42,28 +42,19 @@ const WEAK_KEY = `zensho_quiz_weak_points_enja_v2_lv${LV}`;
   }
 
   function addQuizGoimonProgress() {
-    let gained = 0;
     try {
-      const ui = window.GoimonUI;
-      if (!ui || typeof ui.addQuizEnJaCorrect !== "function") return 0;
-      // Observe the existing reward transaction; never grant a second reward.
-      let before = null;
-      try { before = ui.loadCurrent(); } catch (_) {}
-      const beforeChie = Number(before?.stats?.chie);
-      const beforeId = before?.id;
-      const after = ui.addQuizEnJaCorrect();
-      if (beforeId && after?.id === beforeId && Number.isFinite(beforeChie)) {
-        const delta = Number(after.stats?.chie) - beforeChie;
-        if (Number.isFinite(delta) && delta > 0) {
-          gained = Math.round(delta * 10) / 10;
-          session.gainedChie += gained;
-        }
+      if (!window.GoimonUI || typeof window.GoimonUI.addQuizEnJaCorrect !== "function") return;
+
+      window.GoimonUI.addQuizEnJaCorrect();
+
+      if (typeof window.renderQuizGoimonMini === "function") {
+        window.renderQuizGoimonMini();
       }
-      // addQuizEnJaCorrect already refreshes the existing mini-render hook.
+
+      renderEvolutionNotice();
     } catch (e) {
       console.warn("addQuizGoimonProgress failed:", e);
     }
-    return gained;
   }
 
   const questionProgressEl = document.getElementById("questionProgress");
@@ -618,7 +609,6 @@ function getBlockAccText(blockId) {
     active: false,
     answered: 0,
     correct: 0,
-    gainedChie: 0,
     limit: 50,
     start: 0,
     end: Math.max(0, words.length - 1),
@@ -649,10 +639,10 @@ function getBlockAccText(blockId) {
   function renderGoimonVisibility() {
     if (goimonUi.open) {
       goimonCardEl.classList.remove("hidden");
-      toggleGoimonBtn.setAttribute("aria-expanded", "true");
+      toggleGoimonBtn.textContent = "ゴイモンを閉じる";
     } else {
       goimonCardEl.classList.add("hidden");
-      toggleGoimonBtn.setAttribute("aria-expanded", "false");
+      toggleGoimonBtn.textContent = "ゴイモンの様子を見る";
     }
   }
 
@@ -1271,11 +1261,11 @@ clearBlocksBtn?.addEventListener("click", () => {
     });
   }
 
-  function renderAnswerDetail(isCorrect, selectedChoice, gainedChie = 0) {
+  function renderAnswerDetail(isCorrect, selectedChoice) {
     const choiceNumbers = ["1", "2", "3", "4"];
 
     const mainText = isCorrect
-      ? `⭕️ 正解！${gainedChie > 0 ? `<span class="quizAnswerGain">ちえ +${gainedChie} pt</span>` : ""}`
+      ? "⭕️ 正解！"
       : `❌ 不正解。正解は「${escapeHtml(current.ja)}」＝ ${escapeHtml(current.en)}`;
 
     const rows = current.choices.map((choice, index) => {
@@ -1332,10 +1322,11 @@ resultEl.innerHTML = `
       playCorrectSound();
       session.correct++;
 
+      renderAnswerDetail(true, choice);
+
       const currentWeakPoint = getPoint(current.en);
 
-      const gainedChie = addQuizGoimonProgress();
-      renderAnswerDetail(true, choice, gainedChie);
+      addQuizGoimonProgress();
 
       if (currentWeakPoint > 0) {
         setPoint(current.en, currentWeakPoint - 1);
@@ -1546,12 +1537,6 @@ resultEl.innerHTML = `
 
     const accuracy = session.answered > 0 ? Math.round(session.correct / session.answered * 100) : null;
     finalScoreEl.textContent = `結果：${session.correct} / ${session.answered}問${accuracy === null ? "" : `（${accuracy}%）`}`;
-    const growth = document.getElementById("quizSessionGrowth");
-    const gain = document.getElementById("quizSessionGain");
-    if (growth && gain) {
-      growth.hidden = session.gainedChie <= 0;
-      gain.textContent = `ちえ +${Math.round(session.gainedChie * 10) / 10} pt`;
-    }
 
    const rangeText = summaryRangeText();
     finalBlockLineEl.textContent = `出題範囲：${rangeText}｜モード：${modeText()}｜${LV}級`;
@@ -1563,7 +1548,6 @@ resultEl.innerHTML = `
   function startSameConditionNextSession() {
     session.answered = 0;
     session.correct = 0;
-    session.gainedChie = 0;
     session.active = true;
     session.retryOrder = null;
     if(dailyMissionRequest())session.dailyMissionOrder=shuffle(Array.from({length:20},(_,i)=>session.start+i));
@@ -1591,7 +1575,6 @@ resultEl.innerHTML = `
     session.active = true;
     session.answered = 0;
     session.correct = 0;
-    session.gainedChie = 0;
     session.limit = askedLog.length;
     session.retryOrder = askedLog.map(item => item.no - 1);
     if(dailyMissionRequest())session.dailyMissionOrder=null;
@@ -1672,7 +1655,6 @@ if (!selectedBlockIds.length) {
     session.limit = Math.floor(l);
     session.answered = 0;
     session.correct = 0;
-    session.gainedChie = 0;
     session.active = true;
     session.retryOrder = null;
     session.dailyMissionOrder=dailyMissionRequest()?shuffle(Array.from({length:20},(_,i)=>session.start+i)):null;
