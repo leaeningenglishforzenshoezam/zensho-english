@@ -2858,39 +2858,54 @@
       $('clearRewardRetry').onclick=syncClearRewards;
       $('skipChoice').textContent=state.dungeon===1&&statsFor(1).clears===1?'もう一度、百貨店へ（出撃準備）':'ダンジョンホームへ';
     }
-    const reviewAvailable=['reward','eliteReward','special','defeat','complete'].includes(mode)&&!state.battleReviewUsed&&(state.battleWrongQuestions||[]).length>0;
+    const battleReviewCount=uniqueWrongQuestions(state.battleWrongQuestions).length;
+    const reviewAvailable=['reward','eliteReward','special','defeat'].includes(mode)&&!state.battleReviewUsed&&battleReviewCount>0;
     $('reviewWrongBtn').hidden=!reviewAvailable;
-    if(reviewAvailable){$('reviewWrongBtn').textContent=mode==='defeat'?`✚ 間違えた問題を復習して HP${retryHp()}で再挑戦`:`✚ 間違えた問題を復習して HP＋10（${state.battleWrongQuestions.length}問）`;}
+    if(reviewAvailable){$('reviewWrongBtn').textContent=mode==='defeat'?`✚ 間違えた問題を復習して HP${retryHp()}で再挑戦`:`✚ 間違えた問題を復習して HP＋10（${battleReviewCount}問）`;}
     saveCheckpoint();
   }
   function beginWrongReview(){
     if(state.battleReviewUsed||!state.battleWrongQuestions?.length)return;
     exitReviewQuestions=null;
+    battleReviewQuestions=uniqueWrongQuestions(state.battleWrongQuestions);
     $('reviewMode').textContent='REVIEW BONUS';$('reviewTitle').textContent='間違えた問題を復習';$('reviewExitSkip').hidden=true;
     state.reviewIndex=0;$('reviewModal').hidden=false;renderWrongReview();
   }
   let runExitAction=null;
   let exitReviewQuestions=null;
-  const reviewQuestions=()=>exitReviewQuestions||state.battleWrongQuestions;
-  function uniqueRunWrongQuestions(){
-    const seen=new Set();return (state.runWrongQuestions||[]).filter(q=>{
-      const key=`${q.format}\u0000${q.stem}\u0000${q.answer}`;
-      if(seen.has(key))return false;seen.add(key);return true;
+  let battleReviewQuestions=[];
+  const reviewQuestions=()=>exitReviewQuestions||battleReviewQuestions;
+  // Audio prompts share a generic stem; their spoken text identifies the actual question.
+  // Ordering IDs can be reused between unrelated items: include the actual chunk texts.
+  function reviewQuestionKey(q){
+    const spoken=['audio','q3'].includes(q.format)?(q.speak||''):'';
+    const chunks=q.format==='q12'?(q.chunks||[]).map(c=>[String(c.id),String(c.text)]).sort((a,b)=>a[0].localeCompare(b[0])):[];
+    return JSON.stringify([q.format,q.stem,q.answer,spoken,chunks]);
+  }
+  function uniqueWrongQuestions(questions){
+    const seen=new Set();
+    return (questions||[]).filter(q=>{
+      if(!q||typeof q!=='object')return false;
+      const key=reviewQuestionKey(q);
+      if(seen.has(key))return false;
+      seen.add(key);return true;
     });
   }
+  function uniqueRunWrongQuestions(){return uniqueWrongQuestions(state.runWrongQuestions);}
   function renderWrongReview(){
     const questions=reviewQuestions(),q=questions[state.reviewIndex];if(!q)return;
     $('reviewProgress').textContent=`${state.reviewIndex+1} / ${questions.length}`;
     $('reviewStem').textContent=q.stem;
     $('reviewResult').textContent='';$('reviewResult').className='question-result';
     $('reviewExplanation').hidden=true;$('reviewExplanation').textContent='';$('reviewNext').hidden=true;
-    $('reviewNext').textContent=state.reviewIndex===questions.length-1?(exitReviewQuestions?'総復習を完了する':'復習完了 · HP＋10'):'次の問題へ';
-    $('reviewListen').hidden=q.format!=='audio';
+    $('reviewNext').textContent=state.reviewIndex===questions.length-1?(exitReviewQuestions?'総復習を完了する':state.choiceMode==='defeat'?'復習完了 · 再挑戦':'復習完了 · HP＋10'):'次の問題へ';
+    const audioQuestion=['audio','q3'].includes(q.format)&&!!q.speak;
+    $('reviewListen').hidden=!audioQuestion;
     $('reviewAnswers').innerHTML='';
     $('reviewAnswers').classList.remove('order-grid');
     if(q.format==='q12')renderOrderChoices('reviewAnswers',q,answerWrongReview);
     else q.options.forEach((option,i)=>{const b=document.createElement('button');b.type='button';b.className='answer-btn';b.textContent=`${i+1}. ${option}`;b.onclick=()=>answerWrongReview(option);$('reviewAnswers').appendChild(b);});
-    if(q.format==='audio'&&q.speak)speak(q.speak);
+    if(audioQuestion)speak(q.speak);
   }
   function answerWrongReview(value){
     const q=reviewQuestions()[state.reviewIndex];if(!q||!$('reviewNext').hidden)return;
@@ -2914,17 +2929,23 @@
     }
   }
   function openRunExit(action){
-    if(!['route','battle','choice'].includes(state.phase)||state.choiceMode==='complete')return;
-    runExitAction=action;exitReviewQuestions=null;closeHelp();
+    const terminal=action==='finish';
+    if(terminal? !['defeat','complete'].includes(state.choiceMode):(!['route','battle','choice'].includes(state.phase)||state.choiceMode==='complete'))return;
     const unique=uniqueRunWrongQuestions(),all=(state.runWrongQuestions||[]).length;
-    $('runExitCount').textContent=all?`この挑戦の誤答 ${all}問 · 復習対象 ${unique.length}問`:'この挑戦の誤答 0問';
-    $('runExitDetail').textContent=all?`${action==='pause'?'復習後に進行を保存して中断します。':'復習後に挑戦を終了します。'} 同じ問題の重複はまとめて出題します。`:`まだ間違えた問題はありません。${action==='pause'?'進行を保存して中断できます。':'挑戦を終了できます。'}`;
+    if(terminal&&!unique.length){finishTerminalRun();return;}
+    runExitAction=action;exitReviewQuestions=null;closeHelp();
+    $('runExitCount').textContent=all?`この挑戦の誤答 ${all}回 · 復習対象 ${unique.length}問`:'この挑戦の誤答 0問';
+    $('runExitDetail').textContent=all?`${action==='pause'?'復習後に進行を保存して中断します。':'復習後に挑戦を終了します。'} 同じ問題はまとめて出題します。`:`まだ間違えた問題はありません。${action==='pause'?'進行を保存して中断できます。':'挑戦を終了できます。'}`;
     $('runExitYes').disabled=!unique.length;
-    $('runExitNo').textContent=action==='pause'?'NO · 保存して中断':'NO · 挑戦を終了';
+    $('runExitNo').textContent=action==='pause'?'NO · 保存して中断':terminal?'NO · ホームへ戻る':'NO · 挑戦を終了';
+    $('runExitCancel').textContent=terminal?'結果に戻る':'冒険に戻る';
     $('runExitOverlay').hidden=false;
   }
   function finishRunExit(){
     $('reviewModal').hidden=true;$('runExitOverlay').hidden=true;
+    if(runExitAction==='finish'){
+      runExitAction=null;exitReviewQuestions=null;finishTerminalRun();return;
+    }
     if(runExitAction==='pause'&&saveCheckpoint()===false){
       $('runExitOverlay').hidden=false;
       $('runExitDetail').textContent='この端末に保存できませんでした。保存を再試行するか、冒険に戻ってください。';
@@ -2959,7 +2980,8 @@
   function eliteArtifactPicked(id){if(state.choiceMode!=='eliteReward'||!id||id!==state.eliteArtifactOffer)return;playSfx('artifact');acquireArtifact(id);advance();}
   function rewardPicked(name){if(canAddSkill(name))state.owned.push(name);advance();}
   function advance(){state.stage++;state.choiceOffer=null;state.eliteArtifactOffer=null;state.choiceEvent=null;state.choiceSpecialOptions=null;showRoute();}
-  function skipChoice(){if(state.choiceMode==='defeat'||state.choiceMode==='complete'){clearCheckpoint();setScreen('intro');renderLoadouts();renderDungeonPicker();showLatestJournalIfNew();return;}
+  function finishTerminalRun(){clearCheckpoint();setScreen('intro');renderLoadouts();renderDungeonPicker();showLatestJournalIfNew();}
+  function skipChoice(){if(state.choiceMode==='defeat'||state.choiceMode==='complete'){openRunExit('finish');return;}
     if(state.choiceMode==='actReady'){startAct();return;}
     if(state.choiceMode==='removeCard'){showChoice(state.removeOrigin==='camp'?'camp':'shop');return;}
     if(state.choiceMode==='shop'){advance();return;}
