@@ -124,3 +124,24 @@
  .homePage .homeWrap .goimonHomeMain { grid-template-columns:minmax(0,1fr) 96px; }
  .homePage .homeWrap .goimonHomeImageWrap { width:96px; height:96px; }
 }
+
+/* Japanese labels wrap at meaningful phrase boundaries rather than arbitrary characters. */
+.homePage .homeWrap .home-phrase { display:inline-block; max-width:100%; line-break:strict; word-break:normal; overflow-wrap:anywhere; }
+.homePage .homeWrap .journey-intro p { line-height:1.6; text-wrap:balance; }
+.homePage .homeWrap .journey-steps li { line-height:1.45; line-break:strict; word-break:normal; }
+.homePage .homeWrap .journey-adventure-grid a > span:not(.journey-arrow) { min-width:0; }
+.homePage .homeWrap .journey-adventure-grid small .home-phrase { display:inline-block; }
+.homePage .homeWrap .journey-adventure-grid strong { line-break:strict; word-break:normal; }
+.homePage .homeWrap .goimonHomeProgressHead { align-items:baseline; }
+.homePage .homeWrap .goimonHomeProgressText { min-width:0; line-break:strict; word-break:normal; overflow-wrap:normal; text-wrap:pretty; }
+.homePage .homeWrap .goimonHomeProgressPercent { flex:none; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.homePage .homeWrap .trainingMenuButtons .btn { line-height:1.5; line-break:strict; word-break:normal; }
+.homePage .homeWrap :is(.trainingGroupSub,.trainingMenuTip,.homeSectionHint,.homeFooterText,.goimonSpeechBubble,.goimonBannerText) { line-height:1.65; line-break:strict; word-break:normal; overflow-wrap:break-word; text-wrap:pretty; }
+@media (max-width:420px) {
+ .homePage .homeWrap .journey-adventure-grid a { padding:9px 7px; gap:5px; align-items:center; }
+ .homePage .homeWrap .journey-adventure-grid a > .journey-arrow { display:none; }
+ .homePage .homeWrap .journey-adventure-grid a > span:not(.journey-arrow) { gap:3px; }
+ .homePage .homeWrap .journey-adventure-grid small { line-height:1.45; }
+ .homePage .homeWrap .journey-steps { gap:5px; }
+ .homePage .homeWrap .journey-steps li:not(:last-child)::after { right:-5px; }
+}
