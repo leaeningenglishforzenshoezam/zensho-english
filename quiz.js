@@ -1535,7 +1535,8 @@ resultEl.innerHTML = `
 
     showSummaryView();
 
-    finalScoreEl.textContent = `結果：${session.correct} / ${session.limit}`;
+    const accuracy = session.answered > 0 ? Math.round(session.correct / session.answered * 100) : null;
+    finalScoreEl.textContent = `結果：${session.correct} / ${session.answered}問${accuracy === null ? "" : `（${accuracy}%）`}`;
 
    const rangeText = summaryRangeText();
     finalBlockLineEl.textContent = `出題範囲：${rangeText}｜モード：${modeText()}｜${LV}級`;

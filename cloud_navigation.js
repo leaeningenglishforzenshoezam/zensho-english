@@ -24,13 +24,22 @@
  bar.classList.add('goimon-branded-bar');
  const dialog=document.createElement('dialog');dialog.id='goimon-navigation';dialog.setAttribute('aria-labelledby','goimon-menu-title');
  const link=(href,label,name,extra='')=>`<a class="gn-link" href="${href}" ${extra}>${icon(name)}<span>${label}</span><span class="gn-arrow" aria-hidden="true">›</span></a>`;
- const lessons=[['list.html','単語一覧'],['study.html','単語を覚える'],['quiz.html','単語クイズ｜英語 → 日本語'],['quiz_jaen.html','単語クイズ｜日本語 → 英語'],['audio_quiz.html','単語クイズ｜音声 → 意味'],['idiom_quiz.html','イディオム'],['listening.html','リスニング'],['accent.html','大問1｜アクセント'],['q7.html','大問7｜要約空所補充'],['dialogue.html','大問8｜会話文空欄補充'],['sentence.html','大問9｜短文空欄補充'],['q10.html','大問10｜長文空欄補充'],['paraphrase_quiz.html','大問11｜言い換え'],['reorder.html','大問12｜語句整序']];
+ const lessons=[['list.html','単語一覧'],['study.html','単語を覚える'],['quiz.html','単語クイズ｜英語 → 日本語'],['quiz_jaen.html','単語クイズ｜日本語 → 英語'],['audio_quiz.html','単語クイズ｜音声 → 意味'],['expression_study.html','まとまりで覚える英語表現集'],['idiom_quiz.html','イディオムクイズ（従来版）'],['listening.html','リスニング'],['accent.html','大問1｜アクセント'],['q7.html','大問7｜要約空所補充'],['dialogue.html','大問8｜会話文空欄補充'],['sentence.html','大問9｜短文空欄補充'],['q10.html','大問10｜長文空欄補充'],['paraphrase_quiz.html','大問11｜言い換え'],['reorder.html','大問12｜語句整序']];
+ const lessonLabel=label=>{
+  const parts=label.includes('｜')?label.split('｜'):label==='まとまりで覚える英語表現集'?['まとまりで覚える','英語表現集']:label==='イディオムクイズ（従来版）'?['イディオムクイズ','（従来版）']:[label];
+  return parts.length===1?label:parts.map((part,i)=>`<span class="gn-lesson-phrase">${i&&label.includes('｜')?'｜':''}${part}</span>`).join('<wbr>');
+ };
  dialog.innerHTML=`<div class="gn-head"><div><span class="gn-kicker">GOIMON</span><h2 id="goimon-menu-title">メニュー</h2></div><button type="button" class="gn-close" aria-label="メニューを閉じる" autofocus>${icon('close')}</button></div>
  <a class="gn-profile" href="cloud.html"><span class="gn-avatar">${icon('user')}</span><span><strong>${window.GOIMON_CLOUD_CONFIG?.loginEnabled===false?'記録・保存の確認':'ログイン・プロフィール'}</strong><small id="gn-account">アカウント・保存の確認</small></span><span class="gn-arrow" aria-hidden="true">›</span></a>
  <a class="gn-wallet" href="gacha.html"><img src="images/gacha/star.png" alt=""><span>ほしのかけら<small id="gn-wallet-level"></small></span><strong id="gn-wallet-balance">—</strong><span aria-hidden="true">›</span></a><nav aria-label="GOIMONメインメニュー">
- ${link('index.html','ホーム','home')} <details class="gn-lessons"><summary>${icon('book')}<span>学習メニュー</span><span class="gn-arrow" aria-hidden="true">⌄</span></summary><div>${[['語彙を鍛える',lessons.slice(0,6)],['リスニング',lessons.slice(6,7)],['大問別演習',lessons.slice(7)]].map(([title,links])=>`<h3>${title}</h3>${links.map(([href,label])=>`<a href="${href}">${label}</a>`).join('')}`).join('')}</div></details>${link('quest_home.html','クエスト','star')}${link(new URL('dungeon/',document.currentScript.src).href,'ダンジョン','grid')}${link('quest_loadout.html','技・装備をセット','grid')}${link('gacha.html','ガチャ','star')}${link('recommended.html','今日のおすすめ','star')}
- <div class="gn-section">ゴイモンと学習の記録</div>
- ${link('index.html?panel=goimon&manage=1','育成・ニックネーム・進化・保存箱','egg','data-panel="goimon"')}${link('index.html?panel=dex&manage=1','ゴイモン図鑑','grid','data-panel="dex"')}${link('learning-records.html','学習の記録','history')}${link(new URL('past-exam.html',navScriptUrl).href,'過去問の記録','book')}${link('assignments.html','先生からの課題','history')}${link('progress.html','学習履歴・進捗','history')}
+ ${link('index.html','ホーム','home')} <details class="gn-lessons"><summary>${icon('book')}<span>学習メニュー</span><span class="gn-arrow" aria-hidden="true">⌄</span></summary><div>${[['語彙を鍛える',lessons.slice(0,7)],['リスニング',lessons.slice(7,8)],['大問別演習',lessons.slice(8)]].map(([title,links])=>`<h3>${title}</h3>${links.map(([href,label])=>`<a href="${href}">${lessonLabel(label)}</a>`).join('')}`).join('')}</div></details>${link('recommended.html','今日のおすすめ','star')}
+ <div class="gn-section">冒険</div>
+ ${link('quest_home.html','クエスト','star')}${link(new URL('dungeon/',navScriptUrl).href,'ダンジョン','grid')}
+ <div class="gn-section">相棒</div>
+ ${link('quest_loadout.html','技・装備をセット','grid')}${link('gacha.html','ガチャ','star')}
+ ${link('index.html?panel=goimon&manage=1','育成・ニックネーム・進化・保存箱','egg','data-panel="goimon"')}${link('index.html?panel=dex&manage=1','ゴイモン図鑑','grid','data-panel="dex"')}
+ <div class="gn-section">記録</div>
+ ${link('learning-records.html','学習履歴','history')}${link('progress.html','演習の進捗','history')}${link(new URL('past-exam.html',navScriptUrl).href,'過去問記録','book')}${link('assignments.html','先生からの課題','history')}
 
  <button type="button" class="gn-link" id="gn-bgm" style="width:100%;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer">♪ <span>BGM</span></button></nav><div class="gn-footer"><a href="privacy.html">プライバシーポリシー</a><a href="mailto:goimon.admin@gmail.com">お問い合わせ</a></div>`;
  paths.bell='M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4';

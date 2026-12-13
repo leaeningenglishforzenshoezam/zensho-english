@@ -25,10 +25,10 @@
 <script src="goimon-management.js" defer></script>
 <link rel="stylesheet" href="learning-theme.css"><link rel="stylesheet" href="home-player.css">
 <script src="battle-prototype/quest_audio.js" defer></script>
-<link rel="stylesheet" href="player-readability.css"><script src="study-time.js" defer></script></head>
+<link rel="stylesheet" href="player-readability.css"><script src="study-time.js" defer></script><link rel="stylesheet" href="home-journey.css"></head>
 
 <body class="homePage">
-  <div class="wrap homeWrap">
+  <div class="wrap homeWrap" id="homeJourney">
 
     <header class="homeHero">
       <div class="homeHeroBrand">
@@ -50,275 +50,36 @@
       </div>
     </header>
 
-    <section class="card"><h2>相棒と学びを続けよう</h2><div class="adventure-links"><a class="btn" href="missions.html">ミッション</a><a class="btn" href="quest_home.html">クエスト</a><a class="btn" href="dungeon/">ダンジョン</a></div></section>
+<section class="journey-intro" aria-label="ゴイモンの学習サイクル">
+  <h2>学ぶほど、強くなる。</h2>
+  <p><span class="home-phrase">覚えた英語が、</span><wbr><span class="home-phrase">相棒と冒険する力になる。</span></p>
+  <ol class="journey-steps">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span><span class="home-phrase">語彙を</span><wbr><span class="home-phrase">覚える</span></span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C8 3 4 11 4 15a8 8 0 0 0 16 0c0-4-4-12-8-12ZM5 13l4 3 4-4 5 4"/></svg><span><span class="home-phrase">相棒が</span><wbr><span class="home-phrase">育つ</span></span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span><span class="home-phrase">冒険を</span><wbr><span class="home-phrase">攻略</span></span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v5m-5 1h10"/></svg><span><span class="home-phrase">英検</span><wbr><span class="home-phrase">合格へ</span></span></li>
+  </ol>
+</section>
     <div class="card levelBox homeLevelCard">
-      <div class="levelTitle">学習レベルを選択</div>
+      <div class="levelTitle" id="journeyGradeLabel">全商英検</div>
 
-      <div class="levelRow">
-        <button id="selectLevel1" class="levelBtn">
-          全商英検 1級
+      <div class="levelRow" role="group" aria-labelledby="journeyGradeLabel">
+        <button id="selectLevel1" class="levelBtn" aria-pressed="false">
+          1級
         </button>
 
-        <button id="selectLevel2" class="levelBtn">
-          全商英検 2級
+        <button id="selectLevel2" class="levelBtn" aria-pressed="false">
+          2級
         </button>
       </div>
 
-      <div id="currentLevelInfo"></div>
+      <div id="currentLevelInfo" role="status"></div>
     </div>
 
 
-    <!-- =====================================
-         学習メニュー
-    ====================================== -->
-
-    <section
-      class="homeLearningSection"
-      aria-labelledby="homeLearningTitle"
-    >
-
-      <div class="homeSectionHead">
-
-        <div>
-          <div class="homeSectionKicker">
-            START LEARNING
-          </div>
-
-          <h2
-            class="homeSectionTitle"
-            id="homeLearningTitle"
-          >
-            学習メニュー
-          </h2>
-        </div>
-
-        <div class="homeSectionHint">
-          やりたい学習を選んですぐ始められます。
-        </div>
-
-      </div>
-
-
-      <div class="trainingMenuGrid">
-
-        <!-- 単語 -->
-        <div
-          class="trainingGroup trainingMenuCard wordMenuCard"
-        >
-
-          <div class="trainingGroupHead">
-
-            <div class="trainingGroupIcon">
-              📘
-            </div>
-
-            <div>
-
-              <div class="trainingGroupTitle">
-                単語を身につける
-              </div>
-
-              <div class="trainingGroupSub">
-                意味・つづり・音・イディオムを
-                繰り返し確認します。
-              </div>
-
-            </div>
-
-          </div>
-
-
-          <div class="trainingMenuButtons">
-
-            <button
-              class="btn primary"
-              id="goWordList"
-            >
-              単語一覧を見る
-            </button>
-
-            <button
-              class="btn primary"
-              id="goStudy"
-            >
-              単語を覚える
-            </button>
-
-            <button
-              class="btn primary"
-              id="goQuiz"
-            >
-              単語クイズ（英語→日本語）
-            </button>
-
-            <button
-              class="btn primary"
-              id="goQuizJaEn"
-            >
-              単語クイズ（日本語→英語）
-            </button>
-
-            <button
-              class="btn primary"
-              id="goAudioQuiz"
-            >
-              単語クイズ（音声→意味）
-            </button>
-
-            <button class="btn primary" id="goExpressionStudy" type="button" onclick="location.href='expression_study.html'">
-              まとまりで覚える英語表現集
-            </button>
-            <button
-              class="btn primary"
-              id="goIdiom"
-            >
-              イディオムクイズ（従来版）
-            </button>
-
-          </div>
-
-        </div>
-
-
-        <!-- リスニング -->
-        <div
-          class="
-            trainingGroup
-            trainingMenuCard
-            listeningGroup
-            listeningMenuCard
-          "
-        >
-
-          <div class="trainingGroupHead">
-
-            <div class="trainingGroupIcon">
-              🎧
-            </div>
-
-            <div>
-
-              <div class="trainingGroupTitle">
-                リスニングを練習する
-              </div>
-
-              <div class="trainingGroupSub">
-                会話や英文を聞いて、
-                内容をつかむ力を鍛えます。
-              </div>
-
-            </div>
-
-          </div>
-
-
-          <div class="trainingMenuButtons">
-
-            <button
-              class="btn listening"
-              id="goListening"
-            >
-              リスニング演習
-            </button>
-
-          </div>
-
-
-          <div class="trainingMenuTip">
-            音を聞いて意味を取る練習は、
-            語彙の定着や本番の聞き取りにも
-            つながります。
-          </div>
-
-        </div>
-
-
-        <!-- 各大問 -->
-        <div
-          class="trainingGroup trainingMenuCard examMenuCard"
-        >
-
-          <div class="trainingGroupHead">
-
-            <div class="trainingGroupIcon">
-              ✏️
-            </div>
-
-            <div>
-
-              <div class="trainingGroupTitle">
-                各大問を練習する
-              </div>
-
-              <div class="trainingGroupSub">
-                全商英検の出題形式に合わせて
-                実戦練習します。
-              </div>
-
-            </div>
-
-          </div>
-
-
-          <div class="trainingMenuButtons">
-
-            <button
-              class="btn primary"
-              id="goAccent"
-            >
-              大問1演習（アクセント）
-            </button>
-
-            <button class="btn primary" id="goQ7">
-  大問7演習（要約空所補充）
-</button>
-
-            <button
-              class="btn primary"
-              id="goDialogue"
-            >
-              大問8演習（会話文空欄補充）
-            </button>
-
-            <button
-              class="btn primary"
-              id="goSentence"
-            >
-              大問9演習（短文空欄補充）
-            </button>
-
-            <button
-              class="btn primary"
-              id="goReadingCompletion"
-            >
-              大問10演習（長文空欄補充）
-            </button>
-
-            <button
-              class="btn primary"
-              id="goParaphrase"
-            >
-              大問11演習（言い換え）
-            </button>
-
-            <button
-              class="btn primary"
-              id="goReorder"
-            >
-              大問12演習（語句整序）
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </section>
-
 
     <!-- =====================================
-         ゴイモン
+         MY PARTNER
     ====================================== -->
 
     <div class="card goimonHomeCard">
@@ -327,11 +88,11 @@
 
     <div>
       <div class="goimonHomeTitle">
-        ゴイモン
+        君の相棒
       </div>
 
       <div class="goimonHomeSub">
-        学習するほど育つ、あなたの学習パートナー
+        君の英語が、相棒の力になる。
       </div>
     </div>
 
@@ -404,7 +165,7 @@
         </div>
 
 
-        <div class="goimonHomeProgressTrack">
+        <div class="goimonHomeProgressTrack" role="progressbar" aria-label="次の進化までの進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 
           <div
             class="goimonHomeProgressFill"
@@ -420,6 +181,12 @@
   </div>
 
 
+  <section class="journey-start" aria-label="すぐに学習する">
+  <a class="journey-primary" href="study.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span><strong>単語を覚える</strong><small>学習でゴイポイントを獲得</small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
+  <div class="journey-quick"><a href="quiz.html">英→日クイズ <span class="journey-arrow" aria-hidden="true">›</span></a><a href="#homeLearningTitle">すべての学習 <span class="journey-arrow" aria-hidden="true">›</span></a></div>
+</section>
+
+  <details class="journey-advice"><summary>相棒からのアドバイス</summary>
   <div class="goimonHomeSpeech">
 
   <div class="goimonHomeSpeechIcon">
@@ -446,6 +213,7 @@
   </div>
 
 </div>
+  </details>
 
 
   <div
@@ -573,12 +341,271 @@
       class="btn goimon"
       id="openGoimonSheetBtn"
     >
-      🐣 ゴイモンを見る
+      相棒の詳細を見る ›
     </button>
 
   </div>
 
 </div>
+
+
+
+<section class="journey-adventure" id="homeAdventure" aria-labelledby="homeAdventureTitle">
+  <h2 id="homeAdventureTitle">相棒と冒険へ</h2>
+  <div class="journey-adventure-grid">
+    <a href="quest_home.html" class="journey-quest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span><strong>クエスト</strong><small><span class="home-phrase">育てた相棒と</span><wbr><span class="home-phrase">物語へ</span></small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
+    <a href="dungeon/" class="journey-dungeon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l3-3V3h3v4h4V3h3v3l3 3v12ZM9 21v-5a3 3 0 0 1 6 0v5M4 12h16"/></svg><span><strong>ダンジョン</strong><small><span class="home-phrase">覚えた英語で</span><wbr><span class="home-phrase">攻略</span></small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
+  </div>
+  <a class="journey-mission" href="missions.html"><span>今日のミッション</span><span class="journey-arrow" aria-hidden="true">›</span></a>
+</section>
+    <!-- =====================================
+         学習メニュー
+    ====================================== -->
+
+    <section
+      class="homeLearningSection"
+      aria-labelledby="homeLearningTitle"
+    >
+
+      <div class="homeSectionHead">
+
+        <div>
+          <div class="homeSectionKicker">
+            START LEARNING
+          </div>
+
+          <h2
+            class="homeSectionTitle"
+            id="homeLearningTitle"
+          >
+            学習メニュー
+          </h2>
+        </div>
+
+        <div class="homeSectionHint">
+          やりたい学習を選んですぐ始められます。
+        </div>
+
+      </div>
+
+
+      <div class="trainingMenuGrid">
+
+        <!-- 単語 -->
+        <div
+          class="trainingGroup trainingMenuCard wordMenuCard"
+        >
+
+          <div class="trainingGroupHead">
+
+            <div class="trainingGroupIcon">
+              📘
+            </div>
+
+            <div>
+
+              <div class="trainingGroupTitle">
+                単語を身につける
+              </div>
+
+              <div class="trainingGroupSub">
+                意味・つづり・音・イディオムを
+                繰り返し確認します。
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="trainingMenuButtons">
+
+            <button
+              class="btn primary"
+              id="goWordList"
+            >
+              単語一覧を見る
+            </button>
+
+            <button
+              class="btn primary"
+              id="goStudy"
+            >
+              単語を覚える
+            </button>
+
+            <button
+              class="btn primary"
+              id="goQuiz"
+            >
+              <span class="home-phrase">単語クイズ</span><wbr><span class="home-phrase">（英語→日本語）</span>
+            </button>
+
+            <button
+              class="btn primary"
+              id="goQuizJaEn"
+            >
+              <span class="home-phrase">単語クイズ</span><wbr><span class="home-phrase">（日本語→英語）</span>
+            </button>
+
+            <button
+              class="btn primary"
+              id="goAudioQuiz"
+            >
+              <span class="home-phrase">単語クイズ</span><wbr><span class="home-phrase">（音声→意味）</span>
+            </button>
+
+            <button class="btn primary" id="goExpressionStudy" type="button" onclick="location.href='expression_study.html'">
+              <span class="home-phrase">まとまりで覚える</span><wbr><span class="home-phrase">英語表現集</span>
+            </button>
+            <button
+              class="btn primary"
+              id="goIdiom"
+            >
+              <span class="home-phrase">イディオムクイズ</span><wbr><span class="home-phrase">（従来版）</span>
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- リスニング -->
+        <div
+          class="
+            trainingGroup
+            trainingMenuCard
+            listeningGroup
+            listeningMenuCard
+          "
+        >
+
+          <div class="trainingGroupHead">
+
+            <div class="trainingGroupIcon">
+              🎧
+            </div>
+
+            <div>
+
+              <div class="trainingGroupTitle">
+                リスニングを練習する
+              </div>
+
+              <div class="trainingGroupSub">
+                会話や英文を聞いて、
+                内容をつかむ力を鍛えます。
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="trainingMenuButtons">
+
+            <button
+              class="btn listening"
+              id="goListening"
+            >
+              リスニング演習
+            </button>
+
+          </div>
+
+
+          <div class="trainingMenuTip">
+            音を聞いて意味を取る練習は、
+            語彙の定着や本番の聞き取りにも
+            つながります。
+          </div>
+
+        </div>
+
+
+        <!-- 各大問 -->
+        <div
+          class="trainingGroup trainingMenuCard examMenuCard"
+        >
+
+          <div class="trainingGroupHead">
+
+            <div class="trainingGroupIcon">
+              ✏️
+            </div>
+
+            <div>
+
+              <div class="trainingGroupTitle">
+                各大問を練習する
+              </div>
+
+              <div class="trainingGroupSub">
+                全商英検の出題形式に合わせて
+                実戦練習します。
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="trainingMenuButtons">
+
+            <button
+              class="btn primary"
+              id="goAccent"
+            >
+              <span class="home-phrase">大問1演習</span><wbr><span class="home-phrase">（アクセント）</span>
+            </button>
+
+            <button class="btn primary" id="goQ7">
+  <span class="home-phrase">大問7演習</span><wbr><span class="home-phrase">（要約空所補充）</span>
+</button>
+
+            <button
+              class="btn primary"
+              id="goDialogue"
+            >
+              <span class="home-phrase">大問8演習</span><wbr><span class="home-phrase">（会話文空欄補充）</span>
+            </button>
+
+            <button
+              class="btn primary"
+              id="goSentence"
+            >
+              <span class="home-phrase">大問9演習</span><wbr><span class="home-phrase">（短文空欄補充）</span>
+            </button>
+
+            <button
+              class="btn primary"
+              id="goReadingCompletion"
+            >
+              <span class="home-phrase">大問10演習</span><wbr><span class="home-phrase">（長文空欄補充）</span>
+            </button>
+
+            <button
+              class="btn primary"
+              id="goParaphrase"
+            >
+              <span class="home-phrase">大問11演習</span><wbr><span class="home-phrase">（言い換え）</span>
+            </button>
+
+            <button
+              class="btn primary"
+              id="goReorder"
+            >
+              <span class="home-phrase">大問12演習</span><wbr><span class="home-phrase">（語句整序）</span>
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
 
     <!-- =====================================
          今日の学習
@@ -684,7 +711,7 @@
           class="btn progress"
           id="goProgress"
         >
-          ブロック進捗を見る
+          演習の進捗を見る
         </button>
 
       </div>
@@ -692,13 +719,11 @@
     </section>
 
 
+    <a class="journey-past" href="past-exam.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v5m-5 1h10"/></svg><span><strong>過去問で実力を確認</strong><small>検定に向けた得点を記録しよう</small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
     <div class="card homeFooterCard">
 
       <div class="footer homeFooterText">
-        学習方法に迷ったときは
-        「今日のおすすめ」、
-        詳しい進み具合を確認したいときは
-        「ブロック進捗」を使ってください。
+        <span class="home-phrase">学習履歴・演習の進捗・</span><wbr><span class="home-phrase">過去問得点は、</span><wbr><span class="home-phrase">記録から確認できます。</span>
       </div>
 
       <div
@@ -721,6 +746,13 @@
   </div>
 
 
+<nav class="journey-nav" aria-label="ホームのショートカット">
+<a href="#homeJourney" aria-label="ホーム上部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9m-10 12v-7h6v7"/></svg><span>ホーム</span></a>
+<a href="#homeLearningTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span>学習</span></a>
+<button type="button" onclick="document.getElementById('openGoimonSheetBtn').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C8 3 4 11 4 15a8 8 0 0 0 16 0c0-4-4-12-8-12ZM5 13l4 3 4-4 5 4"/></svg><span>相棒</span></button>
+<a href="dungeon/" aria-label="冒険：ダンジョンへ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span>冒険</span></a>
+<a href="learning-records.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V6m5 10V9"/></svg><span>記録</span></a>
+</nav>
   <!-- =====================================
        ゴイモン ボトムシート
   ====================================== -->
@@ -1970,6 +2002,8 @@
 
       info.textContent =
         `現在の設定：全商英検 ${lv}級`;
+      btn1.setAttribute("aria-pressed", String(lv === "1"));
+      btn2.setAttribute("aria-pressed", String(lv === "2"));
 
       btn1.classList.toggle(
         "active",
