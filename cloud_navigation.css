@@ -130,3 +130,9 @@
 #goimon-navigation .gn-section{font-size:12px;font-weight:700;line-height:1.5}
 #goimon-navigation .gn-lessons{margin-top:4px}
 #goimon-navigation .gn-lessons h3{margin:8px 10px 0;font-size:12px;line-height:1.5}
+
+/* Preserve full readable labels in the menu, wrapping only when space requires it. */
+#goimon-navigation .gn-lessons a{display:block;line-height:1.65;line-break:strict;word-break:normal;overflow-wrap:break-word}
+#goimon-navigation .gn-lesson-phrase{display:inline-block;max-width:100%;line-break:strict;word-break:normal;overflow-wrap:break-word}
+#goimon-navigation .gn-link > span:first-of-type{line-height:1.55;line-break:strict;word-break:normal;overflow-wrap:break-word}
+#goimon-navigation .gn-arrow{flex-shrink:0}
