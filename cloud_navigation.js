@@ -25,10 +25,14 @@
  const dialog=document.createElement('dialog');dialog.id='goimon-navigation';dialog.setAttribute('aria-labelledby','goimon-menu-title');
  const link=(href,label,name,extra='')=>`<a class="gn-link" href="${href}" ${extra}>${icon(name)}<span>${label}</span><span class="gn-arrow" aria-hidden="true">›</span></a>`;
  const lessons=[['list.html','単語一覧'],['study.html','単語を覚える'],['quiz.html','単語クイズ｜英語 → 日本語'],['quiz_jaen.html','単語クイズ｜日本語 → 英語'],['audio_quiz.html','単語クイズ｜音声 → 意味'],['expression_study.html','まとまりで覚える英語表現集'],['idiom_quiz.html','イディオムクイズ（従来版）'],['listening.html','リスニング'],['accent.html','大問1｜アクセント'],['q7.html','大問7｜要約空所補充'],['dialogue.html','大問8｜会話文空欄補充'],['sentence.html','大問9｜短文空欄補充'],['q10.html','大問10｜長文空欄補充'],['paraphrase_quiz.html','大問11｜言い換え'],['reorder.html','大問12｜語句整序']];
+ const lessonLabel=label=>{
+  const parts=label.includes('｜')?label.split('｜'):label==='まとまりで覚える英語表現集'?['まとまりで覚える','英語表現集']:label==='イディオムクイズ（従来版）'?['イディオムクイズ','（従来版）']:[label];
+  return parts.length===1?label:parts.map((part,i)=>`<span class="gn-lesson-phrase">${i&&label.includes('｜')?'｜':''}${part}</span>`).join('<wbr>');
+ };
  dialog.innerHTML=`<div class="gn-head"><div><span class="gn-kicker">GOIMON</span><h2 id="goimon-menu-title">メニュー</h2></div><button type="button" class="gn-close" aria-label="メニューを閉じる" autofocus>${icon('close')}</button></div>
  <a class="gn-profile" href="cloud.html"><span class="gn-avatar">${icon('user')}</span><span><strong>${window.GOIMON_CLOUD_CONFIG?.loginEnabled===false?'記録・保存の確認':'ログイン・プロフィール'}</strong><small id="gn-account">アカウント・保存の確認</small></span><span class="gn-arrow" aria-hidden="true">›</span></a>
  <a class="gn-wallet" href="gacha.html"><img src="images/gacha/star.png" alt=""><span>ほしのかけら<small id="gn-wallet-level"></small></span><strong id="gn-wallet-balance">—</strong><span aria-hidden="true">›</span></a><nav aria-label="GOIMONメインメニュー">
- ${link('index.html','ホーム','home')} <details class="gn-lessons"><summary>${icon('book')}<span>学習メニュー</span><span class="gn-arrow" aria-hidden="true">⌄</span></summary><div>${[['語彙を鍛える',lessons.slice(0,7)],['リスニング',lessons.slice(7,8)],['大問別演習',lessons.slice(8)]].map(([title,links])=>`<h3>${title}</h3>${links.map(([href,label])=>`<a href="${href}">${label}</a>`).join('')}`).join('')}</div></details>${link('recommended.html','今日のおすすめ','star')}
+ ${link('index.html','ホーム','home')} <details class="gn-lessons"><summary>${icon('book')}<span>学習メニュー</span><span class="gn-arrow" aria-hidden="true">⌄</span></summary><div>${[['語彙を鍛える',lessons.slice(0,7)],['リスニング',lessons.slice(7,8)],['大問別演習',lessons.slice(8)]].map(([title,links])=>`<h3>${title}</h3>${links.map(([href,label])=>`<a href="${href}">${lessonLabel(label)}</a>`).join('')}`).join('')}</div></details>${link('recommended.html','今日のおすすめ','star')}
  <div class="gn-section">冒険</div>
  ${link('quest_home.html','クエスト','star')}${link(new URL('dungeon/',navScriptUrl).href,'ダンジョン','grid')}
  <div class="gn-section">相棒</div>
