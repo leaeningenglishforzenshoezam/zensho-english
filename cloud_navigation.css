@@ -112,3 +112,21 @@
 .ga-option[aria-pressed="true"]{border-color:#26755b!important;background:#eef7ed!important}.ga-option:focus-visible{outline:3px solid #d6a63e;outline-offset:1px}
 
 #goimon-navigation .gn-wallet{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid #e3ca80;border-radius:14px;background:#fff4d7;color:#3b4e31;margin:0 0 16px}#goimon-navigation .gn-wallet img{width:38px;height:38px;object-fit:contain}#goimon-navigation .gn-wallet small{display:block;font-size:11px;color:#6d775d}#goimon-navigation .gn-wallet strong{margin-left:auto;font-size:24px;font-variant-numeric:tabular-nums}
+
+/* Shared navigation for the three existing record views. Dark records and light
+   practice pages use the same layout with local surface colors. */
+.records-destinations{--record-tab-bg:#254b39;--record-tab-border:#607d69;--record-tab-ink:#f5f5e9;--record-tab-sub:#c5d7c8;--record-tab-active:#e6efdf;--record-tab-active-ink:#173c2b;--record-tab-active-sub:#365b49;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.records-destinations a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:52px;padding:9px 6px;border:1px solid var(--record-tab-border);border-radius:12px;background:var(--record-tab-bg);color:var(--record-tab-ink);text-decoration:none;text-align:center;overflow-wrap:anywhere}
+.records-destinations a strong{font-size:14px;line-height:1.35}
+.records-destinations a small{font-size:11px;line-height:1.35;color:var(--record-tab-sub)}
+.records-destinations a[aria-current=page]{background:var(--record-tab-active);color:var(--record-tab-active-ink);border-color:var(--record-tab-active)}
+.records-destinations a[aria-current=page] small{color:var(--record-tab-active-sub)}
+.progress-page .records-destinations{--record-tab-bg:#fffef9;--record-tab-border:#bdcfc1;--record-tab-ink:#245c46;--record-tab-sub:#526b5c;--record-tab-active:#245c46;--record-tab-active-ink:#fff;--record-tab-active-sub:#edf5ed}
+@media(max-width:600px){.records-destinations{gap:5px}.records-destinations a{padding:7px 4px}.records-destinations a strong{font-size:12px}.records-destinations a small{font-size:10px}}
+/* Normal guest state uses the branded header on pages without learning-theme.css.
+   Waiting, conflict and error states keep the existing warning palette. */
+#goimon-account-bar.goimon-branded-bar[data-state=guest]{background:#173b2d;color:#eff5ec;border-color:#36594d}
+#goimon-account-bar.goimon-branded-bar[data-state=guest] #goimon-menu-toggle{background:#234c3a;color:#f2ce75;border-color:#547361}
+#goimon-navigation .gn-section{font-size:12px;font-weight:700;line-height:1.5}
+#goimon-navigation .gn-lessons{margin-top:4px}
+#goimon-navigation .gn-lessons h3{margin:8px 10px 0;font-size:12px;line-height:1.5}
