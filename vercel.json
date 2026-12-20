@@ -15,6 +15,11 @@
       "permanent": false
     },
     {
+      "source": "/:directory(.*)/",
+      "destination": "https://leaeningenglishforzenshoezam.github.io/zensho-english/:directory/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "destination": "https://leaeningenglishforzenshoezam.github.io/zensho-english/:path*",
       "permanent": false
