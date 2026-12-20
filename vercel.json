@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- vercel.json vercel-redirect/",
+  "outputDirectory": "vercel-redirect",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://leaeningenglishforzenshoezam.github.io/zensho-english/",
+      "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://leaeningenglishforzenshoezam.github.io/zensho-english/:path*",
+      "permanent": false
+    }
+  ]
+}
