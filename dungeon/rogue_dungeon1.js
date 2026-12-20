@@ -531,7 +531,7 @@
     'ぶつかりおばさん|改札ノッペラ','忘れ物競売師|納品バコ','忘れ物競売師|コダマラッパ','精算ノロイ|終電ドケイ'
   ]);
   const state = {phase:'intro',examGrade:learningGrade(),loadout:0,companionId:savedSetup.companionId||null,selectedCarrySkills:Array.isArray(savedSetup.skills)?savedSetup.skills:null,hp:START_HP,maxHp:START_HP,ap:3,apTotal:3,block:0,guardPriceCut:0,carry:0,carryOver:0,buff:1,nextPlus:0,turn:1,
-    fight:0,hand:[],handDiscounts:[],handBoosts:[],deck:[],used:[],owned:[],enemies:[],selected:0,questions:0,correct:0,commandUsed:false,rewardRunId:null,rewardOwner:null,rewardClearShards:null,
+    fight:0,hand:[],handDiscounts:[],handBoosts:[],handQuestions:[],deck:[],used:[],owned:[],enemies:[],selected:0,questions:0,correct:0,commandUsed:false,rewardRunId:null,rewardOwner:null,rewardClearShards:null,
     notice:'',pending:null,question:null,choiceMode:null,campNext:false,postChoice:null,route:[],routeEdges:[],routePath:[],stage:0,currentEncounter:null,
     coins:0,artifacts:[],artifactTurnUses:new Set(),artifactBattleUses:new Set(),shopStock:[],basicAttack:5,basicGuard:3,upgradeFromEvent:false,upgradeSource:null,removeOrigin:'shop',
     act:1,actFight:0,type:'nagomi',typeBoost:false,typeTurnUses:new Set(),typeBattleUses:new Set(),typeCorrectNames:new Set(),shieldPierce:0,
@@ -564,7 +564,7 @@
   };
   function saveCheckpoint(){
     if(state.phase==='intro'||state.choiceMode==='complete')return;
-    const keys=['battleStartHp','missionOwner','missionRecorded','rewardRunId','rewardOwner','rewardClearShards','phase','examGrade','dungeon','act','actFight','stage','route','routeEdges','routePath','currentEncounter','encounterWordRange','wordQueue','loadout','companionId','selectedCarrySkills','type','hp','maxHp','owned','coins','artifacts','basicAttack','basicGuard','typeBoost','specialBoosts','questions','correct','fight','seenWords','wrongWords','ap','apTotal','block','guardPriceCut','carry','carryOver','carryAll','buff','nextPlus','turn','hand','handDiscounts','handBoosts','deck','used','enemies','selected','commandUsed','shieldPierce','shopStock','shopRemoveIndex','removeOrigin','choiceMode','choiceOffer','eliteArtifactOffer','eventHistory','storyDiscoveries','choiceEvent','choiceSpecialOptions','specialSkillOffer','upgradeFromEvent','upgradeSource','battleWrongQuestions','runWrongQuestions','battleReviewUsed','battleReviewRevived','turnDamage','turnGuardGained','lastBattleArtifact','sealed','growUses','discardedTurn','recoveredTurn','correctFormats','turnUsedNames','replayUsed','freeReplayCard','chainApGained','momentumActive','momentumAttackCount','reserveAp','reserveUsed','encourageHeal','encourageCount','nextGuardBlock','attackGuardCap','marginCallUsed','attackSkillCount','artifactAttacks','artifactCardUses','artifactDraws','artifactCorrectStreak','artifactUniqueCards','artifactNextGuard','artifactCompound','artifactDiscountUsed','artifactFreeShopUsed','artifactActUpgrades','artifactMapUsedActs','delayedRetryCard','finalSettlementUsed','battleFormatCorrect','battleFormatsSeen','battleMistakes'];
+    const keys=['battleStartHp','missionOwner','missionRecorded','rewardRunId','rewardOwner','rewardClearShards','phase','examGrade','dungeon','act','actFight','stage','route','routeEdges','routePath','currentEncounter','encounterWordRange','wordQueue','loadout','companionId','selectedCarrySkills','type','hp','maxHp','owned','coins','artifacts','basicAttack','basicGuard','typeBoost','specialBoosts','questions','correct','fight','seenWords','wrongWords','ap','apTotal','block','guardPriceCut','carry','carryOver','carryAll','buff','nextPlus','turn','hand','handDiscounts','handBoosts','handQuestions','deck','used','enemies','selected','commandUsed','shieldPierce','shopStock','shopRemoveIndex','removeOrigin','choiceMode','choiceOffer','eliteArtifactOffer','eventHistory','storyDiscoveries','choiceEvent','choiceSpecialOptions','specialSkillOffer','upgradeFromEvent','upgradeSource','battleWrongQuestions','runWrongQuestions','battleReviewUsed','battleReviewRevived','turnDamage','turnGuardGained','lastBattleArtifact','sealed','growUses','discardedTurn','recoveredTurn','correctFormats','turnUsedNames','replayUsed','freeReplayCard','chainApGained','momentumActive','momentumAttackCount','reserveAp','reserveUsed','encourageHeal','encourageCount','nextGuardBlock','attackGuardCap','marginCallUsed','attackSkillCount','artifactAttacks','artifactCardUses','artifactDraws','artifactCorrectStreak','artifactUniqueCards','artifactNextGuard','artifactCompound','artifactDiscountUsed','artifactFreeShopUsed','artifactActUpgrades','artifactMapUsedActs','delayedRetryCard','finalSettlementUsed','battleFormatCorrect','battleFormatsSeen','battleMistakes'];
     const data=Object.fromEntries(keys.map(k=>[k,state[k]]));
     data.nextAttackApCut=state.nextAttackApCut;
     for(const key of ['artifactTurnUses','artifactBattleUses','typeTurnUses','typeBattleUses','typeCorrectNames'])data[key]=[...state[key]];
@@ -605,6 +605,7 @@
     state.sealed=state.sealed||[];state.correctFormats=state.correctFormats||[];state.turnUsedNames=state.turnUsedNames||[];state.growUses=state.growUses||0;state.discardedTurn=state.discardedTurn||0;state.recoveredTurn=state.recoveredTurn||0;state.replayUsed=!!state.replayUsed;state.chainApGained=state.chainApGained||0;state.momentumActive=!!state.momentumActive;state.momentumAttackCount=state.momentumAttackCount||0;state.reserveAp=state.reserveAp||0;state.reserveUsed=!!state.reserveUsed;state.cardSelection=null;
     state.handDiscounts=Array.isArray(data.handDiscounts)&&data.handDiscounts.length===state.hand.length?data.handDiscounts:state.hand.map(()=>0);
     state.handBoosts=Array.isArray(data.handBoosts)&&data.handBoosts.length===state.hand.length?data.handBoosts.map(value=>Number.isInteger(value)?Math.max(0,Math.min(2,value)):0):state.hand.map(()=>0);
+    state.handQuestions=Array.isArray(data.handQuestions)&&data.handQuestions.length===state.hand.length?data.handQuestions.map(q=>q&&typeof q==='object'?q:null):state.hand.map(()=>null);
     for(const key of ['encourageHeal','encourageCount','nextGuardBlock','attackGuardCap','nextAttackApCut','attackSkillCount'])state[key]=state[key]||0;
     state.carryAll=!!state.carryAll;state.marginCallUsed=!!state.marginCallUsed;
     state.runWrongQuestions=Array.isArray(data.runWrongQuestions)?data.runWrongQuestions:[...(data.battleWrongQuestions||[])];
@@ -1528,7 +1529,7 @@
       if(!statsFor(1).clears)showUnclearedEntry(statsFor(1).attempts);
       else if(statsFor(1).clears===1&&localStorage.getItem(RETURN_STORY_KEY)!=='1')showReturnNight();
     }}
-  function draw(n){for(let i=0;i<n&&state.hand.length<MAX_HAND;i++){if(!state.deck.length){state.deck=shuffled(state.used.splice(0));}if(!state.deck.length)break;state.hand.push(state.deck.pop());state.handDiscounts.push(0);state.handBoosts.push(0);
+  function draw(n){for(let i=0;i<n&&state.hand.length<MAX_HAND;i++){if(!state.deck.length){state.deck=shuffled(state.used.splice(0));}if(!state.deck.length)break;state.hand.push(state.deck.pop());state.handDiscounts.push(0);state.handBoosts.push(0);(state.handQuestions||=[])[state.hand.length-1]=null;
       if(state.phase==='battle'&&!state.battleOpeningDraw){state.artifactDraws++;if(hasArtifact('CashFlow')&&state.artifactDraws>=2&&!state.artifactTurnUses.has('CashFlow')){state.block+=3;state.artifactTurnUses.add('CashFlow');}}}}
   function pickCard(title,detail,candidates,choose,skip){
     if(!candidates.length){skip?.();return;}
@@ -1551,7 +1552,7 @@
     pickCard('USEDから回収',hasArtifact('FIFOBox')?'FIFO Box：強化可能なSKILLは、この戦闘中＋に強化':'回収するカードを選ぼう',candidates,(name,index)=>{
       const currentIndex=state.used[index]===name?index:state.used.indexOf(name);
       if(currentIndex<0)return;
-      if(state.hand.length<MAX_HAND){const card=state.used.splice(currentIndex,1)[0];state.hand.push(fifoUpgrade(card));(state.handDiscounts||=[]).push(apCut);state.handBoosts.push(0);state.recoveredTurn++;}
+      if(state.hand.length<MAX_HAND){const card=state.used.splice(currentIndex,1)[0];state.hand.push(fifoUpgrade(card));(state.handDiscounts||=[]).push(apCut);state.handBoosts.push(0);(state.handQuestions||=[])[state.hand.length-1]=null;state.recoveredTurn++;}
       if(count>1&&state.hand.length<MAX_HAND)takeUsed(count-1,apCut);
     });
   }
@@ -1560,7 +1561,7 @@
     pickCard(seal?'SEALするカード':'捨てるカード',seal?'この戦闘では戻りません':'選んだカードをUSEDに送ります',handChoices(),(name,index)=>{
       const currentIndex=state.hand[index]===name?index:state.hand.indexOf(name);
       if(currentIndex<0){if(drawAfter)draw(drawAfter);return;}
-      const removed=state.hand.splice(currentIndex,1)[0];state.handDiscounts.splice(currentIndex,1);state.handBoosts.splice(currentIndex,1);if(seal){state.sealed.push(removed);onCardExhausted();}else{state.used.push(removed);state.discardedTurn++;}
+      const removed=state.hand.splice(currentIndex,1)[0];state.handDiscounts.splice(currentIndex,1);state.handBoosts.splice(currentIndex,1);(state.handQuestions||=[]).splice(currentIndex,1);if(seal){state.sealed.push(removed);onCardExhausted();}else{state.used.push(removed);state.discardedTurn++;}
       if(count>1)discardHand(count-1,drawAfter,seal);else if(drawAfter)draw(drawAfter);
     },()=>{if(drawAfter)draw(drawAfter);});
   }
@@ -1571,7 +1572,7 @@
       if(state.hand.length>=MAX_HAND)return;
       const currentIndex=state.used[index]===name?index:state.used.indexOf(name);
       if(currentIndex<0)return;
-      const card=fifoUpgrade(state.used.splice(currentIndex,1)[0]);state.hand.push(card);(state.handDiscounts||=[]).push(0);state.handBoosts.push(0);state.freeReplayCard=card;state.replayUsed=true;
+      const card=fifoUpgrade(state.used.splice(currentIndex,1)[0]);state.hand.push(card);(state.handDiscounts||=[]).push(0);state.handBoosts.push(0);(state.handQuestions||=[])[state.hand.length-1]=null;state.freeReplayCard=card;state.replayUsed=true;
       openQuestion(state.hand.length-1);
     });
   }
@@ -1613,7 +1614,7 @@
     state.encounterWordRange=state.currentEncounter.wordRange;
     state.wordQueue=shuffled(questionBank().words.slice(...state.encounterWordRange));
     state.selected=0;state.deck=shuffled([...Array(state.basicAttack).fill('Attack'),...Array(state.basicGuard).fill('Guard'),...state.owned.map(name=>state.artifactActUpgrades?.includes(baseName(name))&&!name.endsWith('+')?name+'+':name)]);
-    state.used=[];state.hand=[];state.delayedRetryCard=null;state.handDiscounts=[];state.handBoosts=[];state.turn=1;state.carryOver=0;state.carryAll=false;state.block=0;state.guardPriceCut=0;state.ap=3;state.apTotal=3;state.buff=1;state.nextPlus=0;state.commandUsed=false;state.turnDamage=0;state.turnGuardGained=0;
+    state.used=[];state.hand=[];state.delayedRetryCard=null;state.handDiscounts=[];state.handBoosts=[];state.handQuestions=[];state.turn=1;state.carryOver=0;state.carryAll=false;state.block=0;state.guardPriceCut=0;state.ap=3;state.apTotal=3;state.buff=1;state.nextPlus=0;state.commandUsed=false;state.turnDamage=0;state.turnGuardGained=0;
     const seenEnemyKinds=discoveries[state.dungeon];
     for(const enemy of state.enemies){if(bestiaryRoster().some(m=>m.kind===enemy.kind&&m.name===enemy.name))seenEnemyKinds.add(enemy.name);}
     storeJson(bestiaryKey(state.dungeon),[...seenEnemyKinds]);renderBestiarySummary();
@@ -1973,10 +1974,16 @@
     const submit=document.createElement('button');submit.type='button';submit.className='order-submit';submit.textContent='この順番で回答';submit.onclick=()=>onSubmit(chosen.join('|'));
     controls.append(undo,submit);box.append(sequence,choices,controls);refresh();
   }
+  // Each current hand slot owns its first question until the card leaves the hand.
+  // Keep the full question (including shuffled options/chunks) across cancel and resume.
+  function getHandQuestion(index,format){
+    const questions=state.handQuestions||=[];
+    return questions[index]||(questions[index]=makeQuestion(format));
+  }
   function openQuestion(index){if(state.pending||state.cardSelection||state.phase!=='battle')return;const name=state.hand[index];if(!name)return;const boost=state.handBoosts[index]||0,raw=getSkill(name),s=raw.d2Family==='spellboost'?d2SkillValues(raw,boost):raw,isFreeReplay=state.freeReplayCard===name,cost=isFreeReplay?0:cardCost(name,s,index);
     if(cost>state.ap||(s.hpCost&&state.hp<=s.hpCost)||(baseName(name)==='Command'&&state.commandUsed)||(s.replay&&state.replayUsed)||(s.reserveAp&&state.reserveUsed)||(s.exchangeBlockAp&&state.marginCallUsed))return;
     const format=s.format;
-    state.pending={name,index,boost,targetId:chosenTarget()?.id,cost,usesAttackDiscount:s.type==='attack'&&state.nextAttackApCut>0};state.freeReplayCard=null;state.question=makeQuestion(format);
+    state.pending={name,index,boost,targetId:chosenTarget()?.id,cost,usesAttackDiscount:s.type==='attack'&&state.nextAttackApCut>0};state.question=getHandQuestion(index,format);saveCheckpoint();
     const q=state.question;$('bossQuizSpeech').hidden=true;$('questionModal').hidden=false;$('questionModal').classList.remove('answered','answered-correct','answered-wrong');$('closeQuestion').hidden=false;$('questionTitle').textContent='英語でSKILLを発動';$('questionType').textContent=state.examGrade+'級 · '+FMT[format];$('questionSkill').textContent=`${s.label} · ${cost}AP${s.d2Family==='spellboost'?` · ことだまLv.${boost}/2`:''} · ${s.d2Family==='spellboost'?briefEffect(s):effects(s)}`;
     $('questionStem').textContent=q.stem;$('questionResult').textContent='';$('questionResult').className='question-result';$('questionExplanation').hidden=true;$('questionExplanation').textContent='';$('continueQuestion').hidden=true;
     $('listenBtn').hidden=format!=='audio';$('answers').innerHTML='';
@@ -2060,7 +2067,7 @@
     $('questionModal').classList.add('answered',correct?'answered-correct':'answered-wrong');
   }
   function closeQuestion(){if(state.pending?.resolved||state.pending?.bossChallenge)return;state.pending=null;state.question=null;$('questionModal').hidden=true;}
-  function finishQuestion(){const p=state.pending;if(!p?.resolved)return;const name=state.hand.splice(p.index,1)[0];state.handDiscounts.splice(p.index,1);state.handBoosts.splice(p.index,1);const s=getSkill(name);
+  function finishQuestion(){const p=state.pending;if(!p?.resolved)return;const name=state.hand.splice(p.index,1)[0];state.handDiscounts.splice(p.index,1);state.handBoosts.splice(p.index,1);(state.handQuestions||=[]).splice(p.index,1);state.freeReplayCard=null;const s=getSkill(name);
     selectedHandIndex=-1;
     state.ap-=p.cost;state.used.push(name);if(baseName(name)==='Command')state.commandUsed=true;
     if(p.usesAttackDiscount)state.nextAttackApCut=0;
@@ -2206,7 +2213,7 @@
     if(s.retrieve)takeUsed(s.retrieve,s.retrievedApCut||0);
     if(s.tutor&&state.hand.length<MAX_HAND)pickCard('山札からSKILLを選ぶ','選んだカードは、このターン次の使用AP−1',state.deck.map((card,index)=>({name:card,index})),(card,index)=>{
       const actual=state.deck[index]===card?index:state.deck.indexOf(card);
-      if(actual>=0&&state.hand.length<MAX_HAND){state.hand.push(state.deck.splice(actual,1)[0]);state.handDiscounts.push(1);state.handBoosts.push(0);}
+      if(actual>=0&&state.hand.length<MAX_HAND){state.hand.push(state.deck.splice(actual,1)[0]);state.handDiscounts.push(1);state.handBoosts.push(0);(state.handQuestions||=[])[state.hand.length-1]=null;}
     });
     if(s.replay)replayUsed();
     if(s.discardChoose)discardHand(s.discardChoose,s.draw||0);
@@ -2271,7 +2278,7 @@
     }else state.hp=Math.max(0,state.hp-taken);
     if(hasArtifact('BadDebtReserve')&&state.hp>0&&state.hp<=maxHp()/2&&!state.artifactBattleUses.has('BadDebtReserve')){state.artifactNextGuard+=15;state.artifactBattleUses.add('BadDebtReserve');}
     if(taken>0)for(const {enemy,amount} of lifeStealers)giveEnemyHealing(enemy,amount);
-    state.carryOver=state.carryAll?Math.max(0,state.block-total):Math.min(state.carry||0,Math.max(0,state.block-total));state.used.push(...state.hand.splice(0));state.handDiscounts=[];state.handBoosts=[];
+    state.carryOver=state.carryAll?Math.max(0,state.block-total):Math.min(state.carry||0,Math.max(0,state.block-total));state.used.push(...state.hand.splice(0));state.handDiscounts=[];state.handBoosts=[];state.handQuestions=[];state.freeReplayCard=null;
     if(state.delayedRetryCard){state.deck.push(state.delayedRetryCard);state.delayedRetryCard=null;}
     // At most two junk cards are added in a turn. Correct answers exhaust them; wrong answers recycle through USED.
     for(let j=0;j<Math.min(2,junkAdded);j++)state.deck.splice(Math.floor(Math.random()*(state.deck.length+1)),0,'BadStock');

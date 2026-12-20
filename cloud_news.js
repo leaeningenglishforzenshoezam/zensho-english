@@ -10,7 +10,7 @@
   return value.map(x=>{
    if(!x||typeof x.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(x.id)||ids.has(x.id)||typeof x.title!=='string'||!x.title.trim()||x.title.length>160||typeof x.body!=='string'||x.body.length>20000||typeof x.publishedAt!=='string'||typeof x.updatedAt!=='string'||!Number.isFinite(Date.parse(x.publishedAt))||!Number.isFinite(Date.parse(x.updatedAt))||Date.parse(x.updatedAt)<Date.parse(x.publishedAt))throw Error('Invalid announcement');
    ids.add(x.id);return {id:x.id,title:x.title,body:x.body,publishedAt:x.publishedAt,updatedAt:x.updatedAt};
-  }).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
+  }).filter(x=>x.id!=='survey-dec2026').sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
  }
  let read=get('read',{});if(!read||Array.isArray(read)||typeof read!=='object')read={};
  let items=[],checked=0,busy=false,available=false;
@@ -54,7 +54,6 @@
       entry.href=href;entry.textContent=text;row.append(entry);detail.append(row);
      }
     }
-    if(x.id==='survey-dec2026')import('./survey/entry.mjs').then(m=>m.newsControl(detail)).catch(()=>{});
     if(x.id===firstAidNewsId)giftControls(detail);detail.addEventListener('toggle',()=>{if(detail.open)mark(x.id);});list.append(detail);
    }
   }paint();
