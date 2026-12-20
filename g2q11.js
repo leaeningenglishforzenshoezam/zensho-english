@@ -137,5 +137,10 @@ $('back').addEventListener('click',()=>{if(confirm('今回の回答状況を破�
 function finish(){show('summary');const n=state.session.length;$('finalScore').textContent=`${state.correct} / ${n} 問正解`;$('finalMessage').textContent=`正答率 ${Math.round(state.correct/n*100)}％。誤答は自動的に苦手登録されました。`;$('wrongList').replaceChildren();if(!state.mistakes.length){$('wrongList').textContent='全問正解です！';return}for(const m of state.mistakes){const d=node('div','wrong-item');d.append(node('strong','',`${m.id}｜${m.stem}`),node('div','',`あなたの回答：${m.choice} ／ 正答：${m.answer}`));$('wrongList').append(d)}}
 $('retry').addEventListener('click',()=>run(orderedPool().slice(0,Number($('count').value))));$('toSetup').addEventListener('click',()=>show('setup'));
 updatePool();
+const practice = new URLSearchParams(location.search);
+if (activeLevel === '2' && practice.get('todayPractice') === '1') {
+  const count = Number(practice.get('count'));
+  if (Number.isInteger(count) && count >= 1 && count <= 5) run(shuffle(data.slice()).slice(0,count));
+}
 if(activeLevel==='2') { try { window.G2Q11RewardRecovery?.retry(); } catch(e) { console.error('[Q11 rewards] startup recovery failed',e); } }
 })();

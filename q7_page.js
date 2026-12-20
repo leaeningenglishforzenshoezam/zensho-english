@@ -948,5 +948,11 @@ document.querySelectorAll(".paragraph-translation")
 
   renderSetList();
   const daily=new URLSearchParams(location.search);
-  if((daily.get("dailyMission")==="reading"||daily.has("reviewIds"))&&sets.some(set=>set.id===daily.get("setId")))begin(daily.get("setId"));
+  if (daily.get("todayPractice") === "1" && sets.length) {
+    const set = sets.find(s => s.id === daily.get("setId")) ||
+      sets.find(s => !cleanSession(sessions[s.id]).graded) ||
+      sets.slice().sort((a,b) => getHistory(a.id).attempts - getHistory(b.id).attempts)[0];
+    begin(set.id);
+    if (state.graded) retry();
+  } else if((daily.get("dailyMission")==="reading"||daily.has("reviewIds"))&&sets.some(set=>set.id===daily.get("setId")))begin(daily.get("setId"));
 })();

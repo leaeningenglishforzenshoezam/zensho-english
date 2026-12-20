@@ -145,3 +145,15 @@
  .homePage .homeWrap .journey-steps { gap:5px; }
  .homePage .homeWrap .journey-steps li:not(:last-child)::after { right:-5px; }
 }
+
+/* The five-question goal sits inside the existing partner card. */
+#todayPractice { background:#fffef9; color:#1b4031; border:1px solid #bcd2c3; border-radius:14px; padding:13px 15px; }
+#todayPractice .practice-top { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#30644c; font-size:13px; font-weight:700; }
+#practiceProgress { border-radius:12px; background:#e4f1e6; padding:3px 10px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#practiceTitle { margin:6px 0 4px; font-size:clamp(18px,4.8vw,22px); line-height:1.4; color:#163e2e; }
+#practiceReason { margin:0; font-size:14px; line-height:1.6; color:#39584a; text-wrap:pretty; }
+#practiceStart { width:100%; min-height:48px; margin:12px 0 0; padding:9px; border:0; border-radius:10px; background:#205b43; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+#practiceStart:hover { background:#174632; }
+#practiceStart:focus-visible { outline:3px solid #b37824; outline-offset:3px; }
+#todayPractice.is-complete { background:#f7fbef; }
+#todayPractice [hidden],#todayPractice[hidden] { display:none; }

@@ -1,3 +1,4 @@
+import { todayPractice } from './today-plan.mjs';
 // recommended.js
 // ゴイモン v1.1 今日のおすすめ
 //
@@ -29,24 +30,6 @@ const MIN_JUDGED_ATTEMPTS = 20;
     "accent",
     "sentence"
   ]);
-
-  const BEGINNER_FLOW = [
-  "study",
-  "quiz_enja",
-  "quiz_jaen",
-  "audio_quiz",
-  "accent",
-  "sentence"
-];
-
-const BEGINNER_THRESHOLDS = {
-  study: 25,
-  quiz_enja: 25,
-  quiz_jaen: 25,
-  audio_quiz: 25,
-  accent: 25,
-  sentence: 25
-};
 
   const badge =
     document.getElementById("levelBadge");
@@ -622,129 +605,6 @@ const priority =
 };
   }
 
-function getBeginnerFlowCandidate(
-  level,
-  blocks,
-  globalData,
-  passLine
-) {
-  /*
-   * 初期導線は、
-   * 「最近勉強したか」ではなく
-   * 「各基本学習を一度体験したか」
-   * で判定する。
-   *
-   * Block進捗は累計保存なので、
-   * 久しぶりに戻ってきても
-   * 初心者導線へ戻らない。
-   */
-
-  for (
-    const categoryKey of
-    BEGINNER_FLOW
-  ) {
-    const category =
-      getCategory(
-        categoryKey
-      );
-
-    if (!category) {
-      continue;
-    }
-
-    // 現在の級で使えないカテゴリは飛ばす
-    if (
-      Array.isArray(
-        category.levels
-      ) &&
-      !category.levels.includes(
-        String(level)
-      )
-    ) {
-      continue;
-    }
-
-    const threshold =
-      Number(
-        BEGINNER_THRESHOLDS[
-          categoryKey
-        ] || 0
-      );
-
-    let totalAttempted = 0;
-
-    /*
-     * 全Blockの累計を合計する。
-     *
-     * 例：
-     * Block1で3問
-     * Block2で2問
-     * → 英→日を5問経験済み
-     */
-    blocks.forEach(block => {
-      const rec =
-        globalData.byBlock[
-          String(block.id)
-        ] || {};
-
-      const info =
-        getBlockRecord(
-          rec,
-          categoryKey
-        );
-
-      totalAttempted +=
-        Number(
-          info.attempted || 0
-        );
-    });
-
-    // 必要な初回体験数を満たしていれば次へ
-    if (
-      totalAttempted >=
-      threshold
-    ) {
-      continue;
-    }
-
-    /*
-     * このカテゴリをまだ十分に
-     * 体験していないのでおすすめする。
-     */
-    const candidate =
-      buildBlockCandidate(
-        category,
-        blocks,
-        globalData,
-        passLine,
-        level
-      );
-
-    if (!candidate) {
-      continue;
-    }
-
-    return {
-      ...candidate,
-
-      beginnerFlow: true,
-
-      beginnerCurrent:
-        totalAttempted,
-
-      beginnerTarget:
-        threshold
-    };
-  }
-
-  /*
-   * すべての基本学習を
-   * 一度体験していれば初期導線終了。
-   */
-  return null;
-}
-
-
   function buildPrimaryCandidates() {
     const {
       lv,
@@ -889,89 +749,6 @@ function getBeginnerFlowCandidate(
   }
 
   // ============================================================
-  // 初期導線用
-  // ============================================================
-
-  const beginnerRemaining =
-    Math.max(
-      0,
-      Number(
-        candidate.beginnerTarget || 0
-      ) -
-      Number(
-        candidate.beginnerCurrent || 0
-      )
-    );
-
-  const beginnerProgressText =
-    beginnerRemaining > 0
-      ? ` あと${beginnerRemaining}問ほど取り組めば、次の学習へ進みます。`
-      : "";
-
-  if (candidate.beginnerFlow) {
-
-    if (
-      candidate.category.key ===
-      "study"
-    ) {
-      return (
-        "学習を始めたばかりなので、まず単語の意味を確認して土台を作る段階です。" +
-        beginnerProgressText
-      );
-    }
-
-    if (
-      candidate.category.key ===
-      "quiz_enja"
-    ) {
-      return (
-        "単語の意味を見たあとに、英語を見て意味を思い出せるか確認する段階です。" +
-        beginnerProgressText
-      );
-    }
-
-    if (
-      candidate.category.key ===
-      "quiz_jaen"
-    ) {
-      return (
-        "意味を理解できるようになってきたので、日本語から英語を思い出す練習へ進みます。" +
-        beginnerProgressText
-      );
-    }
-
-    if (
-      candidate.category.key ===
-      "audio_quiz"
-    ) {
-      return (
-        "意味と単語の対応に慣れてきたので、今度は音を聞いて意味につなげる練習です。" +
-        beginnerProgressText
-      );
-    }
-
-    if (
-      candidate.category.key ===
-      "accent"
-    ) {
-      return (
-        "単語の意味と音に触れてきたので、アクセントにも学習を広げる段階です。" +
-        beginnerProgressText
-      );
-    }
-
-    if (
-      candidate.category.key ===
-      "sentence"
-    ) {
-      return (
-        "単語単体の練習から、文の中で意味や使い方を判断する練習へ進みます。" +
-        beginnerProgressText
-      );
-    }
-  }
-
-  // ============================================================
   // 通常おすすめ
   // ============================================================
 
@@ -1044,97 +821,18 @@ function getBeginnerFlowCandidate(
 }
 
   function buildPrimaryPlan() {
-  const {
-    lv,
-    blocks
-  } =
-    getActiveDataset();
+    const lv = getLevel();
+    const passLine = Number(passLineEl?.value || 80);
+    const candidates = buildPrimaryCandidates();
+    if (!candidates.length) return { error: "おすすめ候補を作れませんでした。" };
 
-  const passLine =
-    Number(
-      passLineEl?.value || 80
-    );
-
-  // 通常おすすめ候補を先に作る
-  const candidates =
-    buildPrimaryCandidates();
-
-  if (!candidates.length) {
-    return {
-      error:
-        "おすすめ候補を作れませんでした。"
-    };
+    const daily = todayPractice(passLine);
+    const primary = daily && !daily.complete ? { category:daily.category, daily } : null;
+    const choices = primary ? [primary, ...candidates.filter(c => c.category.key !== daily.key)] : candidates;
+    const picked = choices[rerollIndex % choices.length];
+    const alternatives = candidates.filter(c => c.category.key !== picked.category.key).slice(0, 2);
+    return { lv, passLine, picked, alternatives, complete:daily?.complete };
   }
-
-  const globalData =
-    loadGlobal(lv);
-
-  const recentSummary =
-    getRecentSummary(
-      lv,
-      30
-    );
-
-  // ============================================================
-  // 初期学習者向け導線
-  // ============================================================
-
-  const beginnerCandidate =
-  getBeginnerFlowCandidate(
-    lv,
-    blocks,
-    globalData,
-    passLine
-  );
-
-  if (beginnerCandidate) {
-    const alternatives =
-      candidates
-        .filter(
-          item =>
-            item.category.key !==
-            beginnerCandidate.category.key
-        )
-        .slice(0, 2);
-
-    return {
-      lv,
-      picked:
-        beginnerCandidate,
-      alternatives,
-      passLine,
-      beginnerFlow: true
-    };
-  }
-
-  // ============================================================
-  // 通常おすすめ
-  // ============================================================
-
-  const index =
-    rerollIndex %
-    candidates.length;
-
-  const picked =
-    candidates[index];
-
-  const alternatives =
-    candidates
-      .filter(
-        item =>
-          item !== picked
-      )
-      .slice(0, 2);
-
-  return {
-    lv,
-    picked,
-    alternatives,
-    passLine,
-    beginnerFlow: false
-  };
-}
-
 
   function renderPrimaryPlan(plan) {
     if (!plan || plan.error) {
@@ -1150,45 +848,21 @@ function getBeginnerFlowCandidate(
     const c =
       plan.picked;
 
-    const label =
-      c.category.label;
-
-    badge.textContent =
-      `全商英検 ${plan.lv}級`;
-
-   pickInfo.textContent =
-  label;
-
-    const place =
-      c.block
-        ? `Block ${c.block.id}（${c.start}〜${c.end}）`
-        : "級全体";
-
-    const result =
-      c.accuracy === null
-        ? (
-            c.attempted > 0
-              ? `${c.attempted}回取り組み`
-              : "まだ記録なし"
-          )
-        : `${c.accuracy}%`;
-
-    document.getElementById("pickRange").textContent = place;
-    document.getElementById("pickRecordLabel").textContent =
-      c.accuracy === null ? "記録" : "正答率";
-    document.getElementById("pickRecord").textContent = result;
-    pickDetail.textContent = candidateReason(c, plan.passLine);
-
-    currentPrimaryPlan =
-      c;
-
-    if (startPrimaryBtn) {
-      startPrimaryBtn.disabled =
-        false;
-
-      startPrimaryBtn.textContent =
-        `学習を始める →`;
-    }
+    const daily = c.daily;
+    badge.textContent = `全商英検 ${plan.lv}級`;
+    document.getElementById('practiceHeading').textContent = plan.complete
+      ? '今日の5問は達成済み。もっと練習するなら' : daily ? '今日のミッション' : 'ほかの練習';
+    pickInfo.textContent = daily?.label || c.category.label;
+    const place = c.block ? `Block ${c.block.id}（${c.start}〜${c.end}）` : '級全体';
+    document.getElementById('pickRange').textContent = daily ? c.category.shortLabel : place;
+    document.getElementById('pickRecordLabel').textContent = daily ? '今日の解答' :
+      c.accuracy === null ? '記録' : '正答率';
+    document.getElementById('pickRecord').textContent = daily ? daily.done + ' / 5 問' :
+      c.accuracy !== null ? c.accuracy + '%' : c.attempted ? c.attempted + '回取り組み' : 'まだ記録なし';
+    pickDetail.textContent = daily?.reason || candidateReason(c, plan.passLine);
+    currentPrimaryPlan = c;
+    startPrimaryBtn.disabled = false;
+    startPrimaryBtn.textContent = (daily?.action || '学習を始める') + ' →';
 
     const alt1 =
       plan.alternatives[0];
@@ -1486,10 +1160,14 @@ function getBeginnerFlowCandidate(
             return;
           }
 
-          location.href =
-            buildActionUrl(
-              currentPrimaryPlan
-            );
+          const daily = currentPrimaryPlan.daily;
+          const latest = daily && todayPractice(Number(passLineEl?.value || 80));
+          if (daily && (latest?.url !== daily.url || latest?.level !== daily.level)) {
+            renderAll(true);
+            return;
+          }
+          daily?.remember?.();
+          location.href = daily?.url || buildActionUrl(currentPrimaryPlan);
         }
       );
   }
@@ -1581,6 +1259,7 @@ function getBeginnerFlowCandidate(
   }
 
 
+  window.addEventListener("pageshow", () => renderAll(true));
   renderAll(true);
 });
 

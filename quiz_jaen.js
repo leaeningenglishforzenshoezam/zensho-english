@@ -1601,7 +1601,7 @@ if (!selectedBlockIds.length) {
     }
 
 
-    saveSettings();
+    if (!p.has("todayPractice")) saveSettings();
 
 
     const route =

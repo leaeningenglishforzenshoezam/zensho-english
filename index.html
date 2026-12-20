@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="cloud_navigation.css">
 <script src="cloud_navigation.js" defer></script>
 <script type="module" src="past-exam/daily-card.mjs"></script>
+<script type="module" src="home-practice.mjs"></script>
 <script src="goimon-management.js" defer></script>
 <link rel="stylesheet" href="learning-theme.css"><link rel="stylesheet" href="home-player.css">
 <script src="battle-prototype/quest_audio.js" defer></script>
@@ -181,10 +182,20 @@
   </div>
 
 
-  <section class="journey-start" aria-label="すぐに学習する">
-  <a class="journey-primary" href="study.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span><strong>単語を覚える</strong><small>学習でゴイポイントを獲得</small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
-  <div class="journey-quick"><a href="quiz.html">英→日クイズ <span class="journey-arrow" aria-hidden="true">›</span></a><a href="#homeLearningTitle">すべての学習 <span class="journey-arrow" aria-hidden="true">›</span></a></div>
-</section>
+  <section class="journey-start" aria-label="今日の学習">
+    <div id="todayPractice" hidden>
+      <div class="practice-top"><span>今日のミッション</span><span id="practiceProgress"></span></div>
+      <div aria-live="polite">
+        <h2 id="practiceTitle"></h2>
+        <p id="practiceReason"></p>
+      </div>
+      <button id="practiceStart" type="button" aria-describedby="practiceTitle"></button>
+    </div>
+    <div class="journey-quick">
+      <a href="study.html">単語を覚える <span class="journey-arrow" aria-hidden="true">›</span></a>
+      <a href="#homeLearningTitle">すべての学習 <span class="journey-arrow" aria-hidden="true">›</span></a>
+    </div>
+  </section>
 
   <details class="journey-advice"><summary>相棒からのアドバイス</summary>
   <div class="goimonHomeSpeech">
@@ -356,7 +367,7 @@
     <a href="quest_home.html" class="journey-quest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span><strong>クエスト</strong><small><span class="home-phrase">育てた相棒と</span><wbr><span class="home-phrase">物語へ</span></small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
     <a href="dungeon/" class="journey-dungeon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l3-3V3h3v4h4V3h3v3l3 3v12ZM9 21v-5a3 3 0 0 1 6 0v5M4 12h16"/></svg><span><strong>ダンジョン</strong><small><span class="home-phrase">覚えた英語で</span><wbr><span class="home-phrase">攻略</span></small></span><span class="journey-arrow" aria-hidden="true">›</span></a>
   </div>
-  <a class="journey-mission" href="missions.html"><span>今日のミッション</span><span class="journey-arrow" aria-hidden="true">›</span></a>
+  <a class="journey-mission" href="missions.html"><span>ほしのかけらミッション</span><span class="journey-arrow" aria-hidden="true">›</span></a>
 </section>
     <!-- =====================================
          学習メニュー
@@ -694,7 +705,7 @@
         class="todayLearningNote"
         id="todayLearningNote"
       >
-        まずは1問から始めよう。
+        自分で選んだ演習も、正解・不正解にかかわらず1問ずつ数えます。
       </div>
 
 
@@ -704,7 +715,7 @@
           class="btn recommended"
           id="goRecommended"
         >
-          今日のおすすめ
+          ほかの練習を探す
         </button>
 
         <button
@@ -2028,219 +2039,24 @@
     );
 
 
-    function keyFor(base) {
-      return `${base}_lv${getLevel()}`;
-    }
-
-
-    function keys() {
-      return {
-        LOG_KEY:
-          keyFor("zensho_learning_log_v1")
-      };
-    }
-
-
-    function safeParse(key) {
-      const raw =
-        GOIMONStorage.getItem(key);
-
-      if (!raw) {
-        return null;
-      }
-
-      try {
-        return JSON.parse(raw);
-      } catch {
-        return null;
-      }
-    }
-
-
-    function pad2(n) {
-      return String(n).padStart(2, "0");
-    }
-
-
-    function readLog() {
-      const { LOG_KEY } = keys();
-
-      const obj =
-        safeParse(LOG_KEY);
-
-      return (
-        obj &&
-        typeof obj === "object"
-      )
-        ? obj
-        : {};
-    }
-
-
-    function sumLogRange(logObj, days) {
-      const result = {
-        attempt: 0,
-        correct: 0,
-        wrong: 0
-      };
-
-      const now =
-        new Date();
-
-
-      for (let i = 0; i < days; i++) {
-
-        const d =
-          new Date(now);
-
-        d.setDate(
-          now.getDate() - i
-        );
-
-
-        const k =
-          `${d.getFullYear()}-` +
-          `${pad2(d.getMonth() + 1)}-` +
-          `${pad2(d.getDate())}`;
-
-
-        const day =
-          logObj[k];
-
-        if (!day) {
-          continue;
-        }
-
-
-        for (
-          const cat
-          of Object.values(day)
-        ) {
-
-          if (
-            !cat ||
-            typeof cat !== "object"
-          ) {
-            continue;
-          }
-
-
-          result.attempt +=
-            Number(cat.attempt || 0);
-
-          result.correct +=
-            Number(cat.correct || 0);
-
-          result.wrong +=
-            Number(cat.wrong || 0);
-        }
-      }
-
-
-      return result;
-    }
-
-
-    function fmtRate(obj) {
-      if (!obj.attempt) {
-        return "—";
-      }
-
-      return (
-        Math.round(
-          (
-            obj.correct /
-            obj.attempt
-          ) * 100
-        ) + "%"
-      );
-    }
-
-
     function updateStatus() {
-      const logObj =
-        readLog();
-
-      const todaySum =
-        sumLogRange(logObj, 1);
-
-      const weekSum =
-        sumLogRange(logObj, 7);
-
-
-      const todayAttemptValue =
-        document.getElementById(
-          "todayAttemptValue"
-        );
-
-      const todayRateValue =
-        document.getElementById(
-          "todayRateValue"
-        );
-
-      const weekAttemptValue =
-        document.getElementById(
-          "weekAttemptValue"
-        );
-
-      const todayLearningLevel =
-        document.getElementById(
-          "todayLearningLevel"
-        );
-
-      const todayLearningNote =
-        document.getElementById(
-          "todayLearningNote"
-        );
-
-
-      if (todayAttemptValue) {
-        todayAttemptValue.textContent =
-          String(todaySum.attempt);
-      }
-
-
-      if (todayRateValue) {
-        todayRateValue.textContent =
-          fmtRate(todaySum);
-      }
-
-
-      if (weekAttemptValue) {
-        weekAttemptValue.textContent =
-          String(weekSum.attempt);
-      }
-
-
-      if (todayLearningLevel) {
-        todayLearningLevel.textContent =
-          `${getLevel()}級`;
-      }
-
-
-      if (todayLearningNote) {
-
-        if (!todaySum.attempt) {
-
-          todayLearningNote.textContent =
-            "今日はまだ未挑戦。まずは1問から始めよう。";
-
-        } else if (
-          todaySum.attempt < 10
-        ) {
-
-          todayLearningNote.textContent =
-            `今日は ${todaySum.attempt} 問。` +
-            "もう少し進めると学習の流れがつくれます。";
-
-        } else {
-
-          todayLearningNote.textContent =
-            `今日は ${todaySum.attempt} 問取り組みました。` +
-            "続けるなら「今日のおすすめ」へ。";
-
-        }
-      }
+      const log = window.ZenshoLearningLog;
+      if (!log) return;
+      const lv = getLevel();
+      const today = log.getSummary(1, lv);
+      const week = log.getSummary(7, lv);
+      const count = today.totalCorrect + today.totalWrong;
+      const display = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+      display("todayLearningLevel", lv + "級");
+      display("todayAttemptValue", count);
+      display("todayRateValue", today.accuracy == null ? "—" : today.accuracy + "%");
+      display("weekAttemptValue", week.totalCorrect + week.totalWrong);
+      display("todayLearningNote", count >= 5
+        ? "今日の5問は達成済みです。おつかれさま！"
+        : "自分で選んだ演習も、正解・不正解にかかわらず1問ずつ数えます。");
     }
 
 
@@ -3114,7 +2930,7 @@
       window.BLOCKS = (level === "2" ? window.BLOCKS_2KYU : window.BLOCKS_1KYU) || [];
       updateStatus();
       renderLevel();
-
+      window.dispatchEvent(new Event("goimon-level-changed"));
 
       if (
         window.GoimonUI &&
