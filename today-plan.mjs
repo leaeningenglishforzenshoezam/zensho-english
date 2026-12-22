@@ -19,7 +19,7 @@ function examKey(section, level) {
 }
 
 export function choosePractice({ level, allowed, today, yesterday, recent, rows, resumeSet,
-  wordReview, threshold = 80 }) {
+  wordReview, preferred, threshold = 80 }) {
   const done = Object.values(today).reduce((n, slot) => n + answered(slot), 0);
   if (done >= GOAL) return { done, complete:true };
 
@@ -28,13 +28,17 @@ export function choosePractice({ level, allowed, today, yesterday, recent, rows,
     key, done, reason, count:sets.has(key) || extra.section === 5 ? 1 : GOAL - done, ...extra
   });
 
-  if (resumeSet && valid('q7')) {
-    return make('q7', '途中の要約問題があります。保存した解答から再開できます。', {resumeSet});
+  // Finish today's remaining count first. An old reading draft must not turn
+  // two remaining questions into another full five-answer set.
+  if (done) {
+    const partial = k => valid(k) && !sets.has(k) && answered(today[k]);
+    const started = partial(preferred) ? preferred : allowed.find(partial);
+    if (started) return make(started, 'ここまでの解答は記録済みです。正解でも不正解でも1問に数えます。');
+    if (valid('quiz_enja')) return make('quiz_enja', 'ほかの演習で解いた分も入っています。残りは英単語で仕上げよう。');
   }
-  // A cumulative log can restore the remaining count, not a particular question.
-  const started = allowed.find(k => valid(k) && !sets.has(k) && answered(today[k])) ||
-    (done && valid('quiz_enja') ? 'quiz_enja' : null);
-  if (started) return make(started, '今日はすでに' + done + '問に取り組みました。あと' + (GOAL-done) + '問です。');
+  if (resumeSet && valid('q7')) {
+    return make('q7', '選んだ答えは保存されています。残りの空所を埋めて採点しよう。', {resumeSet});
+  }
 
   const rested = k => !answered(yesterday[k]);
   if (wordReview && valid('quiz_enja') && rested('quiz_enja')) {
@@ -49,9 +53,12 @@ export function choosePractice({ level, allowed, today, yesterday, recent, rows,
   }).sort((a,b) => (maximum(b.section)-b.mean) - (maximum(a.section)-a.mean) ||
     a.rate-b.rate || b.count-a.count)[0];
   if (paper) {
-    const from = paper.count === 1 ? '過去問の初回得点' : '過去問' + paper.count + '回分の初回平均';
-    const reason = from + 'は' + Number(paper.mean.toFixed(1)) + '／' + maximum(paper.section) +
-      '点。もう一度、同じ形式で練習しよう。';
+    const from = paper.count === 1 ? '前回の過去問' : '過去問' + paper.count + '回分の初回平均';
+    const tip = {
+      9:'空所の前後に注目して、文に合う語を選ぼう。',
+      12:'一緒に使う語を見つけてから、文を組み立てよう。'
+    }[paper.section] || '同じ形式の問題で確かめよう。';
+    const reason = from + 'は' + Number(paper.mean.toFixed(1)) + '／' + maximum(paper.section) + '点。' + tip;
     return make(examKey(paper.section,level), reason, { section:paper.section });
   }
 
@@ -65,10 +72,10 @@ export function choosePractice({ level, allowed, today, yesterday, recent, rows,
     keys.sort((a,b) => answered(recent[a]) - answered(recent[b]))[0];
   if (!key) return null;
   if (key === 'quiz_enja' && !keys.some(k => answered(recent[k]))) {
-    return make(key, 'まずは英単語を見て、日本語の意味を選ぼう。');
+    return make(key, '英単語を見て、日本語の意味を選ぼう。間違えても1問に数えます。');
   }
   return make(key, answered(recent[key]) ? '最近練習が少なかった分野を確認しよう。' :
-    '最近の記録にない分野です。どんな問題か試してみよう。');
+    '最近は解いていない分野です。まずは試してみよう。');
 }
 
 function object(store, key) {
@@ -103,7 +110,7 @@ function launchUrl(plan) {
     params.set('count',count);
     if (plan.resumeSet) params.set('setId',plan.resumeSet);
   } else if (plan.ids) {
-    params.set('reviewIds', plan.ids.slice(-count).join(','));
+    params.set('todayIds', plan.ids.slice(-count).join(','));
     params.set('autostart','1');
   } else {
     params.set('goimonAbility',abilities[key]);
@@ -129,32 +136,31 @@ export function todayPractice(threshold = 80) {
   let rows = [];
   try { rows = summarize(readRecords(level).rounds).rows; } catch { /* optional paper scores */ }
 
-  const words = wordIds(level,day,store);
-  const plan = choosePractice({level, allowed, today:log.getDay(day,level),
-    yesterday:log.getDay(log.dateKeyByOffset(1),level), recent:log.getSummary(30,level).byCategory,
-    rows, resumeSet, wordReview:words.review, threshold});
-  if (!plan || plan.complete) return plan;
-  plan.level = level;
-  plan.category = categories.getCategory(plan.key);
   const cacheKey = 'goimon.today.practice.v1:' + (profiles?.account || 'guest') + ':' + level;
   let cached = {};
   try { cached = object(localStorage,cacheKey); } catch {}
-  if (cached.day !== day || !plan.done) cached = {};
-  if (plan.key === 'listening' && !plan.section && [2,3].includes(cached.section)) {
+  if (cached.day !== day) cached = {};
+  const words = wordIds(level,day,store);
+  const plan = choosePractice({level, allowed, today:log.getDay(day,level),
+    yesterday:log.getDay(log.dateKeyByOffset(1),level), recent:log.getSummary(30,level).byCategory,
+    rows, resumeSet, preferred:cached.key, wordReview:words.review, threshold});
+  if (!plan || plan.complete) return plan;
+  plan.level = level;
+  plan.category = categories.getCategory(plan.key);
+  if (plan.key === 'listening' && plan.done && !plan.section && [2,3].includes(cached.section)) {
     plan.section = cached.section;
   }
   if (plan.key === 'quiz_enja' && words.ids.length === GOAL) {
     const size = (level === '2' ? window.WORDS_2KYU : window.WORDS_1KYU).length;
-    const reusable = Array.isArray(cached.ids) && cached.ids.length === GOAL &&
+    const reusable = plan.done && Array.isArray(cached.ids) && cached.ids.length === GOAL &&
       new Set(cached.ids).size === GOAL && cached.ids.every(id => Number.isInteger(id) && id > 0 && id <= size);
     plan.ids = reusable ? cached.ids : words.ids;
   }
-  if (plan.ids || plan.key === 'listening') {
-    plan.remember = () => {
-      try { localStorage.setItem(cacheKey, JSON.stringify({day,ids:plan.ids,section:plan.section})); } catch {}
-    };
-  }
-  plan.label = plan.key === 'listening' ? '大問' + (plan.section || 2) + ' リスニング' :
+  plan.remember = () => {
+    try { localStorage.setItem(cacheKey, JSON.stringify({day,key:plan.key,ids:plan.ids,section:plan.section})); } catch {}
+  };
+  plan.label = plan.key === 'q7' ? '大問7 要約空所補充' :
+    plan.key === 'listening' ? '大問' + (plan.section || 2) + ' リスニング' :
     plan.key === 'quiz_enja' ? '英単語（英語 → 日本語）' : plan.category.label;
   plan.action = plan.resumeSet ? '続きを解く' : (sets.has(plan.key) || plan.section === 5) ? '1題（5問）を始める' :
     (plan.done ? '残り' + plan.count + '問を解く' : plan.count + '問を始める');

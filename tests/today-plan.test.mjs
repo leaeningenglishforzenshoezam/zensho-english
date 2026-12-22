@@ -34,7 +34,8 @@ test('new learners start with five distinct words in the selected grade', () => 
     assert.equal(p.key,'quiz_enja');
     assert.equal(p.count,5);
     assert.equal(new Set(p.ids).size,5);
-    assert.equal(params(p).get('reviewIds'),p.ids.join(','));
+    assert.equal(params(p).get('todayIds'),p.ids.join(','));
+    assert.equal(params(p).has('reviewIds'),false);
     assert.equal(params(p).get('autostart'),'1');
     assert.equal(store.size,1);
   }
@@ -53,7 +54,7 @@ test('both weak lists are used and changing them mid-session preserves remaining
   log.addResult('quiz_enja',false);
   const next = todayPractice();
   assert.equal(next.count,3);
-  assert.equal(params(next).get('reviewIds'),p.ids.slice(2).join(','));
+  assert.equal(params(next).get('todayIds'),p.ids.slice(2).join(','));
 });
 
 test('no 25-attempt gate, blank scores and retries do not count as first attempts', () => {
@@ -142,7 +143,8 @@ test('home and recommendations launch the same practice and refresh after naviga
   const listen = (name,fn) => (events[name] ||= []).push(fn);
   const emit = name => events[name].forEach(fn=>fn());
   const elements = {};
-  const element = id => elements[id] ||= {isConnected:true,dataset:{},classList:{toggle(){}},
+  const parts = Array.from({length:5}, () => ({classList:{toggle(name, flag){ this[name] = flag; }}}));
+  const element = id => elements[id] ||= {isConnected:true,dataset:{},classList:{toggle(){}},querySelectorAll:()=>parts,
     addEventListener:(name,fn)=>listen(id+name,fn)};
   globalThis.document = {getElementById:element,addEventListener:listen};
   globalThis.location = {search:'',href:''};
@@ -157,8 +159,14 @@ test('home and recommendations launch the same practice and refresh after naviga
   location.href = '';
   emit('startEnjaclick');
   assert.equal(location.href,url);
-  log.addCounts('quiz_enja',{attempt:5,correct:1,wrong:4});
+  log.addCounts('quiz_enja',{attempt:2,correct:1,wrong:1});
   emit('pageshow');
+  assert.equal(parts.filter(p=>p.classList.done).length,2);
+  assert.match(element('practiceHeading').textContent,/続き/);
+  assert.match(element('practiceStart').textContent,/残り3問/);
+  log.addCounts('quiz_enja',{attempt:3,correct:0,wrong:3});
+  emit('pageshow');
+  assert.equal(parts.filter(p=>p.classList.done).length,5);
   assert.equal(element('practiceStart').hidden,true);
   assert.match(element('practiceTitle').textContent,/ここまで/);
   assert.match(element('practiceHeading').textContent,/達成済み/);
@@ -166,4 +174,25 @@ test('home and recommendations launch the same practice and refresh after naviga
   emit('goimon-level-changed');
   assert.equal(element('practiceProgress').textContent,'0 / 5 問');
   assert.equal(element('practiceStart').hidden,false);
+  assert.equal(parts.filter(p=>p.classList.done).length,0);
+});
+
+test('two graded answers keep the daily target at three even with an old Q7 draft', () => {
+  log.addResult('quiz_enja',false);
+  log.addResult('quiz_enja',true);
+  set('q7Sessions_v1',{prior:{answers:{a:1}}});
+  assert.equal(todayPractice().key,'quiz_enja');
+  assert.equal(todayPractice().count,3);
+});
+
+test('mixing exercises keeps the selected daily exercise and counts both', () => {
+  paper('1',{12:2});
+  const start = todayPractice();
+  assert.match(start.reason,/一緒に使う語/);
+  start.remember();
+  log.addResult('reorder',true);
+  log.addResult('quiz_enja',true);
+  const resume = todayPractice();
+  assert.equal(resume.key,'reorder');
+  assert.equal(params(resume).get('goimonCount'),'3');
 });

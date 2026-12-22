@@ -50,18 +50,8 @@
       </div>
     </header>
 
-<section class="journey-intro" aria-label="ゴイモンの学習サイクル">
-  <h2>学ぶほど、強くなる。</h2>
-  <p><span class="home-phrase">覚えた英語が、</span><wbr><span class="home-phrase">相棒と冒険する力になる。</span></p>
-  <ol class="journey-steps">
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span><span class="home-phrase">語彙を</span><wbr><span class="home-phrase">覚える</span></span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C8 3 4 11 4 15a8 8 0 0 0 16 0c0-4-4-12-8-12ZM5 13l4 3 4-4 5 4"/></svg><span><span class="home-phrase">相棒が</span><wbr><span class="home-phrase">育つ</span></span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span><span class="home-phrase">冒険を</span><wbr><span class="home-phrase">攻略</span></span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v5m-5 1h10"/></svg><span><span class="home-phrase">英検</span><wbr><span class="home-phrase">合格へ</span></span></li>
-  </ol>
-</section>
     <div class="card levelBox homeLevelCard">
-      <div class="levelTitle" id="journeyGradeLabel">全商英検</div>
+      <div class="levelTitle" id="journeyGradeLabel">受験する級</div>
 
       <div class="levelRow" role="group" aria-labelledby="journeyGradeLabel">
         <button id="selectLevel1" class="levelBtn" aria-pressed="false">
@@ -77,6 +67,25 @@
     </div>
 
 
+
+<div class="journey-dashboard">
+  <section class="journey-start" aria-label="今日の5問">
+    <div id="todayPractice" hidden>
+      <div class="practice-top"><span id="practiceHeading">今日の5問</span><span id="practiceProgress"></span></div>
+      <div class="practice-meter" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 id="practiceTitle"></h2>
+        <p id="practiceReason"></p>
+      </div>
+      <button id="practiceStart" type="button" aria-describedby="practiceTitle practiceReason"></button>
+    </div>
+    <div class="journey-quick">
+      <a href="study.html">単語を覚える <span class="journey-arrow" aria-hidden="true">›</span></a>
+      <a href="#homeLearningTitle">自分で選ぶ <span class="journey-arrow" aria-hidden="true">›</span></a>
+    </div>
+  </section>
 
     <!-- =====================================
          MY PARTNER
@@ -180,21 +189,6 @@
 
   </div>
 
-
-  <section class="journey-start" aria-label="今日の学習">
-    <div id="todayPractice" hidden>
-      <div class="practice-top"><span>今日のミッション</span><span id="practiceProgress"></span></div>
-      <div aria-live="polite">
-        <h2 id="practiceTitle"></h2>
-        <p id="practiceReason"></p>
-      </div>
-      <button id="practiceStart" type="button" aria-describedby="practiceTitle"></button>
-    </div>
-    <div class="journey-quick">
-      <a href="study.html">単語を覚える <span class="journey-arrow" aria-hidden="true">›</span></a>
-      <a href="#homeLearningTitle">すべての学習 <span class="journey-arrow" aria-hidden="true">›</span></a>
-    </div>
-  </section>
 
   <details class="journey-advice"><summary>相棒からのアドバイス</summary>
   <div class="goimonHomeSpeech">
@@ -360,6 +354,18 @@
 
 
 
+</div>
+
+<section class="journey-intro" aria-label="ゴイモンの学習サイクル">
+  <h2>学ぶほど、強くなる。</h2>
+  <p><span class="home-phrase">覚えた英語が、</span><wbr><span class="home-phrase">相棒と冒険する力になる。</span></p>
+  <ol class="journey-steps">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg><span><span class="home-phrase">語彙を</span><wbr><span class="home-phrase">覚える</span></span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C8 3 4 11 4 15a8 8 0 0 0 16 0c0-4-4-12-8-12ZM5 13l4 3 4-4 5 4"/></svg><span><span class="home-phrase">相棒が</span><wbr><span class="home-phrase">育つ</span></span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5-5m-3-3 6 6M8 16 20 4l-1 6-9 9M4 4l3 1 6 6M15 15l6 6m-7-3 4-4"/></svg><span><span class="home-phrase">冒険を</span><wbr><span class="home-phrase">攻略</span></span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v5m-5 1h10"/></svg><span><span class="home-phrase">英検</span><wbr><span class="home-phrase">合格へ</span></span></li>
+  </ol>
+</section>
 <section class="journey-adventure" id="homeAdventure" aria-labelledby="homeAdventureTitle">
   <h2 id="homeAdventureTitle">相棒と冒険へ</h2>
   <div class="journey-adventure-grid">
@@ -381,19 +387,19 @@
 
         <div>
           <div class="homeSectionKicker">
-            START LEARNING
+            <span id="menuGrade">1級</span>
           </div>
 
           <h2
             class="homeSectionTitle"
-            id="homeLearningTitle"
+            id="homeLearningTitle" tabindex="-1"
           >
             学習メニュー
           </h2>
         </div>
 
         <div class="homeSectionHint">
-          やりたい学習を選んですぐ始められます。
+          ここで解いた問題も「今日の5問」に入ります。
         </div>
 
       </div>
@@ -470,7 +476,7 @@
             </button>
             <button
               class="btn primary"
-              id="goIdiom"
+              id="goIdiom" data-lesson="idiom_quiz"
             >
               <span class="home-phrase">イディオムクイズ</span><wbr><span class="home-phrase">（従来版）</span>
             </button>
@@ -487,7 +493,7 @@
             trainingMenuCard
             listeningGroup
             listeningMenuCard
-          "
+          " data-lesson="listening"
         >
 
           <div class="trainingGroupHead">
@@ -569,13 +575,13 @@
               <span class="home-phrase">大問1演習</span><wbr><span class="home-phrase">（アクセント）</span>
             </button>
 
-            <button class="btn primary" id="goQ7">
+            <button class="btn primary" id="goQ7" data-lesson="q7">
   <span class="home-phrase">大問7演習</span><wbr><span class="home-phrase">（要約空所補充）</span>
 </button>
 
             <button
               class="btn primary"
-              id="goDialogue"
+              id="goDialogue" data-lesson="dialogue8"
             >
               <span class="home-phrase">大問8演習</span><wbr><span class="home-phrase">（会話文空欄補充）</span>
             </button>
@@ -589,7 +595,7 @@
 
             <button
               class="btn primary"
-              id="goReadingCompletion"
+              id="goReadingCompletion" data-lesson="q10"
             >
               <span class="home-phrase">大問10演習</span><wbr><span class="home-phrase">（長文空欄補充）</span>
             </button>
@@ -704,7 +710,7 @@
         class="todayLearningNote"
         id="todayLearningNote"
       >
-        自分で選んだ演習も、正解・不正解にかかわらず1問ずつ数えます。
+        正解・不正解にかかわらず、採点した問題を数えます。
       </div>
 
 
@@ -714,7 +720,7 @@
           class="btn recommended"
           id="goRecommended"
         >
-          ほかの練習を探す
+          おすすめの練習を見る
         </button>
 
         <button
@@ -2007,8 +2013,12 @@
 
     function renderLevel() {
       const lv = getLevel();
+      document.getElementById("menuGrade").textContent = lv + "級";
+      document.querySelectorAll("[data-lesson]").forEach(item => {
+        item.hidden = !window.LearningCategories.isAvailableForLevel(item.dataset.lesson, lv);
+      });
       const q11Button = document.getElementById("goParaphrase");
-      if (q11Button) q11Button.textContent = lv === "2" ? "大問11演習（文法）" : "大問11演習（言い換え）";
+      if (q11Button) q11Button.textContent = lv === "2" ? "大問11演習（文法・語法）" : "大問11演習（言い換え）";
 
       info.textContent =
         `現在の設定：全商英検 ${lv}級`;
@@ -2055,7 +2065,7 @@
       display("weekAttemptValue", week.totalCorrect + week.totalWrong);
       display("todayLearningNote", count >= 5
         ? "今日の5問は達成済みです。おつかれさま！"
-        : "自分で選んだ演習も、正解・不正解にかかわらず1問ずつ数えます。");
+        : "正解・不正解にかかわらず、採点した問題を数えます。");
     }
 
 
@@ -3133,6 +3143,19 @@
 
 
 
+function trainingForLevel(ability) {
+  const base = ABILITY_TRAINING[ability];
+  const grade = getCurrentLevel();
+  if (!base || grade !== "2") return base;
+  const categories = window.LearningCategories;
+  const items = base.items.map(item => {
+    if (item.logKey !== "paraphrase_quiz") return item;
+    const grammar = categories.getCategory("q11_grammar");
+    return {...item, name:grammar.label, page:grammar.page, logKey:grammar.key};
+  }).filter(item => categories.isAvailableForLevel(item.logKey, grade));
+  return {...base, items};
+}
+
 function getRecommendedTraining(config) {
   const items = config.items.map(item => {
     const stats = getCategoryStats(item.logKey, 7);
@@ -3276,10 +3299,8 @@ function renderRecommendedCounts(item) {
     ability
   ) {
 
-    const config =
-      ABILITY_TRAINING[ability];
-
-      const recommended = config ? getRecommendedTraining(config) : null;
+    const config = trainingForLevel(ability);
+    const recommended = config ? getRecommendedTraining(config) : null;
 
     const panel =
       document.getElementById(
@@ -3555,7 +3576,7 @@ function renderRecommendedCounts(item) {
     if (recommendedStart) {
       recommendedStart.addEventListener("click", () => {
         if (!activeAbility) return;
-        const config = ABILITY_TRAINING[activeAbility];
+        const config = trainingForLevel(activeAbility);
         const recommended = getRecommendedTraining(config);
         if (recommended) saveLearningRequest(activeAbility, recommended, recommended.setMode ? 1 : 10);
       });
@@ -3576,7 +3597,7 @@ function renderRecommendedCounts(item) {
             }
 
 
-            const config = ABILITY_TRAINING[activeAbility];
+            const config = trainingForLevel(activeAbility);
 const recommended = getRecommendedTraining(config);
 
 saveLearningRequest(

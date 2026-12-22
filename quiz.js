@@ -22,6 +22,13 @@ function getLevel() {
 }
 const LV = getLevel();
 
+  // Keep these IDs separate from star-mission review links and their return banner.
+  const query = new URLSearchParams(location.search);
+  const todayIds = (query.get("todayIds") || "").split(",").map(Number);
+  const guided = query.get("todayPractice") === "1" && !query.has("dailyMission") &&
+    !query.has("reviewIds") && todayIds.length <= 5 && new Set(todayIds).size === todayIds.length &&
+    todayIds.every(n => Number.isInteger(n) && n >= 1 && words[n - 1]);
+
 const sentenceFixedData =
   (LV === "2" ? window.SENTENCE_FIXED_2KYU : window.SENTENCE_FIXED_1KYU) || [];
 
@@ -1538,8 +1545,15 @@ resultEl.innerHTML = `
     const accuracy = session.answered > 0 ? Math.round(session.correct / session.answered * 100) : null;
     finalScoreEl.textContent = `結果：${session.correct} / ${session.answered}問${accuracy === null ? "" : `（${accuracy}%）`}`;
 
-   const rangeText = summaryRangeText();
-    finalBlockLineEl.textContent = `出題範囲：${rangeText}｜モード：${modeText()}｜${LV}級`;
+    if (guided) {
+      const total = window.ZenshoLearningLog?.getSummary(1, LV);
+      const done = total && total.totalCorrect + total.totalWrong >= 5;
+      finalBlockLineEl.textContent = done ? "今日の5問を達成しました。今日はここまででOK！" : "今回の練習はここまでです。";
+      document.getElementById("todayReturn").focus();
+    } else {
+      const rangeText = summaryRangeText();
+      finalBlockLineEl.textContent = `出題範囲：${rangeText}｜モード：${modeText()}｜${LV}級`;
+    }
 
     renderAskedSummaryList();
     renderWrongSummaryList();
@@ -1658,8 +1672,13 @@ if (!selectedBlockIds.length) {
     session.active = true;
     session.retryOrder = null;
     session.dailyMissionOrder=dailyMissionRequest()?shuffle(Array.from({length:20},(_,i)=>session.start+i)):null;
-    const review=new URLSearchParams(location.search).get('reviewIds');
-    if(review){session.retryOrder=[...new Set(review.split(',').map(Number))].filter(n=>Number.isInteger(n)&&words[n-1]).map(n=>n-1);session.limit=session.retryOrder.length;session.start=0;session.end=words.length-1;}
+    const review = query.get("reviewIds");
+    if (guided) {
+      session.retryOrder = todayIds.map(n => n - 1);
+      session.limit = todayIds.length;
+      session.start = 0;
+      session.end = words.length - 1;
+    } else if(review){session.retryOrder=[...new Set(review.split(',').map(Number))].filter(n=>Number.isInteger(n)&&words[n-1]).map(n=>n-1);session.limit=session.retryOrder.length;session.start=0;session.end=words.length-1;}
 
 
     askedSet.clear();
@@ -1987,6 +2006,15 @@ if (!selectedBlockIds.length) {
   }
 
   renderGoimonVisibility();
+
+  if (guided) {
+    document.body.classList.add("today-quiz");
+    document.getElementById("quizTitle").textContent = "今日の5問 ・ 英→日";
+    document.getElementById("summaryActionsTitle").textContent = "もう一度解きたいとき";
+    retrySameSetBtn.textContent = "同じ単語をもう一度";
+    startBtn.click();
+    return;
+  }
 
   settingsOpen = true;
   settingsArea.style.display = "block";

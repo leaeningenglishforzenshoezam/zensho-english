@@ -140,7 +140,10 @@ updatePool();
 const practice = new URLSearchParams(location.search);
 if (activeLevel === '2' && practice.get('todayPractice') === '1') {
   const count = Number(practice.get('count'));
-  if (Number.isInteger(count) && count >= 1 && count <= 5) run(shuffle(data.slice()).slice(0,count));
+  if (Number.isInteger(count) && count >= 1 && count <= 5) run(shuffle(data).slice(0,count));
+} else if (activeLevel === '2' && ['kotoba','bunmyaku'].includes(practice.get('goimonAbility'))) {
+  const count = Number(practice.get('goimonCount'));
+  if ([5,10,20].includes(count)) run(shuffle(data).slice(0,count));
 }
 if(activeLevel==='2') { try { window.G2Q11RewardRecovery?.retry(); } catch(e) { console.error('[Q11 rewards] startup recovery failed',e); } }
 })();

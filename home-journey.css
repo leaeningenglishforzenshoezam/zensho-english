@@ -75,7 +75,7 @@
  .journey-adventure-grid svg { width:20px; height:20px; }
 }
 
-/* Compact homepage: concept first, one-row grade switch, learning inside the partner card. */
+/* Grade switch and partner details. */
 .homePage .wrap.homeWrap { padding-top:14px; }
 .homePage .homeWrap .homeLevelCard { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0; margin:0 0 10px; background:transparent; border:0; box-shadow:none; }
 .homePage .homeWrap .homeLevelCard .levelTitle { flex:0 0 auto; margin:0; font-size:13px; color:#365b49; }
@@ -97,10 +97,10 @@
 .homePage .homeWrap .goimonHomeImageWrap { background:radial-gradient(ellipse at 50% 87%,#a5c0a7 0%,transparent 52%); }
 .homePage .homeWrap .goimonHomeProgressHead { gap:5px; align-items:flex-end; }
 .homePage .homeWrap .goimonHomeProgressText { line-height:1.4; }
-.homePage .homeWrap .journey-start { margin:7px 0 2px; }
+.homePage .homeWrap .journey-start { min-width:0; margin:0; }
 .homePage .homeWrap .journey-primary { min-height:52px; padding:8px 12px; }
 .homePage .homeWrap .journey-primary strong { font-size:16px; }
-.homePage .homeWrap .journey-quick { margin-top:6px; gap:6px; }
+.homePage .homeWrap .journey-quick { margin-top:8px; gap:8px; }
 .homePage .homeWrap .journey-quick a { background:#f9fcf7; }
 .homePage .homeWrap .journey-advice { margin:3px 0 0; color:#365b49; }
 .homePage .homeWrap .journey-advice summary { display:flex; align-items:center; gap:6px; min-height:44px; cursor:pointer; font-size:12px; font-weight:700; list-style:none; }
@@ -146,11 +146,25 @@
  .homePage .homeWrap .journey-steps li:not(:last-child)::after { right:-5px; }
 }
 
-/* The five-question goal sits inside the existing partner card. */
-#todayPractice { background:#fffef9; color:#1b4031; border:1px solid #bcd2c3; border-radius:14px; padding:13px 15px; }
+/* Keep the daily action first in both reading and keyboard order. */
+.journey-dashboard { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin:0 0 20px; }
+.homePage .journey-dashboard .goimonHomeCard { margin:0; min-width:0; }
+.homePage .homeWrap [data-lesson][hidden] { display:none !important; }
+.homePage .homeWrap .trainingMenuGrid { grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); }
+.homePage .homeWrap #homeLearningTitle:focus-visible { outline:2px solid #245c46; outline-offset:4px; }
+@media (min-width:820px) {
+ .journey-dashboard { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:18px; align-items:start; }
+ .homePage .homeWrap .journey-dashboard .goimonHomeMain { grid-template-columns:minmax(0,1fr) 112px; }
+ .homePage .homeWrap .journey-dashboard .goimonHomeImageWrap { width:112px; height:112px; }
+}
+.practice-meter { display:flex; gap:5px; margin:10px 0 14px; }
+.practice-meter span { flex:1; border-radius:4px; height:6px; background:#e1eae2; }
+.practice-meter span.done { background:#277452; }
+#practiceHeading { font-size:15px; letter-spacing:.03em; }
+#todayPractice { background:#fffef9; color:#1b4031; border:1px solid #bcd2c3; border-radius:14px; padding:16px; }
 #todayPractice .practice-top { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#30644c; font-size:13px; font-weight:700; }
 #practiceProgress { border-radius:12px; background:#e4f1e6; padding:3px 10px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-#practiceTitle { margin:6px 0 4px; font-size:clamp(18px,4.8vw,22px); line-height:1.4; color:#163e2e; }
+#practiceTitle { margin:6px 0 4px; font-size:clamp(19px,5vw,24px); text-wrap:balance; line-height:1.4; color:#163e2e; }
 #practiceReason { margin:0; font-size:14px; line-height:1.6; color:#39584a; text-wrap:pretty; }
 #practiceStart { width:100%; min-height:48px; margin:12px 0 0; padding:9px; border:0; border-radius:10px; background:#205b43; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
 #practiceStart:hover { background:#174632; }

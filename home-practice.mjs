@@ -16,10 +16,14 @@ function render() {
   if (!displayed) return;
   const { complete, done, reason, label, action } = displayed;
   panel.classList.toggle('is-complete', !!complete);
+  document.getElementById('practiceHeading').textContent = '今日の5問' + (done && !complete ? 'の続き' : '');
+  panel.querySelectorAll('.practice-meter span').forEach((part, i) => {
+    part.classList.toggle('done', i < done);
+  });
   document.getElementById('practiceProgress').textContent = complete ? '✓ 達成' : done + ' / 5 問';
   document.getElementById('practiceTitle').textContent = complete ? '今日はここまででOK！' : label;
   document.getElementById('practiceReason').textContent = complete
-    ? '今日は' + done + '問に取り組みました。続きはまた明日。' : reason;
+    ? '今日は' + done + '問解きました。おつかれさま！' : reason;
   start.hidden = !!complete;
   start.textContent = complete ? '' : action + '　→';
 }
