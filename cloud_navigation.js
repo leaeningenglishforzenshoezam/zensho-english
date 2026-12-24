@@ -69,7 +69,7 @@
  <button type="button" class="gn-link" id="gn-bgm" style="width:100%;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer">♪ <span>BGM</span></button></nav><div class="gn-footer"><a href="privacy.html">プライバシーポリシー</a><a href="mailto:goimon.admin@gmail.com">お問い合わせ</a></div>`;
  paths.bell='M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4';
  dialog.querySelector('nav').insertAdjacentHTML('afterbegin',link('announcements.html','お知らせ','bell','id="gn-news"'));
- dialog.querySelector('nav').insertAdjacentHTML('afterbegin',link(window.GOIMON_CLOUD_CONFIG?.missionsEnabled===true?'mission_play.html':'missions.html','ほしのかけらミッション','star','id="gn-missions"'));
+ dialog.querySelector('nav').insertAdjacentHTML('afterbegin',link(window.GOIMON_CLOUD_CONFIG?.missionsEnabled===true?'mission_play.html':'missions.html','デイリーミッション','star','id="gn-missions"'));
  document.body.append(dialog);
  renderLessons();
  async function missionLinks(){

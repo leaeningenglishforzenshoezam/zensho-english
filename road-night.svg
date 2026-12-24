@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 230" preserveAspectRatio="none">
+<defs><pattern id="stars" width="137" height="93" patternUnits="userSpaceOnUse">
+<path fill="#f4d9a9" d="M15 28l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+<circle cx="45" cy="15" r="1.2" fill="#fff"/>
+<circle cx="106" cy="54" r="1.2" fill="#fff"/>
+<circle cx="62" cy="70" r="1" fill="#f6ce8e"/>
+<circle cx="80" cy="32" r=".6" fill="#fff"/>
+</pattern></defs>
+<rect width="600" height="230" fill="url(#stars)"/>
+<path d="M0 112h135l44 10H0zm600 22H405l50-8h145zM250 91h100l-30-4h-56z" fill="#ffc6b4" opacity=".22"/></svg>

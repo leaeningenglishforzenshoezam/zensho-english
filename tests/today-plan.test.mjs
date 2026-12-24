@@ -143,38 +143,45 @@ test('home and recommendations launch the same practice and refresh after naviga
   const listen = (name,fn) => (events[name] ||= []).push(fn);
   const emit = name => events[name].forEach(fn=>fn());
   const elements = {};
-  const parts = Array.from({length:5}, () => ({classList:{toggle(name, flag){ this[name] = flag; }}}));
-  const element = id => elements[id] ||= {isConnected:true,dataset:{},classList:{toggle(){}},querySelectorAll:()=>parts,
+  const R = await import('../road-core.mjs');
+  const {todayPractice:todayTen} = await import('../daily-ten.mjs');
+  const element = id => elements[id] ||= {isConnected:true,dataset:{},classList:{toggle(){}},setAttribute(k,v){this[k]=v;},
     addEventListener:(name,fn)=>listen(id+name,fn)};
   globalThis.document = {getElementById:element,addEventListener:listen};
   globalThis.location = {search:'',href:''};
   window.addEventListener = listen;
   await import('../home-practice.mjs');
+  // Home and recommendations have distinct documents with their own practiceHeading.
+  const refreshHome = events.pageshow.at(-1);
   await import('../recommended.js');
   emit('DOMContentLoaded');
-  assert.equal(element('practiceTitle').textContent,element('pickInfo').textContent);
-  const url = todayPractice().url;
+  assert.equal(element('practiceTitle').textContent,'単語カード');
+  const url = todayTen().url;
+  assert.match(url,/step=cards$/);
   emit('practiceStartclick');
   assert.equal(location.href,url);
   location.href = '';
   emit('startEnjaclick');
   assert.equal(location.href,url);
-  log.addCounts('quiz_enja',{attempt:2,correct:1,wrong:1});
+  const r=R.road(),stage=r.stages[0]=R.empty('1',0);
+  stage.seen=10;
+  R.answerStage(stage,0,true);
+  R.answerStage(stage,0,false);
+  R.save(r);
   emit('pageshow');
-  assert.equal(parts.filter(p=>p.classList.done).length,2);
-  assert.match(element('practiceHeading').textContent,/続き/);
-  assert.match(element('practiceStart').textContent,/残り3問/);
-  log.addCounts('quiz_enja',{attempt:3,correct:0,wrong:3});
-  emit('pageshow');
-  assert.equal(parts.filter(p=>p.classList.done).length,5);
-  assert.equal(element('practiceStart').hidden,true);
-  assert.match(element('practiceTitle').textContent,/ここまで/);
-  assert.match(element('practiceHeading').textContent,/達成済み/);
+  assert.equal(element('practiceTitle').textContent,'英語 → 日本語');
+  assert.equal(element('practiceStart').textContent,'残り8問を解く');
+  assert.equal(element('pickInfo').textContent,element('practiceTitle').textContent);
+  for(let i=2;i<10;i++)R.answerStage(stage,0,true);
+  R.save(r);
+  refreshHome();
+  assert.equal(element('practiceHeading').textContent,'解き直し');
+  emit('practiceStartclick');
+  assert.match(location.href,/step=retry$/);
   level('2');
   emit('goimon-level-changed');
-  assert.equal(element('practiceProgress').textContent,'0 / 5 問');
-  assert.equal(element('practiceStart').hidden,false);
-  assert.equal(parts.filter(p=>p.classList.done).length,0);
+  assert.equal(element('practiceTitle').textContent,'単語カード');
+  assert.equal(element('practiceStart').textContent,'はじめる');
 });
 
 test('two graded answers keep the daily target at three even with an old Q7 draft', () => {

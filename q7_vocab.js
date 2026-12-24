@@ -124,7 +124,7 @@
     };
 
     try {
-      window.speechSynthesis.speak(utterance);
+      window.speechSynthesis.speak(window.GoimonVoice.tune(utterance));
     } catch (_) {
       $("speechNotice").textContent =
         "この環境では発音を再生できません。";

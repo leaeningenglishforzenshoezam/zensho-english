@@ -1,4 +1,4 @@
-import { todayPractice } from './today-plan.mjs';
+import { todayPractice } from './daily-ten.mjs';
 // recommended.js
 // ゴイモン v1.1 今日のおすすめ
 //
@@ -851,13 +851,13 @@ const priority =
     const daily = c.daily;
     badge.textContent = `全商英検 ${plan.lv}級`;
     document.getElementById('practiceHeading').textContent = plan.complete
-      ? '今日の5問は達成済み。もっと練習するなら' : daily ? (daily.done ? '今日の5問の続き' : '今日の5問') : 'ほかの練習';
+      ? '今日の10問は達成済み。もっと練習するなら' : daily ? (daily.done ? '今日の10問の続き' : '今日の10問') : 'ほかの練習';
     pickInfo.textContent = daily?.label || c.category.label;
     const place = c.block ? `Block ${c.block.id}（${c.start}〜${c.end}）` : '級全体';
     document.getElementById('pickRange').textContent = daily ? c.category.shortLabel : place;
-    document.getElementById('pickRecordLabel').textContent = daily ? '今日の解答' :
+    document.getElementById('pickRecordLabel').textContent = daily ? 'この形式の進み具合' :
       c.accuracy === null ? '記録' : '正答率';
-    document.getElementById('pickRecord').textContent = daily ? daily.done + ' / 5 問' :
+    document.getElementById('pickRecord').textContent = daily ? (daily.retry?'解き直し 残り'+daily.s.retry.length+'問':daily.done+' / 10 問') :
       c.accuracy !== null ? c.accuracy + '%' : c.attempted ? c.attempted + '回取り組み' : 'まだ記録なし';
     pickDetail.textContent = daily?.reason || candidateReason(c, plan.passLine);
     currentPrimaryPlan = c;

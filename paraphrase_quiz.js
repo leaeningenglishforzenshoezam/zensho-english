@@ -246,7 +246,7 @@ poolInfo: document.getElementById("poolInfo"),
       const utterance = new SpeechSynthesisUtterance(String(text || ""));
       utterance.lang = "en-US";
       utterance.rate = 1;
-      window.speechSynthesis.speak(utterance);
+      window.speechSynthesis.speak(window.GoimonVoice.tune(utterance));
     } catch (err) {}
   }
 

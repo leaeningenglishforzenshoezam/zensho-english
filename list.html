@@ -234,9 +234,11 @@
 <link rel="stylesheet" href="cloud_navigation.css">
 <script src="cloud_navigation.js" defer></script>
 <link rel="stylesheet" href="learning-theme.css">
+<link rel="stylesheet" href="english-voice.css"><script src="english-voice.js"></script>
 </head>
 <body>
   <div class="wrap">
+<div class="voice-access"><button id="voiceOpen" type="button" aria-haspopup="dialog">音声設定</button></div>
 
     <div class="topnav" style="margin:8px 0 4px;">
       <a href="index.html">ホーム</a>
@@ -477,15 +479,7 @@ function clearAccentWeakAll(no) {
       }
 
       function speakEnglish(text) {
-        if (!("speechSynthesis" in window)) {
-          alert("この端末では音声読み上げに対応していません。");
-          return;
-        }
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(String(text || ""));
-        u.lang = "en-US";
-        u.rate = 0.9;
-        window.speechSynthesis.speak(u);
+        window.GoimonVoice.word(text);
       }
 
       function getAccentDataset() {

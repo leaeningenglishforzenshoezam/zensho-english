@@ -9,6 +9,8 @@ import {todayPractice} from '../today-plan.mjs';
 const source = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const saved = new Map();
 globalThis.window = globalThis;
+assert.match(source('quiz.html'), /src="english-voice\.js"[\s\S]*src="quiz\.js"/);
+window.GoimonVoice = { word(){} };
 globalThis.GOIMONStorage = globalThis.localStorage = {
   getItem:key=>saved.get(key) ?? null, setItem:(key,value)=>saved.set(key,String(value)),
   removeItem:key=>saved.delete(key)

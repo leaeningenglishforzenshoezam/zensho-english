@@ -171,3 +171,18 @@
 #practiceStart:focus-visible { outline:3px solid #b37824; outline-offset:3px; }
 #todayPractice.is-complete { background:#f7fbef; }
 #todayPractice [hidden],#todayPractice[hidden] { display:none; }
+#todayPractice .ten-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:14px 0 12px}
+.ten-steps a{display:grid;gap:4px;text-align:center;text-decoration:none;background:#eef1ed;color:#3f564a;font-size:14px;font-weight:700;border-radius:9px;padding:9px 0;line-height:1.35}
+.ten-steps a span{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.ten-steps a.finished{background:#e0efdf;color:#1e5a3c}
+.ten-steps a[aria-current]{background:#dff2e7;box-shadow:inset 0 0 0 2px #277452;color:#10422f}
+#todayPractice .ten-steps a:hover{background:#d3e9db}
+#todayPractice #practiceHeading{font-size:18px}
+#todayPractice .ten-kind{font-size:14px;color:#34624c;margin-bottom:4px;font-weight:700}
+.mission-wrap #todayPractice{margin:16px 0 24px}
+
+#todayPractice .roadlink{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;background:#205b43;min-height:45px;margin:-16px -16px 12px;padding:9px 12px;border-radius:14px 14px 0 0;text-decoration:none;font-size:15px}
+#todayPractice .roadlink span{font-size:13px;color:#235439;background:#f3f4c6;padding:4px 8px;border-radius:9px}
+#todayPractice .ten-steps[hidden]{display:none}
+#todayPractice .ten-steps [aria-disabled=true]{cursor:default}
+#todayPractice .ten-steps [aria-disabled=true]:not(.finished){color:#59675f;background:#f0f1ef}

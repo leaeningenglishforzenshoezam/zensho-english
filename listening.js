@@ -3123,37 +3123,10 @@ if (
     ブラウザに登録されている英語音声を取得します。
   */
   function getEnglishSpeechVoice() {
-    if (
-      !("speechSynthesis" in window)
-    ) {
-      return null;
-    }
-
-    const voices =
-      window.speechSynthesis.getVoices();
-
-    if (!voices.length) {
-      return null;
-    }
-
-    /*
-      まずアメリカ英語を探し、
-      なければ他の英語音声を使用します。
-    */
-    return (
-      voices.find(voice => {
-        return /^en-US/i.test(voice.lang);
-      }) ||
-      voices.find(voice => {
-        return /^en/i.test(voice.lang);
-      }) ||
-      null
-    );
+    return window.GoimonVoice.selected();
   }
 
-  /*
-    指定した1文だけを読み上げます。
-  */
+  // 指定した1文だけを読み上げます。
   function playDictationSentence(
     sentence,
     button

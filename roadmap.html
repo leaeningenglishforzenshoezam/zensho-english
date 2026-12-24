@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ゴイモン｜単語ロードマップ</title>
+<link rel="stylesheet" href="roadmap.css">
+<script src="cloud_schema.js"></script><script src="cloud_storage.js"></script>
+<script src="goimon_dex.js"></script><script src="goimon_rules.js"></script><script src="goimon.js"></script>
+<script type="module" src="roadmap.mjs"></script>
+</head>
+<body>
+<header><a href="index.html"><img src="images/goimon/goimon-logo.webp" alt="ゴイモン">ホーム</a>
+<div class="head-actions"><button id="reviews" type="button">復習<span id="pending"></span></button><div class="switch"><button data-grade="1">1級</button><button data-grade="2">2級</button></div></div></header>
+<main>
+<section class="top"><div><h1>単語ロードマップ</h1><span id="progress"></span></div>
+<progress id="total" aria-label="突破したステージ"></progress></section>
+<div class="columns">
+<section class="board">
+  <div class="area"><div><small id="unit"></small><h2 id="town"></h2></div><button id="areas" type="button" aria-haspopup="dialog">エリア一覧 <span aria-hidden="true">⌄</span></button></div>
+  <div id="quick"></div>
+  <div class="map">
+    <img class="base" alt="" src="trail.svg">
+    <div id="nodes"></div>
+    <button id="gate"><img id="beast" alt=""><span><b id="enemy"></b><small id="gateState"></small></span></button>
+  </div>
+</section>
+<aside>
+  <section id="focus" class="panel"></section>
+  <section class="battle" id="preview">
+    <div class="portrait"><img id="monster" alt=""></div>
+    <div class="pitch"><small>エリアボス</small><h2 id="bossName"></h2><p id="speech"></p>
+    <a id="test">体験バトル（4問）</a></div>
+  </section>
+  <p class="note" id="hint"></p>
+  <button id="review" hidden></button>
+</aside>
+</div>
+</main>
+<dialog id="details" aria-label="詳細"><form method="dialog"><button aria-label="閉じる">×</button></form><div id="content"></div></dialog>
+</body></html>
