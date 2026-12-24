@@ -2041,7 +2041,7 @@
     $('closeQuestion').hidden=false;$('continueQuestion').textContent='戦闘に戻る';endTurn(avoided);
   }
   function speak(word){if(!('speechSynthesis' in window)){const stem=$('reviewModal').hidden?$('questionStem'):$('reviewStem');stem.textContent=`音声非対応の端末です。「${word}」の意味は？`;return;}
-    window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.85;window.speechSynthesis.speak(u);}
+    window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.85;window.speechSynthesis.speak(window.GoimonVoice.tune(u));}
   function recordWrongQuestion(q){
     const entry={format:q.format,stem:q.stem,answer:q.answer,options:[...(q.options||[])],chunks:q.chunks||[],optionNotes:q.optionNotes||{},explanation:q.explanation||'',speak:q.speak||''};
     state.battleWrongQuestions.push(entry);

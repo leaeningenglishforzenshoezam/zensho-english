@@ -67,7 +67,7 @@
 <script src="cloud_navigation.js" defer></script>
 <link rel="stylesheet" href="learning-theme.css">
 </head>
-<body>
+<body class="recommended-page">
   <main class="wrap">
     <nav class="nav" aria-label="ページ移動">
       <a href="index.html">← ホーム</a>
@@ -78,7 +78,7 @@
       <p class="intro">学習記録から、今のあなたに合う学習を。</p>
     </header>
     <section class="card primary-card" aria-labelledby="pickInfo">
-      <p class="eyebrow">まずはこれから</p>
+      <p class="eyebrow" id="practiceHeading">まずはこれから</p>
       <div aria-live="polite">
         <h2 id="pickInfo">おすすめを読み込み中…</h2>
         <dl class="facts">
@@ -113,7 +113,7 @@
         </div>
         <p id="passLineNote" class="note">目安を上げるほど復習を優先します。合格や定着を保証する数値ではありません。</p>
         <button id="reroll" type="button">別のおすすめを見る</button>
-        <p class="note">学習を始めたばかりの間は、基本の学習を順におすすめします。育成おすすめは、ゴイモンの能力をもとに選びます。</p>
+        <p class="note">「今日の10問」は同じ10語を4つの形式で練習します。育成おすすめは、ゴイモンの能力をもとに選びます。</p>
       </div>
     </details>
     <footer>
@@ -144,7 +144,7 @@
 <script src="learning_log.js"></script>
 
 <script src="goimon.js"></script>
-<script src="recommended.js"></script>
+<script type="module" src="recommended.js"></script>
 </body>
 </html>
 

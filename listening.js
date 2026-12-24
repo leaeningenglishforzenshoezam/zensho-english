@@ -3123,37 +3123,10 @@ if (
     ブラウザに登録されている英語音声を取得します。
   */
   function getEnglishSpeechVoice() {
-    if (
-      !("speechSynthesis" in window)
-    ) {
-      return null;
-    }
-
-    const voices =
-      window.speechSynthesis.getVoices();
-
-    if (!voices.length) {
-      return null;
-    }
-
-    /*
-      まずアメリカ英語を探し、
-      なければ他の英語音声を使用します。
-    */
-    return (
-      voices.find(voice => {
-        return /^en-US/i.test(voice.lang);
-      }) ||
-      voices.find(voice => {
-        return /^en/i.test(voice.lang);
-      }) ||
-      null
-    );
+    return window.GoimonVoice.selected();
   }
 
-  /*
-    指定した1文だけを読み上げます。
-  */
+  // 指定した1文だけを読み上げます。
   function playDictationSentence(
     sentence,
     button
@@ -6165,7 +6138,7 @@ stopAudio();
     explicitQuestions = null,
     keepAwardKeys = false
   } = {}) {
-    saveSettings();
+    if (!params.has("todayPractice")) saveSettings();
 
     const method =
       getSelectedMethod();
@@ -8799,6 +8772,7 @@ function applyGoimonLearningQuery() {
   const safeCount = Math.max(1, Math.floor(count));
 
   setSelectedMethod("quiz");
+  if (params.has("todayPractice")) setQuestionSelectMode("auto");
   orderMode.value = "random";
 
   if ([5, 10, 20, 30].includes(safeCount)) {
@@ -8814,7 +8788,8 @@ function applyGoimonLearningQuery() {
   const routeText = document.getElementById("goimonTrainingRouteText");
 
   if (route) route.classList.remove("hidden");
-  if (routeText) routeText.textContent = `おんかんを伸ばす ${safeCount}問セット`;
+  if (routeText) routeText.textContent = params.has("todayPractice") && requestedFormat === 5
+    ? "大問5 リスニング 1題（5問）" : `おんかんを伸ばす ${safeCount}問セット`;
 
   updatePoolInfo();
   setTimeout(() => startBtn.click(), 0);

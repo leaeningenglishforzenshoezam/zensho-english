@@ -24,19 +24,54 @@
  bar.classList.add('goimon-branded-bar');
  const dialog=document.createElement('dialog');dialog.id='goimon-navigation';dialog.setAttribute('aria-labelledby','goimon-menu-title');
  const link=(href,label,name,extra='')=>`<a class="gn-link" href="${href}" ${extra}>${icon(name)}<span>${label}</span><span class="gn-arrow" aria-hidden="true">›</span></a>`;
- const lessons=[['list.html','単語一覧'],['study.html','単語を覚える'],['quiz.html','単語クイズ｜英語 → 日本語'],['quiz_jaen.html','単語クイズ｜日本語 → 英語'],['audio_quiz.html','単語クイズ｜音声 → 意味'],['idiom_quiz.html','イディオム'],['listening.html','リスニング'],['accent.html','大問1｜アクセント'],['q7.html','大問7｜要約空所補充'],['dialogue.html','大問8｜会話文空欄補充'],['sentence.html','大問9｜短文空欄補充'],['q10.html','大問10｜長文空欄補充'],['paraphrase_quiz.html','大問11｜言い換え'],['reorder.html','大問12｜語句整序']];
+ const lessons=[['list.html','単語一覧'],['study.html','単語を覚える'],['quiz.html','単語クイズ｜英語 → 日本語'],['quiz_jaen.html','単語クイズ｜日本語 → 英語'],['audio_quiz.html','単語クイズ｜音声 → 意味'],['expression_study.html','まとまりで覚える英語表現集'],['idiom_quiz.html','イディオムクイズ（従来版）'],['listening.html','リスニング'],['accent.html','大問1｜アクセント'],['q7.html','大問7｜要約空所補充'],['dialogue.html','大問8｜会話文空欄補充'],['sentence.html','大問9｜短文空欄補充'],['q10.html','大問10｜長文空欄補充'],['paraphrase_quiz.html','大問11｜言い換え'],['reorder.html','大問12｜語句整序']];
+ const lessonLabel=label=>{
+  const parts=label.includes('｜')?label.split('｜'):label==='まとまりで覚える英語表現集'?['まとまりで覚える','英語表現集']:label==='イディオムクイズ（従来版）'?['イディオムクイズ','（従来版）']:[label];
+  return parts.length===1?label:parts.map((part,i)=>`<span class="gn-lesson-phrase">${i&&label.includes('｜')?'｜':''}${part}</span>`).join('<wbr>');
+ };
+ function renderLessons() {
+  let level = '1';
+  try { if (window.GOIMONStorage?.getItem('zensho_level_v1') === '2') level = '2'; } catch {}
+  const list = dialog.querySelector('#gn-lesson-list');
+  if (list.dataset.grade === level) return;
+  const groups = [
+   ['語彙を鍛える', lessons.slice(0,7)],
+   ['リスニング', lessons.slice(7,8)],
+   ['大問別演習', lessons.slice(8)]
+  ];
+  const advanced = new Set(['idiom_quiz.html','listening.html','q7.html','dialogue.html','q10.html']);
+  list.innerHTML = groups.map(([title, items]) => {
+   const links = items.filter(([href]) => level === '1' || !advanced.has(href));
+   if (!links.length) return '';
+   return `<h3>${title}</h3>` + links.map(([href,label]) => {
+    if (level === '2' && href === 'paraphrase_quiz.html') {
+     href = 'g2q11.html';
+     label = '大問11｜文法・語法';
+    }
+    const current = new URL(href,location.href).pathname === location.pathname;
+    return `<a href="${href}"${current ? ' aria-current="page"' : ''}>${lessonLabel(label)}</a>`;
+   }).join('');
+  }).join('');
+  list.dataset.grade = level;
+ }
  dialog.innerHTML=`<div class="gn-head"><div><span class="gn-kicker">GOIMON</span><h2 id="goimon-menu-title">メニュー</h2></div><button type="button" class="gn-close" aria-label="メニューを閉じる" autofocus>${icon('close')}</button></div>
  <a class="gn-profile" href="cloud.html"><span class="gn-avatar">${icon('user')}</span><span><strong>${window.GOIMON_CLOUD_CONFIG?.loginEnabled===false?'記録・保存の確認':'ログイン・プロフィール'}</strong><small id="gn-account">アカウント・保存の確認</small></span><span class="gn-arrow" aria-hidden="true">›</span></a>
  <a class="gn-wallet" href="gacha.html"><img src="images/gacha/star.png" alt=""><span>ほしのかけら<small id="gn-wallet-level"></small></span><strong id="gn-wallet-balance">—</strong><span aria-hidden="true">›</span></a><nav aria-label="GOIMONメインメニュー">
- ${link('index.html','ホーム','home')} <details class="gn-lessons"><summary>${icon('book')}<span>学習メニュー</span><span class="gn-arrow" aria-hidden="true">⌄</span></summary><div>${[['語彙を鍛える',lessons.slice(0,6)],['リスニング',lessons.slice(6,7)],['大問別演習',lessons.slice(7)]].map(([title,links])=>`<h3>${title}</h3>${links.map(([href,label])=>`<a href="${href}">${label}</a>`).join('')}`).join('')}</div></details>${link('quest_home.html','クエスト','star')}${link(new URL('dungeon/',document.currentScript.src).href,'ダンジョン','grid')}${link('quest_loadout.html','技・装備をセット','grid')}${link('gacha.html','ガチャ','star')}${link('recommended.html','今日のおすすめ','star')}
- <div class="gn-section">ゴイモンと学習の記録</div>
- ${link('index.html?panel=goimon&manage=1','育成・ニックネーム・進化・保存箱','egg','data-panel="goimon"')}${link('index.html?panel=dex&manage=1','ゴイモン図鑑','grid','data-panel="dex"')}${link('learning-records.html','学習の記録','history')}${link(new URL('past-exam.html',navScriptUrl).href,'過去問の記録','book')}${link('assignments.html','先生からの課題','history')}${link('progress.html','学習履歴・進捗','history')}
+ ${link('index.html','ホーム','home')} <details class="gn-lessons"><summary>${icon('book')}<span>学習メニュー</span><span class="gn-arrow" aria-hidden="true">⌄</span></summary><div id="gn-lesson-list"></div></details>${link('recommended.html','今日のおすすめ','star')}
+ <div class="gn-section">冒険</div>
+ ${link('quest_home.html','クエスト','star')}${link(new URL('dungeon/',navScriptUrl).href,'ダンジョン','grid')}
+ <div class="gn-section">相棒</div>
+ ${link('quest_loadout.html','技・装備をセット','grid')}${link('gacha.html','ガチャ','star')}
+ ${link('index.html?panel=goimon&manage=1','育成・ニックネーム・進化・保存箱','egg','data-panel="goimon"')}${link('index.html?panel=dex&manage=1','ゴイモン図鑑','grid','data-panel="dex"')}
+ <div class="gn-section">記録</div>
+ ${link('learning-records.html','学習履歴','history')}${link('progress.html','演習の進捗','history')}${link(new URL('past-exam.html',navScriptUrl).href,'過去問記録','book')}${link('assignments.html','先生からの課題','history')}
 
  <button type="button" class="gn-link" id="gn-bgm" style="width:100%;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer">♪ <span>BGM</span></button></nav><div class="gn-footer"><a href="privacy.html">プライバシーポリシー</a><a href="mailto:goimon.admin@gmail.com">お問い合わせ</a></div>`;
  paths.bell='M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4';
  dialog.querySelector('nav').insertAdjacentHTML('afterbegin',link('announcements.html','お知らせ','bell','id="gn-news"'));
- dialog.querySelector('nav').insertAdjacentHTML('afterbegin',link(window.GOIMON_CLOUD_CONFIG?.missionsEnabled===true?'mission_play.html':'missions.html','今日のミッション','star','id="gn-missions"'));
+ dialog.querySelector('nav').insertAdjacentHTML('afterbegin',link(window.GOIMON_CLOUD_CONFIG?.missionsEnabled===true?'mission_play.html':'missions.html','デイリーミッション','star','id="gn-missions"'));
  document.body.append(dialog);
+ renderLessons();
  async function missionLinks(){
   await window.GoimonReleaseReady;
   const enabled=window.GOIMON_CLOUD_CONFIG?.missionsEnabled===true&&window.GOIMONProfiles?.currentAccount();
@@ -44,11 +79,14 @@
    const u=new URL(a.href,location.href);
    if(u.origin!==location.origin||!/(?:^|\/)(missions|mission_play)\.html$/.test(u.pathname))continue;
    u.pathname=u.pathname.replace(/(missions|mission_play)\.html$/,enabled?'mission_play.html':'missions.html');
-   if(!u.searchParams.has('level'))u.searchParams.set('level',window.GOIMONStorage?.getItem('zensho_level_v1')==='2'?'2':'1');
+   if (!u.searchParams.has('level') || a.dataset.followGrade === '1') {
+    u.searchParams.set('level',window.GOIMONStorage?.getItem('zensho_level_v1')==='2'?'2':'1');
+    a.dataset.followGrade = '1';
+   }
    a.href=u.href;
   }
  }
- for(const event of ['goimon-storage-ready','goimon-auth-changed','pageshow'])window.addEventListener(event,missionLinks);
+ for(const event of ['goimon-storage-ready','goimon-auth-changed','pageshow','goimon-level-changed'])window.addEventListener(event,missionLinks);
  missionLinks();
  let audioReady;
  dialog.querySelector('#gn-bgm').onclick=()=>{close();setTimeout(async()=>{try{if(!window.GoimonQuestAudio){audioReady ||= new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='battle-prototype/quest_audio.js';s.onload=resolve;s.onerror=()=>{audioReady=null;reject(Error('BGM設定を読み込めませんでした'));};document.head.append(s);});await audioReady;}window.GoimonQuestAudio.openSettings();}catch(e){alert(e.message);}},0);};
@@ -62,7 +100,7 @@
  function close(){dialog.close();}
  function wallet(){try{const storage=window.GOIMONStorage,raw=storage?.getItem('goimon_item_shared_v2');let n=0;const modeRaw=storage?.getItem('goimon_economy_mode_v1');if(modeRaw){const mode=JSON.parse(modeRaw),account=window.GOIMONProfiles?.currentAccount();if(mode.status!=='server'||mode.account!==account||mode.apiBase!==window.GOIMON_CLOUD_CONFIG?.apiBase)throw Error('wallet_unavailable');const key='goimon_wallet_migration_v1:'+encodeURIComponent(mode.apiBase)+':'+encodeURIComponent(account)+':cache',cached=JSON.parse(storage.getItem(key)||'null');if(!Number.isSafeInteger(cached?.revision)||cached.revision<0)throw Error('wallet_unavailable');n=cached.state.shards;}else if(raw){const s=JSON.parse(raw);if(s.schemaVersion!==2||['1','2'].some(level=>s.legacy?.[level]!==storage.getItem('goimon_item_state_v1_lv'+level)))throw Error('wallet_changed');n=s.shop.stars;}else{for(const level of ['1','2']){const old=storage?.getItem('goimon_item_state_v1_lv'+level),value=old?JSON.parse(old).shop?.stars||0:0;if(!Number.isSafeInteger(value)||value<0)throw Error('wallet_invalid');n+=value;}}document.getElementById('gn-wallet-balance').textContent=Number.isSafeInteger(n)&&n>=0?n:'—';document.getElementById('gn-wallet-level').textContent='全級共通 · ガチャへ';}catch{document.getElementById('gn-wallet-balance').textContent='—';}}
  for(const event of ['goimon-wallet-changed','storage','goimon-storage-ready','goimon-auth-changed'])window.addEventListener(event,wallet);
- button.onclick=()=>{if(dialog.open)return;wallet();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';document.getElementById('gn-account').textContent=bar.querySelector('a')?.textContent.replace(/^[●○]\s*/,'')||'アカウント・保存の確認';button.setAttribute('aria-expanded','true');dialog.showModal();};
+ button.onclick=()=>{if(dialog.open)return;renderLessons();wallet();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';document.getElementById('gn-account').textContent=bar.querySelector('a')?.textContent.replace(/^[●○]\s*/,'')||'アカウント・保存の確認';button.setAttribute('aria-expanded','true');dialog.showModal();};
  dialog.querySelector('.gn-close').onclick=close;
  dialog.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const items=[...dialog.querySelectorAll('button,a[href],summary')].filter(el=>!el.disabled&&el.getClientRects().length);const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
  dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;button.setAttribute('aria-expanded','false');button.focus({preventScroll:true});});

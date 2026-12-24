@@ -720,7 +720,7 @@ function renderSentenceExamplesHtml(en) {
     const u = new SpeechSynthesisUtterance(t);
     u.lang = "en-US";
     u.rate = 0.95;
-    window.speechSynthesis.speak(u);
+    window.speechSynthesis.speak(window.GoimonVoice.tune(u));
   }
 
   let _audioCtx = null;

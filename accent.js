@@ -227,12 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function speakEnglish(text) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text || ""));
-    u.lang = "en-US";
-    u.rate = 0.9;
-    window.speechSynthesis.speak(u);
+    window.GoimonVoice.word(text);
   }
 
   function cleanSyllableString(raw) {
@@ -866,6 +861,7 @@ function updateSetupInfo() {
       </div>
     `;
 
+    window.GoimonVoice.example(detailEl,current.en);
     if (autoSpeakAfterEl.checked) speakEnglish(current.en);
 
     askedLog.push({

@@ -1,3 +1,9 @@
+(()=>{
+  const back=new URLSearchParams(location.search).get('battle');
+  if(!back||!/^\?area=(?:[1-9]|1[01])&step=(demo|boss)$/.test(back))return;
+  const a=document.querySelector('a[href="quest_home.html"]');
+  if(a){a.href='daily-ten.html'+back;a.textContent='ボス戦に戻る';}
+})();
 (async()=>{'use strict';if(window.GoimonEconomyReady)await window.GoimonEconomyReady;const $=id=>document.getElementById(id),level=$('gacha-level');level.value=GOIMONStorage.getItem('zensho_level_v1')==='2'?'2':'1';let busy=false;
 function render(){try{window.dispatchEvent(new Event('goimon-wallet-changed'));const s=GoimonShop.read(level.value);$('star-balance').textContent=s.shop.stars;$('welcome-stars').disabled=busy||!!s.shop.claims.welcome;$('welcome-stars').hidden=!!s.shop.claims.welcome;for(const b of document.querySelectorAll('[data-draw]')){const count=b.dataset.count==='max'?Math.min(10,Math.floor(s.shop.stars/10)):Number(b.dataset.count);if(b.dataset.count==='max'){b.textContent=count?count+'連ひく ':'まとめてひく ';const cost=document.createElement('small');cost.textContent=count?'✦ '+count*10:'かけら不足';b.append(cost);}b.disabled=busy||count<1||s.shop.stars<count*10;b.title=b.disabled&&!busy?'ほしのかけらが足りません':'';}}catch(e){$('gacha-status').textContent=e.message;}}
 async function run(fn){if(busy)return;busy=true;document.querySelectorAll('[data-draw],#welcome-stars,#gacha-level,#preview-effect').forEach(b=>b.disabled=true);try{await fn();}catch(e){$('gacha-status').textContent=e.message;}finally{busy=false;document.querySelectorAll('#gacha-level,#preview-effect').forEach(b=>b.disabled=false);render();}}

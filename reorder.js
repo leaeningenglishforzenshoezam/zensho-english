@@ -1898,13 +1898,15 @@ function renderSummary() {
   const review = isDaily ? null : new URLSearchParams(location.search).get("reviewIds");
   const ids = new Set((review || "").split(","));
   // デイリーミッションと他画面からの復習ID指定は、文法タグより優先する。
-  const isGoimonPractice = new URLSearchParams(location.search).has("goimonAbility");
+  const params = new URLSearchParams(location.search);
+  const isGoimonPractice = params.has("goimonAbility");
+  const isToday = isGoimonPractice && params.get("todayPractice") === "1";
   const activeTags = isDaily || review || isGoimonPractice ? [] : getSelectedPracticeTags();
   if (!isDaily && !review && !isGoimonPractice && grammarMode !== "all" && !activeTags.length) {
     alert("練習したい文法項目を選んでください。");
     return;
   }
-  const baseOrder = isDaily
+  const baseOrder = isDaily || isToday
     ? QUESTIONS.map((_, index) => index)
     : review
       ? QUESTIONS.map((q, i) => ids.has(String(q.id)) ? i : -1).filter(i => i >= 0)
@@ -1968,7 +1970,7 @@ function renderSummary() {
     ? getTagCursorKey(startNo, endNo) : "";
 
   wrongLogs = [];
-  if (!isDaily) {
+  if (!isDaily && !isToday) {
     saveSettings({count: requestedLimit, orderMode, startNo, endNo});
   }
 

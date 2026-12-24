@@ -1,0 +1,106 @@
+/* Dashboard only. The training routes and collection sheet keep their own styles. */
+body.homePage:not(.management-page){background:#f5f7f1}
+.homePage .wrap#homeJourney{max-width:1120px;padding-top:12px;border-radius:0;background:transparent;box-shadow:none;color:#183d31}
+#homeJourney :is(a,button,summary):focus-visible{outline:3px solid #b76706;outline-offset:3px}
+#homeJourney .homeLevelCard{margin:0 0 10px;max-width:none;gap:12px;box-shadow:none}
+#homeJourney .levelRow{flex:none;width:156px;background:#e5eee4;border:1px solid #d6e4d9;padding:3px;border-radius:14px}
+#homeJourney .levelBtn{min-height:40px;padding:4px 9px;font-size:16px;font-weight:800}
+#homeJourney .levelTitle{margin-left:auto}
+.home-title{font-size:22px;font-weight:850;letter-spacing:.025em}
+.route-row,.home-tools a{display:flex;align-items:center;gap:9px}
+#homeJourney :is(.route-row,.home-tools) svg{width:22px;height:22px;flex:none;color:#27755a}
+#homeJourney .route-row{min-height:44px;gap:6px;color:#38664f;font-weight:650;font-size:14px;text-decoration:none;margin:-9px 0}
+#homeJourney .route-row[hidden]{display:none}
+#homeJourney .route-row:hover{color:#105137;background:#f6faf5}
+#homeJourney .route-row svg{width:18px;height:18px}
+.route-row span:last-child{font-size:20px}
+#homeJourney .journey-dashboard{align-items:stretch;gap:18px;margin-bottom:14px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+#homeJourney #todayPractice,#homeJourney .goimonHomeCard{border:1px solid #d5e1d5;padding:20px 22px;border-radius:18px;box-shadow:0 3px 5px #253c2810;margin:0}
+#homeJourney #todayPractice{display:flex;flex-direction:column;height:100%;background:#fff}
+#homeJourney #todayPractice[hidden]{display:none}
+#homeJourney #practiceHeading,#homeJourney .goimonHomeTitle{color:#183e30;font-weight:800;font-size:19px;letter-spacing:.01em}
+#homeJourney .practice-focus{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;padding:16px 0 20px}
+#homeJourney .practice-symbol{width:clamp(76px,22%,105px);color:#235e47;flex:none;margin-right:3%}
+#homeJourney #practiceTitle{margin:0;line-height:1.4;color:#153d30;font-weight:820;font-size:clamp(25px,2.65vw,34px);text-wrap:balance}
+#homeJourney #practiceStart{margin-top:auto;position:relative;background:#20674c;min-height:50px;box-shadow:0 3px 0 #114932;font-size:17px;font-weight:800;border-radius:12px}
+#homeJourney #practiceStart::after,.home-tools a::after{content:'›';content:'›' / '';font-size:22px;line-height:1}
+#homeJourney #practiceStart::after{position:absolute;right:19px;top:50%;transform:translateY(-54%)}
+#homeJourney #practiceStart:hover{background:#17573e}
+#homeJourney .goimonHomeCard{background:#e9f4e9;display:flex;flex-direction:column;position:relative;isolation:isolate}
+#homeJourney .goimonHomeHead{margin:0}
+#homeJourney .goimonHomeCard::before{content:"";position:absolute;pointer-events:none;inset:0 0 auto auto;z-index:-1;border-radius:inherit;width:100%;height:211px;background:linear-gradient(0deg,#e9f4e9 0%,transparent 19%),linear-gradient(90deg,#e9f4e9 29%,#e9f4e9ed 46%,transparent 75%),url("home-hills.svg") right bottom/auto 100% no-repeat}
+#homeJourney .goimonHomeImageWrap{background:radial-gradient(ellipse 47% 7% at 50% 92%,#365b3c55,transparent)}
+#homeJourney .goimonHomeImageWrap img{filter:drop-shadow(1px 3px 2px #293b291b)}
+#homeJourney .goimonStageBadge{background:#fffcf0eb}
+#homeJourney .journey-dashboard:has(.journey-advice[open]){align-items:start}
+#homeJourney .goimonHomeMain{flex:1;grid-template-columns:minmax(0,1fr) min(40%,148px);margin:6px 0}
+#homeJourney .goimonHomeImageWrap{width:100%;height:136px}
+#homeJourney .goimonHomeProgressTrack{background:#fff}
+#homeJourney .goimonHomeActions{margin:0;border-top:1px solid #48775530;padding-top:4px}
+#homeJourney .goimonHomeActions #openGoimonSheetBtn{padding:4px 0;font-size:14px}
+#homeJourney .journey-advice summary{font-size:14px;min-height:40px}
+#homeJourney .journey-advice{margin:0}
+#homeJourney .goimonHomeMeta{font-size:14px}
+.home-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.home-tools a{background:white;font-weight:750;justify-content:flex-start;padding:15px;color:#254b3e;text-decoration:none;border:1px solid #d2e0d6;border-radius:13px;font-size:15px}
+.home-tools a::after{margin-left:auto;color:#53816d}
+.home-tools a:hover,#homeJourney .trainingMenuButtons .btn:hover{background:#e8f4eb}
+#homeJourney .journey-adventure-grid a{padding:14px 16px;gap:12px}
+#homeJourney .journey-adventure-grid strong{font-size:16px}
+#homeJourney .journey-adventure-grid small{font-size:13px}
+#homeJourney .journey-adventure h2{font-size:18px;margin-bottom:10px}
+#homeJourney .homeLearningSection{margin-top:24px}
+#homeJourney .trainingMenuCard{background:#fff;box-shadow:none;border:1px solid #d6e0d9}
+#homeJourney .trainingMenuButtons{gap:0}
+#homeJourney .trainingMenuButtons .btn{background:transparent;border:none;border-top:1px solid #e3ebe3;color:#1e513f;border-radius:0;box-shadow:none;min-height:48px;padding:11px 16px 11px 3px;position:relative;font-weight:650}
+#homeJourney .trainingMenuButtons .btn::after{content:"›";position:absolute;right:3px;top:50%;transform:translateY(-50%);color:#51846d;font-size:19px}
+@media(max-width:880px){
+ #homeJourney .journey-dashboard{grid-template-columns:minmax(0,1fr);gap:12px}
+ #homeJourney .goimonHomeCard{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:14px 18px}
+ #homeJourney .goimonHomeHead,#homeJourney .goimonHomeMain,#homeJourney .goimonHomeCard>.goimonBanner{grid-column:1/-1}
+ #homeJourney .goimonHomeCard>div:not(.goimonHomeActions){grid-column:1/-1}
+ #homeJourney .goimonHomeImageWrap{height:100px}
+ #homeJourney .goimonHomeCard::before{height:156px;width:min(100%,410px)}
+ #homeJourney .journey-advice[open],#homeJourney .goimonHomeCard:has(.journey-advice[open]) .goimonHomeActions{grid-column:1/-1}
+ #homeJourney .goimonHomeActions{border:0;padding:0}
+ #homeJourney .goimonHomeActions #openGoimonSheetBtn,#homeJourney .journey-advice summary{font-size:13px}
+ #homeJourney .goimonHomeMain{margin:0}
+}
+@media(max-width:600px){
+ .homePage .wrap#homeJourney{padding:8px 12px 20px}
+ #homeJourney .homeLevelCard{gap:6px;margin-bottom:8px}
+ #homeJourney .levelTitle{font-size:12px;margin-left:auto}
+ #homeJourney .levelRow{width:118px;gap:0;padding:2px}
+ #homeJourney .levelBtn{font-size:14px;min-height:40px;padding:0}
+ #homeJourney #todayPractice,#homeJourney .goimonHomeCard{padding:13px 14px;border-radius:15px}
+ #homeJourney #todayPractice{padding-bottom:16px}
+ #homeJourney .practice-focus{padding:9px 0 12px}
+ #homeJourney .practice-symbol{width:clamp(60px,19vw,84px);margin-right:1%}
+ #homeJourney #practiceTitle{font-size:clamp(20px,6.3vw,27px)}
+ #homeJourney .route-row{font-size:13px;gap:4px}
+ #homeJourney #practiceHeading,#homeJourney .goimonHomeTitle{font-size:17px}
+ #homeJourney #practiceStart{min-height:46px;font-size:16px}
+ .home-title{font-size:18px}
+ #homeJourney .goimonHomeCard::before{height:142px;width:min(100%,324px)}
+ #homeJourney .goimonHomeImageWrap{height:90px}
+ #homeJourney .goimonHomeCard{padding:12px 14px 5px}
+ #homeJourney .goimonHomeActions #openGoimonSheetBtn,#homeJourney .journey-advice summary{font-size:12px;letter-spacing:0;min-height:44px}
+ #homeJourney .goimonHomeMain{grid-template-columns:minmax(0,1fr) 94px}
+ #homeJourney .goimonHomeMeta{font-size:12px}
+ #homeJourney .goimonHomeName{font-size:18px}
+ #homeJourney .journey-dashboard{margin-bottom:12px}
+ .home-tools{gap:6px;margin-bottom:18px}
+ .home-tools a{flex-direction:column;justify-content:center;font-size:13px;gap:6px;padding:10px 1px;border-radius:11px}
+ .home-tools a::after{display:none}
+ #homeJourney .journey-adventure-grid a{gap:6px;padding:10px 7px}
+ #homeJourney .journey-adventure-grid strong{font-size:14px}
+ #homeJourney .journey-adventure-grid small{font-size:11px}
+}
+@media(max-width:360px){
+ #homeJourney .levelRow{width:100px}
+ #homeJourney .route-row svg{display:none}
+ #homeJourney .goimonHomeCard::before{width:260px}
+ #homeJourney .goimonHomeCard,#homeJourney #todayPractice{padding-inline:10px}
+ #homeJourney .goimonHomeActions #openGoimonSheetBtn,#homeJourney .journey-advice summary{font-size:11px}
+ #homeJourney .journey-adventure-grid svg{display:none}
+}

@@ -179,12 +179,7 @@ const backBtn = el("backBtn");
   }
 
   function speakEnglish(text) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text || ""));
-    u.lang = "en-US";
-    u.rate = 0.92;
-    window.speechSynthesis.speak(u);
+    window.GoimonVoice.word(text);
   }
 
   let audioCtx = null;
@@ -645,6 +640,7 @@ let suspendedQuestion = null;
       session.askedSet.push({ ...current });
     }
 
+    window.GoimonVoice.stop();
     resetPlayUI();
     renderStats();
     renderMeta();
@@ -822,6 +818,7 @@ if (
       </div>
     `;
 
+    window.GoimonVoice.example(detail,current.en);
     askedLog.push({
   no: current.no,
   en: current.en,

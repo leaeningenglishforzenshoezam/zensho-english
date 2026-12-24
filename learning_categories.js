@@ -258,7 +258,7 @@
       shortLabel: "大問12",
       group: "exam",
       page: "reorder.html",
-      levels: ["1"],
+      levels: ["1", "2"],
 
       abilities: {
         bunmyaku: 0.5

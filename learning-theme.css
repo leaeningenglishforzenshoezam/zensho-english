@@ -46,3 +46,24 @@ body.mission-page .mission-header { background:#173b2d; color:#edf5eb; padding:1
     white-space: normal;
   }
 }
+
+/* Refine existing learning-support pages only: retain semantic status colors. */
+body.progress-page .wrap,body.recommended-page .wrap{color:var(--text)}
+.progress-page .wrap a:not(.action):not(.records-destinations a),.recommended-page .wrap a{color:var(--primary)}
+.progress-page .wrap .muted,.progress-page .wrap .stats small,.progress-page .wrap .metrics span,.recommended-page .wrap .intro,.recommended-page .wrap .reason,.recommended-page .wrap .note,.recommended-page .wrap .settings,.recommended-page .wrap .facts dt{color:#52685b}
+.progress-page .wrap :is(.overview,.card),.recommended-page .wrap .card{border-color:var(--border);border-radius:16px;box-shadow:none}
+.progress-page .wrap :is(.levelSwitch,.filters) button:not([aria-pressed=true]),.progress-page .wrap .action:not(.primary):not(.danger){border-color:var(--border);color:var(--primary)}
+.progress-page .wrap :is(.levelSwitch,.filters) button[aria-pressed=true],.progress-page .wrap .primary,.recommended-page .wrap .start{background:var(--primary);border-color:var(--primary);color:#fff}
+.progress-page .wrap .overview strong,.progress-page .wrap .metrics strong,.progress-page .wrap summary,.recommended-page .wrap .primary-card .eyebrow{color:var(--primary)}
+.progress-page .wrap .tabs{background:var(--primary-soft)}
+.progress-page .wrap .tabs button{color:#52685b}
+.progress-page .wrap .tabs button[aria-pressed=true]{background:#fff;color:var(--primary);box-shadow:none}
+.progress-page .wrap progress{accent-color:var(--primary);background:var(--primary-soft)}
+.progress-page .wrap progress::-webkit-progress-bar{background:var(--primary-soft)}
+.progress-page .wrap progress::-webkit-progress-value{background:var(--primary)}
+.progress-page .wrap progress::-moz-progress-bar{background:var(--primary)}
+.recommended-page .wrap .primary-card{border-top-color:var(--primary)}
+.recommended-page .wrap .actions button{background:#f7faf5;border-color:var(--border);color:var(--primary)}
+.recommended-page .wrap .growth{background:#fffdf6;border-color:#e9e1cc}
+.progress-page .wrap :is(button,.action),.recommended-page .wrap button{min-height:44px}
+@media(max-width:600px){.progress-page .wrap :is(input,select),.recommended-page .wrap :is(input,select){font-size:16px}.progress-page .wrap .levelSwitch button{flex:1;min-width:0;padding:8px 5px}.recommended-page .wrap .actions button{min-width:0;overflow-wrap:anywhere}}

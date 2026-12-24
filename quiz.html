@@ -1037,6 +1037,13 @@
 <link rel="stylesheet" href="study_focus.css">
 <script src="study-time.js" defer></script>
 <link rel="stylesheet" href="goimon-reward-badge.css">
+<style>
+  body.today-quiz :is(#toggleSettings,#settingsSummary,#setupBox,#retrySameCondition,#backToSetup,.trainingMore),
+  body:not(.today-quiz) #todayReturn { display:none !important; }
+  #todayReturn { display:block; margin:14px 0 0; padding:13px; border-radius:12px; background:#245c46; color:#fff; font-weight:700; text-align:center; text-decoration:none; }
+  .today-quiz #retrySameSet { background:#f6faf6; color:#245c46; border:1px solid #bcd2c3; }
+</style>
+<link rel="stylesheet" href="english-voice.css"><script src="english-voice.js"></script>
 </head>
 
 <body>
@@ -1045,7 +1052,7 @@
  <header class="trainingHeader">
   <a href="index.html" class="trainingBackHome">← ホーム</a>
   <span class="trainingDivider"></span>
-  <strong class="trainingPageTitle">英→日</strong>
+  <strong class="trainingPageTitle" id="quizTitle">英→日</strong>
   <span class="trainingAbilityBadge chie goimonRewardBadge">ちえ +1 / 正解</span>
   <span id="levelBadge" class="trainingLevelBadge"></span>
 
@@ -1080,6 +1087,7 @@
     <span id="goimonTrainingRouteText">ちえを伸ばす10問セット</span>
   </div>
 </header>
+<div class="voice-access"><button id="voiceOpen" type="button" aria-haspopup="dialog">音声設定</button></div>
 
   <div class="goimonToggleBox">
     <button id="toggleGoimon" type="button" class="goimonToggleBtn">ゴイモンの様子を見る</button>
@@ -1243,10 +1251,11 @@
       <div style="font-weight:700; margin-bottom:6px;">今回の結果</div>
       <div id="finalScore" style="font-size:18px; margin-bottom:8px;"></div>
       <div id="finalBlockLine" class="muted"></div>
+      <a id="todayReturn" href="index.html">ホームに戻る</a>
     </div>
 
     <div class="summaryBlock">
-      <div class="summaryBlockTitle">次の行動</div>
+      <div class="summaryBlockTitle" id="summaryActionsTitle">次の行動</div>
 
       <div class="actionRow">
         <button id="retrySameSet" type="button">同じ問題セットに再挑戦</button>
